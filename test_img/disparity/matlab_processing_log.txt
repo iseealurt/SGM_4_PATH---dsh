@@ -1,0 +1,7 @@
+[MATLAB image flow] input already at DUT frame size
+[MATLAB image flow] source      : test_img/gray (640x480)
+[MATLAB image flow] DUT frame   : 640x480, D=32, P1=3, P2=24
+[MATLAB image flow] census stimulus written (307200 words per camera)
+[MATLAB image flow] disparity range : 0 .. 31, mean=18.479
+[MATLAB image flow] outputs written to test_img/disparity
+[MATLAB image flow] DONE

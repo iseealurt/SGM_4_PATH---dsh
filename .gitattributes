@@ -1,0 +1,21 @@
+# Normalize line endings on commit, check out with the native platform style.
+* text=auto
+
+# Sources and scripts
+*.v      text
+*.sv     text
+*.vh     text
+*.f      text
+*.do     text
+*.m      text
+*.py     text
+*.md     text
+*.ini    text
+*.hex    text
+
+# Windows batch files must keep CRLF
+*.bat    text eol=crlf
+
+# Binary assets
+*.png    binary
+*.mat    binary

@@ -1,0 +1,39 @@
+# ---------------------------------------------------------------------------
+# ModelSim / QuestaSim simulation artifacts
+# ---------------------------------------------------------------------------
+work/
+work_*/
+*_lib/
+*.vcd
+*.wlf
+*.wlf.*
+wlft*
+transcript
+transcript_*.txt
+vsim_stacktrace.vstf
+*.qdb
+*.qtl
+*.qpg
+@_opt/
+_info
+_vmake
+
+# ModelSim auto-generated GUI macro scripts
+Simulation/mmv_sim_*.do
+
+# ---------------------------------------------------------------------------
+# Generated data - regenerate with the steps in README.md
+# ---------------------------------------------------------------------------
+# 640x480 real-image stimulus / reference / DUT output produced by
+# Verification_model/sgm_img_flow.m and tb_sgm_new_4_img
+Verification_model/img_*.hex
+Verification_model/img_*.png
+*.mat
+
+# ---------------------------------------------------------------------------
+# Tool caches / OS junk
+# ---------------------------------------------------------------------------
+.dsh-vision-toolkit/
+.DS_Store
+Thumbs.db
+desktop.ini

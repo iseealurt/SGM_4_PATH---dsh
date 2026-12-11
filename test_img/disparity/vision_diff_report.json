@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "sourceTool": "vision_pixel_diff",
+  "original": {
+    "path": "matlab_disparity_color.png",
+    "bytes": 230108,
+    "width": 640,
+    "height": 480,
+    "format": "png",
+    "originalPath": "matlab_disparity_color.png"
+  },
+  "rebuilt": {
+    "path": "dut_disparity_color.png",
+    "bytes": 230110,
+    "width": 640,
+    "height": 480,
+    "format": "png",
+    "originalPath": "dut_disparity_color.png"
+  },
+  "scaled": false,
+  "overallDifferencePct": 0,
+  "grid": 16,
+  "worstRegions": [
+    {
+      "index": 1,
+      "differencePct": 0.03,
+      "box": {
+        "x1": 600,
+        "y1": 450,
+        "x2": 640,
+        "y2": 480
+      }
+    },
+    {
+      "index": 2,
+      "differencePct": 0,
+      "box": {
+        "x1": 600,
+        "y1": 420,
+        "x2": 640,
+        "y2": 450
+      }
+    },
+    {
+      "index": 3,
+      "differencePct": 0,
+      "box": {
+        "x1": 600,
+        "y1": 390,
+        "x2": 640,
+        "y2": 420
+      }
+    },
+    {
+      "index": 4,
+      "differencePct": 0,
+      "box": {
+        "x1": 600,
+        "y1": 360,
+        "x2": 640,
+        "y2": 390
+      }
+    },
+    {
+      "index": 5,
+      "differencePct": 0,
+      "box": {
+        "x1": 600,
+        "y1": 330,
+        "x2": 640,
+        "y2": 360
+      }
+    }
+  ]
+}

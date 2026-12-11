@@ -1,0 +1,9 @@
+DUT vs MATLAB comparison metrics
+frame=640x480 disparity_levels=32 P1=3 P2=24 invalid_cost=48
+pixels=307200
+mismatching_pixels=1
+mismatch_rate_percent=0.000326
+mae=0.000088
+rms_error=0.048714
+max_abs_error=27
+bit_exact_pixels=307199
