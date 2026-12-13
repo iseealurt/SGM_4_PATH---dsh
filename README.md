@@ -219,6 +219,44 @@ and discussed in
 |---|
 | ![Difference heat map](test_img/disparity/disparity_diff_heatmap.png) |
 
+### Why parts of the disparity map are smeared
+
+The renders are sharp over most of the frame but fade into smooth, flat patches
+over the foreground objects. That is **search-range saturation, not a matching
+error**.
+
+The reference configuration uses `D = 32` (`MAX_MATCH_DEPTH_WIDTH = 5`), so the
+only representable disparities are `0 … 31`. Wherever the true disparity of the
+scene is larger — anything closer than the distance the 31-pixel offset
+corresponds to — the winner-take-all stage cannot report the real value and
+returns the largest legal one, `31`. Those pixels collapse onto a constant
+plateau, which renders as an even block of colour instead of a depth gradient.
+
+The disparity histogram shows it directly:
+
+| Observation | Value |
+|---|---|
+| Pixels pinned at the maximum `d = 31` | 26,233 — **8.54 %** of the frame |
+| Histogram bins `d = 26 … 31` | 9,908 → 12,227 → 14,021 → 16,150 → 19,452 → **26,233** |
+| `d = 31` pixels fully surrounded by `d = 31` | 25.1 % — solid plateaus, not speckle |
+| Histogram mode | `d = 11` at 29,532 pixels |
+
+A natural disparity distribution decays after its mode. Here it **climbs
+monotonically toward the boundary**, gaining 165 % from `d = 26` to `d = 31`:
+the tail of the true distribution has nowhere to go and is piled up on the last
+legal value. The `P2 = 24` smoothness penalty then spreads each plateau across
+object boundaries, which is why the saturated regions look soft rather than hard
+clipped.
+
+**This is a configuration limit, not an implementation defect.** RTL and the
+MATLAB reference agree on 307,199 of 307,200 pixels, so both produce exactly the
+same saturated map. Raising `MAX_MATCH_DEPTH_WIDTH` from 5 to 6 or 7 doubles or
+quadruples the range (`D = 64` / `D = 128`); the block RAM analysis shows even
+`D = 128` fits the smallest listed device, so 32 levels is a deliberate default
+chosen to keep the regression small, not a hardware ceiling. The full discussion
+is in
+[`test_img/disparity/simulation_report.md`](test_img/disparity/simulation_report.md).
+
 ## Getting started
 
 ### Requirements
