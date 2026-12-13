@@ -349,18 +349,24 @@ The reference configuration (640×480, `D = 32`) needs
 **40 × 18 Kb block RAMs**. The aggregation itself needs no DSP blocks.
 
 If the cost buffer is instead organised as **one disparity level per 18 Kb block
-RAM** (one 6-bit cost word per pixel), the largest VESA resolution that keeps a
-level inside a single block is **2560×1440 (WQHD) / 2560×1600 (WQXGA)** —
-15,360 of 18,432 bits, 83.3 % of the block. At that resolution the theoretical
-maximum search range, capped at 90 % block RAM utilisation, is:
+RAM** (one 6-bit cost word per pixel, carried in the block's 9-bit mode), the
+largest VESA resolution that keeps a level inside a single block is
+**2048×1152 (QWXGA)** — 2048 words × 9 bit = 18,432 bit, exactly 100 % of the
+block. At that resolution the theoretical maximum search range, capped at 90 %
+block RAM utilisation, is:
 
 | Device | Vendor | 18 Kb blocks | Max `D` (2^k) | Range / frame width |
 |---|---|---|---|---|
-| PG2L50H | Pango Logos-2 | 170 | 128 | 5 % |
-| PG2L100H | Pango Logos-2 | 310 | 256 | 10 % |
-| PG2L200H | Pango Logos-2 | 830 | 512 | 20 % |
-| XC7Z020 | AMD Zynq-7000 | 280 | 128 | 5 % |
-| XC7K325T | AMD Kintex-7 | 890 | 512 | 20 % |
+| PG2L50H | Pango Logos-2 | 170 | 128 | 6.25 % |
+| PG2L100H | Pango Logos-2 | 310 | 256 | 12.5 % |
+| PG2L200H | Pango Logos-2 | 830 | 512 | 25 % |
+| XC7Z020 | AMD Zynq-7000 | 280 | 128 | 6.25 % |
+| XC7K325T | AMD Kintex-7 | 890 | 512 | 25 % |
+
+All five parts support splitting a 36 Kb block into two independent 18 Kb
+blocks, so the 18 Kb accounting above applies directly. The full derivation,
+the 1920×1080 and 3840×2160 cases and the assumptions behind them are in
+[`docs/BRAM_RESOURCE_ANALYSIS.md`](docs/BRAM_RESOURCE_ANALYSIS.md).
 
 ## License
 
