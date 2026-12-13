@@ -84,6 +84,9 @@ test_img/             input stereo pair and recorded results
   gray/left_gray_resize.png    640x480 left image
   gray/right_gray_resize.png   640x480 right image
   disparity/                   PNG renders, diff maps and the verification reports
+
+docs/                 supporting analysis
+  BRAM_RESOURCE_ANALYSIS.md    block RAM budget and max search range per device
 ```
 
 ## Algorithm
@@ -338,6 +341,26 @@ top-level instantiations keep working. `tb_sgm_data_engine.v` is an earlier
 auto-generated bench that referenced undeclared localparams and did not drive
 `pix_clk`/`axi_clk`; it is superseded by `tb_sgm_data_engine_func.v` and kept only
 for reference.
+
+## Resource footprint and porting
+
+The reference configuration (640×480, `D = 32`) needs
+`3 paths × 2 row banks × 640 × 32 × 6 bit = 737,280 bit` of row buffer — exactly
+**40 × 18 Kb block RAMs**. The aggregation itself needs no DSP blocks.
+
+If the cost buffer is instead organised as **one disparity level per 18 Kb block
+RAM** (one 6-bit cost word per pixel), the largest VESA resolution that keeps a
+level inside a single block is **2560×1440 (WQHD) / 2560×1600 (WQXGA)** —
+15,360 of 18,432 bits, 83.3 % of the block. At that resolution the theoretical
+maximum search range, capped at 90 % block RAM utilisation, is:
+
+| Device | Vendor | 18 Kb blocks | Max `D` (2^k) | Range / frame width |
+|---|---|---|---|---|
+| PG2L50H | Pango Logos-2 | 170 | 128 | 5 % |
+| PG2L100H | Pango Logos-2 | 310 | 256 | 10 % |
+| PG2L200H | Pango Logos-2 | 830 | 512 | 20 % |
+| XC7Z020 | AMD Zynq-7000 | 280 | 128 | 5 % |
+| XC7K325T | AMD Kintex-7 | 890 | 512 | 20 % |
 
 ## License
 
