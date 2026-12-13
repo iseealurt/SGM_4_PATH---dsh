@@ -257,6 +257,43 @@ chosen to keep the regression small, not a hardware ceiling. The full discussion
 is in
 [`test_img/disparity/simulation_report.md`](test_img/disparity/simulation_report.md).
 
+### Re-running the frame with `D = 128`
+
+The same pair was re-run with `MAX_MATCH_DEPTH_WIDTH = 7` (`D = 128`) — the MATLAB
+reference was regenerated with `sgm_img_flow(640, 480, 128)` and the RTL
+simulated again. The clipping was the only problem:
+
+| Metric | `D = 32` | `D = 128` |
+|---|---|---|
+| Disparity range used | 0 … 31 | 0 … 127 |
+| Mean disparity | 18.479 | 24.359 |
+| Pixels pinned at the maximum | 26,233 (8.54 %) | 12 (0.004 %) |
+| Histogram near the top | climbs toward 31 | decays: 125 → 20, 126 → 16, 127 → 12 |
+| RTL vs MATLAB mismatch | 1 / 307,200 | 1 / 307,200 |
+
+Scored against the `D = 128` reference, the `D = 32` result is wrong over a third
+of the frame — far more than the 8.54 % that were visibly pinned, because the
+clipped costs also perturb their neighbours:
+
+| `D = 32` versus `D = 128` reference | Value |
+|---|---|
+| Identical pixels | 199,688 (65.0 %) |
+| Mean absolute error | 5.917 disparity |
+| Error > 8 disparity | 70,703 (23.0 %) |
+| Error > 16 disparity | 46,005 (15.0 %) |
+
+![D = 32 versus D = 128](test_img/disparity/comparison_d32_vs_d128.png)
+
+All four panels share a **common 0–64 disparity colour scale**, so a given
+disparity has the same colour everywhere: the left column is the exhausted
+search range, the right column the full range, and the two rows agreeing is the
+RTL reproducing the reference.
+
+> The `D = 128` RTL run was executed with **Icarus Verilog 12.0**, because the
+> ModelSim licence on the development machine is no longer valid; the `D = 32`
+> runs used ModelSim. Both report a single mismatch, on the same frame-end pixel
+> `(r = 479, c = 639)`.
+
 ## Getting started
 
 ### Requirements
