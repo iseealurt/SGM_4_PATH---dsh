@@ -1,5 +1,7 @@
 # SGM 4-Path Stereo Disparity Engine
 
+**English** | [简体中文](README.zh-CN.md)
+
 A Verilog-2001 implementation of a **4-path Semi-Global Matching (SGM)** disparity
 processing element, together with the camera data engine that feeds it, a
 bit-exact MATLAB reference model and a ModelSim regression suite.
@@ -38,6 +40,8 @@ The core result: the RTL output matches the MATLAB reference **bit-exactly on
 ## Repository layout
 
 ```
+README.md             English documentation (this file)
+README.zh-CN.md       Chinese documentation
 RTL/                  synthesizable Verilog sources
   sgm_new_4.v          4-path SGM PE: census matching cost, aggregation, WTA, output timing
   sgm_new_3.v          compatibility wrapper around sgm_new_4
