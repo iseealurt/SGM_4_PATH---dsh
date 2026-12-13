@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文**
 
-基于 Verilog-2001 实现的**四路径半全局匹配（SGM）**视差处理单元，包含为其送数的相机数据引擎、位精确的 MATLAB 参考模型，以及一套 ModelSim 回归测试。
+基于 Verilog-2001 实现的**四路径半全局匹配（SGM）**视差处理单元，包含为其送数的相机数据引擎、位精确的 MATLAB 参考模型，以及一套可在 ModelSim / Icarus Verilog / Verilator 上运行的回归测试。
 
 设计面向 640×480 立体图像对、32 级视差，全部以行为级 RTL 编写，**未实例化任何厂商 IP**，因此可在任意 Verilog 仿真器中仿真，也可移植到任意 FPGA。
 
@@ -59,13 +59,16 @@ Verification_model/   MATLAB 黄金模型与生成脚本
   test_got_disp.hex            该配置下采集到的 DUT 输出
   axi_mem_test_model.v         可选 AXI 存储模型（默认不实例化）
 
-Simulation/           ModelSim 流程与辅助脚本
+Simulation/           仿真流程与辅助脚本
   compile.do                 编译全部源码并加载 tb_sgm_new_4
   compile_algo.do            与 MATLAB 参考比对的算法检查
   compile_data_engine.do     数据引擎检查
   compile_img.do             640x480 实拍图像运行
   run_img_640x480.do         重跑已编译的实拍图像测试
   run_sim.bat                Windows 一键启动脚本
+  run_iverilog.sh            开源流程：用 Icarus Verilog 构建并运行
+  run_verilator.sh           开源流程：用 Verilator 构建并运行
+  verilator/sim_main.cpp     Verilator 流程使用的 C++ 顶层
   wave.do                    波形设置
   verify_outputs.py          将 DUT hex 与 MATLAB hex 对比
   modelsim.ini               最小化的工程库映射（见下文说明）
@@ -239,13 +242,20 @@ RESULT: PASS (error <= 1%)
 
 四张子图共用 **0–64 的绝对视差色标**，所以同一视差在任何一张图里颜色相同：左列是搜索范围耗尽的结果，右列是完整范围，而上下两行一致正说明 RTL 复现了参考。
 
-> `D = 128` 的 RTL 运行使用 **Icarus Verilog 12.0** 完成，因为开发机上的 ModelSim 许可证已失效；`D = 32` 的运行使用 ModelSim。两者都只报 1 个失配，且是同一帧末像素 `(r = 479, c = 639)`。
+> `D = 128` 的 RTL 运行使用 **Icarus Verilog 12.0** 完成，并在 **Verilator 5.020**
+> 上复跑，因为开发机上的 ModelSim 许可证已失效；`D = 32` 的运行使用 ModelSim。
+> 三者都只报 1 个失配，且是同一帧末像素 `(r = 479, c = 639)`。
 
 ## 快速开始
 
 ### 环境要求
 
-- **仿真** —— ModelSim / QuestaSim SE-64 2020.4 或更新版本（任何能运行这些测试平台的 Verilog 仿真器均可，脚本为 ModelSim `.do` 格式）。不需要 FPGA 厂商工具。
+- **仿真** —— 任何能运行本测试平台的 Verilog 仿真器均可，提供三种流程：
+  - ModelSim / QuestaSim（`.do` 脚本；最初的验证环境），
+  - Icarus Verilog（`bash Simulation/run_iverilog.sh`），开源，
+  - Verilator（`bash Simulation/run_verilator.sh`），开源且三者中最快。
+
+  不需要 FPGA 厂商工具。
 - **参考模型**（可选）—— MATLAB R2023a 及 Image Processing Toolbox。
 
 ### 运行回归测试
@@ -260,6 +270,23 @@ vsim -do compile.do                :: 640x480 控制回归
 ```
 
 在 Windows 上，`Simulation\run_sim.bat` 可一步完成上述操作并叠加波形。
+
+### 仿真器支持与速度
+
+测试平台是纯 Verilog 的，各流程写出的 `img_got_disp.hex` 格式相同，因此
+`sgm_img_export.m` 与 `verify_outputs.py` 无需改动。在 640×480、`D = 128`
+（307,200 像素）下的实测：
+
+| 仿真器 | 命令 | 耗时 | 结果 |
+|---|---|---|---|
+| Icarus Verilog 12.0 | `bash run_iverilog.sh 7` | 2,105 s | 1 / 307,200 失配 |
+| Verilator 5.020 | `bash run_verilator.sh 7` | 25~27 s | 1 / 307,200 失配 |
+| ModelSim SE-64 2020.4 | `vsim -do compile_img.do` | 原验证环境 | 1 / 307,200 失配 |
+
+两个脚本的第一个参数是测试平台参数 `MAX_MATCH_DEPTH_WIDTH`（默认 `5`，即
+`D = 32`），后面可选帧宽与帧高，例如 `bash run_verilator.sh 7 640 480`。
+Verilator 需要 C++ 顶层，已提供于 `Simulation/verilator/sim_main.cpp`；它还在
+临时目录中构建，因此仓库路径含空格时也能正常工作。
 
 ### 关于 `Simulation/modelsim.ini`
 
@@ -332,6 +359,17 @@ lr1_rd_addr = ((~ram_row_bank) ? PATH_RAM_BANK_OFFSET : 0)
 ### 兼容封装
 
 `sgm_new_3` 与 `sgm_new_5` 是 `sgm_new_4` 的薄封装，以保证既有的顶层例化继续可用。`tb_sgm_data_engine.v` 是早期自动生成的测试平台，引用了未声明的 localparam 且未驱动 `pix_clk`/`axi_clk`，已被 `tb_sgm_data_engine_func.v` 取代，仅留作参考。
+
+### 寄存器数组的 Verilator 兼容写法
+
+Verilator 不支持在过程式 `for` 循环里对数组做非阻塞赋值（报 `BLKLOOPINIT`）。
+因此流水线寄存器（`xor_window`、`xor_outcome`、`popcount_s1`、`popcount_s2`、
+`hamming_dist`、`Lr0_prev`）改为由隐式 `generate` 循环生成逐元素 `always` 块，
+`sdp_ram` 的存储器复位则改用阻塞赋值。
+
+关键是**保留非阻塞语义**：若把这些赋值直接改成阻塞，会改变同一拍内多个
+`always` 块之间的可见性，结果是几乎每个像素都差 1 个视差。改用 generate 写法后
+输出仍位精确——307,200 个像素中失配 1 个，与 ModelSim、Icarus 完全一致。
 
 ## 资源占用与移植
 

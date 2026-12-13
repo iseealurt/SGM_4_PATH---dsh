@@ -217,38 +217,33 @@ module sgm_new_4#(
     reg [CENSUS_WIDTH-1:0]  xor_window[MAX_MATCH_DEPTH-1:0];
     reg [CENSUS_WIDTH-1:0]  cmr1_census_reg;
     integer i;
-    always@(posedge sgm_clk) begin : xor_window_generate
-        if(!rst_n) begin
+    always@(posedge sgm_clk) begin : cmr1_census_reg_update
+        if(!rst_n)
             cmr1_census_reg <= {CENSUS_WIDTH{1'b0}};
-            for(i=0;i<MAX_MATCH_DEPTH;i=i+1) begin
-                xor_window[i] <= {CENSUS_WIDTH{1'b0}};
-            end
-        end
-        else begin
-            if(lr_en_delay_chain[0][0]) begin
-                cmr1_census_reg <= cmr1_census;
-                xor_window[0] <= cmr2_census;
-                for(i=1;i<MAX_MATCH_DEPTH;i=i+1) begin
-                    xor_window[i] <= xor_window[i-1];
-                end
-            end
+        else if(lr_en_delay_chain[0][0])
+            cmr1_census_reg <= cmr1_census;
+    end
+
+    genvar g_xw;
+    for(g_xw = 0; g_xw < MAX_MATCH_DEPTH; g_xw = g_xw + 1) begin : xor_window_reg
+        localparam PREV_XW = (g_xw == 0) ? 0 : (g_xw - 1);
+        always@(posedge sgm_clk) begin
+            if(!rst_n)
+                xor_window[g_xw] <= {CENSUS_WIDTH{1'b0}};
+            else if(lr_en_delay_chain[0][0])
+                xor_window[g_xw] <= (g_xw == 0) ? cmr2_census : xor_window[PREV_XW];
         end
     end
 
     // Stage 1 : xor_outcome
     reg [CENSUS_WIDTH-1:0] xor_outcome[MAX_MATCH_DEPTH-1:0];
-    always@(posedge sgm_clk) begin : xor_computation
-        if(!rst_n) begin
-            for(i=0;i<MAX_MATCH_DEPTH;i=i+1) begin
-                xor_outcome[i] <= {CENSUS_WIDTH{1'b0}};
-            end
-        end
-        else begin
-            if(lr_en_delay_chain[0][1]) begin
-                for(i=0;i<MAX_MATCH_DEPTH;i=i+1) begin
-                    xor_outcome[i] <= xor_window[i] ^ cmr1_census_reg;
-                end
-            end
+    genvar g_xo;
+    for(g_xo = 0; g_xo < MAX_MATCH_DEPTH; g_xo = g_xo + 1) begin : xor_outcome_reg
+        always@(posedge sgm_clk) begin
+            if(!rst_n)
+                xor_outcome[g_xo] <= {CENSUS_WIDTH{1'b0}};
+            else if(lr_en_delay_chain[0][1])
+                xor_outcome[g_xo] <= xor_window[g_xo] ^ cmr1_census_reg;
         end
     end
 
@@ -260,24 +255,22 @@ module sgm_new_4#(
 
     reg     [2:0] popcount_s1[POPCOUNT_REG_NUM-1:0];
     integer j;
-    always @(posedge sgm_clk) begin : hamming_popcount_s1
-        if(!rst_n) begin
-            for(i = 0; i < POPCOUNT_REG_NUM; i = i + 1) begin
-                popcount_s1[i] <= 3'd0;
-            end
-        end
-        else begin
-            if(lr_en_delay_chain[0][2]) begin
-                for(i = 0; i < MAX_MATCH_DEPTH; i = i + 1) begin
-                    for(j = 0; j < GROUP_PER_DISP; j = j + 1) begin
-                        case (xor_outcome[i][j*6 +: 6])
-                            6'b000000: popcount_s1[i*GROUP_PER_DISP + j] <= 3'd0;
+    genvar g_pi;
+    for(g_pi = 0; g_pi < MAX_MATCH_DEPTH; g_pi = g_pi + 1) begin : pc1_i
+        genvar g_pj;
+        for(g_pj = 0; g_pj < GROUP_PER_DISP; g_pj = g_pj + 1) begin : pc1_j
+            always @(posedge sgm_clk) begin
+                if(!rst_n)
+                    popcount_s1[g_pi*GROUP_PER_DISP + g_pj] <= 3'd0;
+                else if(lr_en_delay_chain[0][2]) begin
+                        case (xor_outcome[g_pi][g_pj*6 +: 6])
+                            6'b000000: popcount_s1[g_pi*GROUP_PER_DISP + g_pj] <= 3'd0;
                             6'b000001,
                             6'b000010,
                             6'b000100,
                             6'b001000,
                             6'b010000,
-                            6'b100000: popcount_s1[i*GROUP_PER_DISP + j] <= 3'd1;
+                            6'b100000: popcount_s1[g_pi*GROUP_PER_DISP + g_pj] <= 3'd1;
 
                             6'b000011,
                             6'b000101,
@@ -293,7 +286,7 @@ module sgm_new_4#(
                             6'b100010,
                             6'b100100,
                             6'b101000,
-                            6'b110000: popcount_s1[i*GROUP_PER_DISP + j] <= 3'd2;
+                            6'b110000: popcount_s1[g_pi*GROUP_PER_DISP + g_pj] <= 3'd2;
 
                             6'b000111,
                             6'b001011,
@@ -314,7 +307,7 @@ module sgm_new_4#(
                             6'b110001,
                             6'b110010,
                             6'b110100,
-                            6'b111000: popcount_s1[i*GROUP_PER_DISP + j] <= 3'd3;
+                            6'b111000: popcount_s1[g_pi*GROUP_PER_DISP + g_pj] <= 3'd3;
 
                             6'b001111,
                             6'b010111,
@@ -330,20 +323,19 @@ module sgm_new_4#(
                             6'b110110,
                             6'b111001,
                             6'b111010,
-                            6'b111100: popcount_s1[i*GROUP_PER_DISP + j] <= 3'd4;
+                            6'b111100: popcount_s1[g_pi*GROUP_PER_DISP + g_pj] <= 3'd4;
 
                             6'b011111,
                             6'b101111,
                             6'b110111,
                             6'b111011,
                             6'b111101,
-                            6'b111110: popcount_s1[i*GROUP_PER_DISP + j] <= 3'd5;
+                            6'b111110: popcount_s1[g_pi*GROUP_PER_DISP + g_pj] <= 3'd5;
 
-                            6'b111111: popcount_s1[i*GROUP_PER_DISP + j] <= 3'd6;
+                            6'b111111: popcount_s1[g_pi*GROUP_PER_DISP + g_pj] <= 3'd6;
 
-                            default: popcount_s1[i*GROUP_PER_DISP + j] <= 3'd0;
+                            default: popcount_s1[g_pi*GROUP_PER_DISP + g_pj] <= 3'd0;
                         endcase
-                    end
                 end
             end
         end
@@ -378,39 +370,30 @@ module sgm_new_4#(
         end
     end
 
-    always @(posedge sgm_clk) begin
-        if(!rst_n) begin
-            for(i=0;i<MAX_MATCH_DEPTH;i=i+1)
-                for(j=0;j<GROUP_PER_DISP/2;j=j+1)
-                    popcount_s2[i][j] <= 0;
-        end
-        else begin
-            if(lr_en_delay_chain[0][3]) begin
-                for(i=0;i<MAX_MATCH_DEPTH;i=i+1) begin
-                    for(j=0;j<GROUP_PER_DISP/2;j=j+1) begin
-                        popcount_s2[i][j] <= popcount_s1[i*GROUP_PER_DISP + 2*j]
-                                           + popcount_s1[i*GROUP_PER_DISP + 2*j + 1];
-                    end
-                end
+    genvar g_si, g_sj;
+    for(g_si = 0; g_si < MAX_MATCH_DEPTH; g_si = g_si + 1) begin : pc2_i
+        for(g_sj = 0; g_sj < GROUP_PER_DISP/2; g_sj = g_sj + 1) begin : pc2_j
+            always @(posedge sgm_clk) begin
+                if(!rst_n)
+                    popcount_s2[g_si][g_sj] <= 0;
+                else if(lr_en_delay_chain[0][3])
+                    popcount_s2[g_si][g_sj] <= popcount_s1[g_si*GROUP_PER_DISP + 2*g_sj]
+                                             + popcount_s1[g_si*GROUP_PER_DISP + 2*g_sj + 1];
             end
         end
     end
 
     // Stage 4 : 最终汉明距离计算（带掩码）
     reg [COST_WIDTH-1:0] hamming_dist[MAX_MATCH_DEPTH-1:0];
-    always @(posedge sgm_clk) begin : hamming_dist_compute
-        if(!rst_n) begin
-            for(i=0;i<MAX_MATCH_DEPTH;i=i+1)
-                hamming_dist[i] <= SGM_INVALID_COST;
-        end
-        else begin
-            if(lr_en_delay_chain[0][4]) begin
-                for(i=0;i<MAX_MATCH_DEPTH;i=i+1) begin
-                    hamming_dist[i] <= hamming_dist_valid_mask[i]
-                                     ? popcount_s2[i][0] + popcount_s2[i][1]
-                                     : SGM_INVALID_COST;
-                end
-            end
+    genvar g_hd;
+    for(g_hd = 0; g_hd < MAX_MATCH_DEPTH; g_hd = g_hd + 1) begin : hd_reg
+        always @(posedge sgm_clk) begin
+            if(!rst_n)
+                hamming_dist[g_hd] <= SGM_INVALID_COST;
+            else if(lr_en_delay_chain[0][4])
+                hamming_dist[g_hd] <= hamming_dist_valid_mask[g_hd]
+                                    ? popcount_s2[g_hd][0] + popcount_s2[g_hd][1]
+                                    : SGM_INVALID_COST;
         end
     end
 
@@ -814,21 +797,21 @@ module sgm_new_4#(
             end
 
             // Lr0 寄存器递推更新：stage6 结束后立即写回
+            genvar g_lr0;
+            for(g_lr0 = 0; g_lr0 < MAX_MATCH_DEPTH; g_lr0 = g_lr0 + 1) begin : lr0_prev_reg
+                always @(posedge sgm_clk) begin
+                    if(!rst_n)
+                        Lr0_prev[g_lr0] <= {LR_WIDTH{1'b0}};
+                    else if(lr_en_delay_chain[0][6])
+                        Lr0_prev[g_lr0] <= Lr_curr_stg6[g_lr0];
+                end
+            end
+
             always @(posedge sgm_clk) begin
-                if(!rst_n) begin
-                    for(i = 0; i < MAX_MATCH_DEPTH; i = i + 1) begin
-                        Lr0_prev[i] <= {LR_WIDTH{1'b0}};
-                    end
+                if(!rst_n)
                     Lr0_prev_min <= {LR_WIDTH{1'b0}};
-                end
-                else begin
-                    if(lr_en_delay_chain[0][6]) begin
-                        for(i = 0; i < MAX_MATCH_DEPTH; i = i + 1) begin
-                            Lr0_prev[i] <= Lr_curr_stg6[i];
-                        end
-                        Lr0_prev_min <= lr0_curr_min_comb;
-                    end
-                end
+                else if(lr_en_delay_chain[0][6])
+                    Lr0_prev_min <= lr0_curr_min_comb;
             end
         end
 

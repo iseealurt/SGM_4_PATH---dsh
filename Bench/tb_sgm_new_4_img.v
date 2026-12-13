@@ -72,10 +72,12 @@ module tb_sgm_new_4_img #(
         forever #(CLK_PERIOD/2) sgm_clk = ~sgm_clk;
     end
 
+`ifdef SGM_VCD_DUMP
     initial begin
         $dumpfile("tb_sgm_new_4_img.vcd");
         $dumpvars(0, tb_sgm_new_4_img);
     end
+`endif
 
     // ------------------------- FIFO read model -----------------------------
     reg census_rd_strobe;
@@ -198,7 +200,21 @@ module tb_sgm_new_4_img #(
                                                           (exp_mem[k]-got_mem[k]);
         end
 
-        $writememh("../Verification_model/img_got_disp.hex", got_mem);
+        // Portable hex dump: one 4-digit value per line. Deliberately avoids
+        // ModelSim's $writememh so the same testbench runs in Icarus Verilog,
+        // Verilator and ModelSim unchanged.
+        begin : write_got_hex
+            integer fd_wr;
+            fd_wr = $fopen("../Verification_model/img_got_disp.hex", "w");
+            if (fd_wr == 0) begin
+                $display("[ERROR] cannot open img_got_disp.hex for writing");
+            end
+            else begin
+                for (k = 0; k < PIX_NUM; k = k + 1)
+                    $fwrite(fd_wr, "%04X\n", got_mem[k]);
+                $fclose(fd_wr);
+            end
+        end
 
         $display("============================================================");
         $display("  sgm_new_4 real-image check : W=%0d H=%0d D=%0d",

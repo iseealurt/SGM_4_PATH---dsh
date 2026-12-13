@@ -4,7 +4,8 @@
 
 A Verilog-2001 implementation of a **4-path Semi-Global Matching (SGM)** disparity
 processing element, together with the camera data engine that feeds it, a
-bit-exact MATLAB reference model and a ModelSim regression suite.
+bit-exact MATLAB reference model and a regression suite that runs on ModelSim,
+Icarus Verilog and Verilator.
 
 The design targets a 640×480 stereo image pair with 32 disparity levels and is
 written entirely in behavioural RTL — **no vendor IP** is instantiated, so it
@@ -73,13 +74,16 @@ Verification_model/   MATLAB golden model and generators
   test_got_disp.hex           captured DUT output for that configuration
   axi_mem_test_model.v        optional AXI memory model (not instantiated by default)
 
-Simulation/           ModelSim flows and helper scripts
+Simulation/           simulation flows and helper scripts
   compile.do                 compile everything, load tb_sgm_new_4
   compile_algo.do            algorithm check against the MATLAB reference
   compile_data_engine.do     data-engine check
   compile_img.do             640x480 real-image run
   run_img_640x480.do         re-run the already compiled real-image test
   run_sim.bat                one-click Windows launcher
+  run_iverilog.sh            open-source flow: build and run with Icarus Verilog
+  run_verilator.sh           open-source flow: build and run with Verilator
+  verilator/sim_main.cpp     C++ top level used by the Verilator flow
   wave.do                    waveform setup
   verify_outputs.py          compare DUT hex against the MATLAB hex
   modelsim.ini               minimal project library mapping (see note below)
@@ -289,18 +293,23 @@ disparity has the same colour everywhere: the left column is the exhausted
 search range, the right column the full range, and the two rows agreeing is the
 RTL reproducing the reference.
 
-> The `D = 128` RTL run was executed with **Icarus Verilog 12.0**, because the
-> ModelSim licence on the development machine is no longer valid; the `D = 32`
-> runs used ModelSim. Both report a single mismatch, on the same frame-end pixel
-> `(r = 479, c = 639)`.
+> The `D = 128` RTL run was executed with **Icarus Verilog 12.0** and repeated on
+> **Verilator 5.020**, because the ModelSim licence on the development machine is
+> no longer valid; the `D = 32` runs used ModelSim. All three report a single
+> mismatch, on the same frame-end pixel `(r = 479, c = 639)`.
 
 ## Getting started
 
 ### Requirements
 
-- **Simulation** — ModelSim / QuestaSim SE-64 2020.4 or later (any Verilog
-  simulator able to run the testbenches should work; the scripts are ModelSim
-  `.do` files). No FPGA vendor tools are required.
+- **Simulation** — any Verilog simulator that can run the testbench. Three flows
+  are provided:
+  - ModelSim / QuestaSim (`.do` scripts; the original verification environment),
+  - Icarus Verilog (`bash Simulation/run_iverilog.sh`), open source,
+  - Verilator (`bash Simulation/run_verilator.sh`), open source and the fastest
+    of the three.
+
+  No FPGA vendor tools are required.
 - **Reference model** (optional) — MATLAB R2023a with Image Processing Toolbox.
 
 ### Run the regressions
@@ -317,6 +326,24 @@ vsim -do compile.do                :: 640x480 control regression
 
 On Windows, `Simulation\run_sim.bat` does the same thing in one step and adds
 waveforms.
+
+### Simulator support and speed
+
+The testbench is plain Verilog and every flow writes the same `img_got_disp.hex`,
+so `sgm_img_export.m` and `verify_outputs.py` work unchanged. Measured on the
+640×480 frame at `D = 128` (307,200 pixels):
+
+| Simulator | Command | Time | Result |
+|---|---|---|---|
+| Icarus Verilog 12.0 | `bash run_iverilog.sh 7` | 2,105 s | 1 / 307,200 mismatch |
+| Verilator 5.020 | `bash run_verilator.sh 7` | 25–27 s | 1 / 307,200 mismatch |
+| ModelSim SE-64 2020.4 | `vsim -do compile_img.do` | original environment | 1 / 307,200 mismatch |
+
+Both scripts take the testbench parameter `MAX_MATCH_DEPTH_WIDTH` (default `5`,
+i.e. `D = 32`) plus optional frame width and height, for example
+`bash run_verilator.sh 7 640 480`. Verilator needs a C++ top level, which is
+provided in `Simulation/verilator/sim_main.cpp`; it also builds in a scratch
+directory so that a checkout path containing spaces still works.
 
 ### About `Simulation/modelsim.ini`
 
@@ -420,6 +447,20 @@ top-level instantiations keep working. `tb_sgm_data_engine.v` is an earlier
 auto-generated bench that referenced undeclared localparams and did not drive
 `pix_clk`/`axi_clk`; it is superseded by `tb_sgm_data_engine_func.v` and kept only
 for reference.
+
+### Verilator compatibility of the register arrays
+
+Verilator rejects non-blocking assignments to unpacked arrays inside procedural
+`for` loops (`BLKLOOPINIT`). The pipeline registers (`xor_window`, `xor_outcome`,
+`popcount_s1`, `popcount_s2`, `hamming_dist`, `Lr0_prev`) are therefore written
+from per-element `always` blocks created by an implicit `generate` loop, and the
+memory reset in `sdp_ram` uses a blocking assignment.
+
+Keeping the non-blocking semantics is the point: converting those assignments to
+blocking changes same-cycle visibility between `always` blocks and produces a
+result that is off by one disparity almost everywhere. With the generate form the
+output stays bit-exact — 1 mismatch in 307,200, on the same frame-end pixel as
+ModelSim and Icarus.
 
 ## Resource footprint and porting
 

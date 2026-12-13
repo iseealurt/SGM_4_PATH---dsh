@@ -21,6 +21,10 @@ _vmake
 # ModelSim auto-generated GUI macro scripts
 Simulation/mmv_sim_*.do
 
+# Open-source simulator build outputs (Icarus / Verilator)
+obj_dir/
+*.vvp
+
 # ---------------------------------------------------------------------------
 # Generated data - regenerate with the steps in README.md
 # ---------------------------------------------------------------------------

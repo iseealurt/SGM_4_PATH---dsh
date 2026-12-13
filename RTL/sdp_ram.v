@@ -30,7 +30,7 @@ module sdp_ram #(
     always @(posedge clk) begin
         if (!rst_n) begin
             for (i = 0; i < MEM_DEPTH; i = i + 1) begin
-                mem[i] <= {DATA_WIDTH{1'b0}};
+                mem[i] = {DATA_WIDTH{1'b0}};
             end
             rd_data <= {DATA_WIDTH{1'b0}};
         end
