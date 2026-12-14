@@ -3,18 +3,25 @@
 A small [SymbiYosys](https://github.com/YosysHQ/sby) demo for this project. It
 does two things:
 
-1. **Proves** that the shared row-buffer addresses of `sgm_new_4` stay inside
-   the on-chip RAM for every legal column value.
+1. **Proves** that the shared row-buffer addresses of the historical
+   Verilog-2001 `sgm_new_4` stay inside the on-chip RAM for every legal column
+   value.
 2. **Shows the old, broken address expression failing** with a concrete
-   counterexample — the bug described in the main README's *"Row-buffer address
+   counterexample — the bug described in the historical *"Row-buffer address
    fix for non-power-of-two widths"* section, found by a tool instead of by
    simulation.
+
+> The design has since been migrated to SystemVerilog (`RTL/sgm_core.sv`,
+> `RTL/sgm_top.sv`). The new core uses three independent row-buffer RAMs with
+> explicit `bank * IMG_WIDTH + col` addressing; the old `RTL/sgm_new_4.v` was
+> removed from the working tree after the migration and remains in git history.
+> This formal demo is kept as a record of the original bug and its fix.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `sgm_addr_bounds.sv` | Formal model of the address arithmetic, expressions copied from `RTL/sgm_new_4.v` |
+| `sgm_addr_bounds.sv` | Formal model of the address arithmetic, expressions copied from the historical `RTL/sgm_new_4.v` |
 | `sgm_addr_bounds.sby` | SymbiYosys job: expects PASS |
 | `sgm_legacy_addr.sv` | The old `{bank, col}` bit-concatenation address |
 | `sgm_legacy_addr.sby` | SymbiYosys job: **expected to FAIL** — that is the demo |
@@ -56,8 +63,9 @@ or `bash run.sh`, which runs both and fails if the expected outcomes change.
 
 ## What is proved
 
-The model mirrors the address arithmetic of `RTL/sgm_new_4.v` (localparams at
-lines 429–434, column extension at 453–456, read/write addresses at 561–587):
+The model mirrors the address arithmetic of the historical `RTL/sgm_new_4.v`
+(localparams at lines 429–434, column extension at 453–456, read/write
+addresses at 561–587):
 
 ```
 address = path_id * 2*IMG_WIDTH + bank * IMG_WIDTH + col

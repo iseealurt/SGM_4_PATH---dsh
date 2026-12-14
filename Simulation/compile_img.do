@@ -22,8 +22,10 @@ if {[file exists work_img]} {
 vlib work_img
 vmap work work_img
 
-vlog -work work_img "../RTL/sdp_ram.v"
-vlog -work work_img "../RTL/sgm_new_4.v"
+vlog -sv -work work_img "../RTL/sdp_ram.sv"
+vlog -sv -work work_img "../RTL/sgm_fifo_legacy.sv"
+vlog -sv -work work_img "../RTL/sgm_core.sv"
+vlog -sv -work work_img "../RTL/sgm_new_4.sv"
 vlog -work work_img "../Bench/tb_sgm_new_4_img.v"
 
 vsim -t 1ns work_img.tb_sgm_new_4_img

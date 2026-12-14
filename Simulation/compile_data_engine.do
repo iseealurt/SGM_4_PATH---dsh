@@ -8,8 +8,9 @@ if {[file exists work]} {
 vlib work
 vmap work work
 
-vlog +acc -work work "../RTL/signal_sync.v"
-vlog +acc -work work "../RTL/sgm_data_engine.v"
+vlog -sv +acc -work work "../RTL/sgm_fifo_legacy.sv"
+vlog -sv +acc -work work "../RTL/signal_sync.sv"
+vlog -sv +acc -work work "../RTL/sgm_data_engine.sv"
 vlog +acc -work work "../Bench/tb_sgm_data_engine_func.v"
 
 vsim -voptargs="+acc" -t 1ns work.tb_sgm_data_engine_func

@@ -12,8 +12,10 @@ if {[file exists work]} {
 vlib work
 vmap work work
 
-vlog +acc -work work "../RTL/sdp_ram.v"
-vlog +acc -work work "../RTL/sgm_new_4.v"
+vlog -sv +acc -work work "../RTL/sdp_ram.sv"
+vlog -sv +acc -work work "../RTL/sgm_fifo_legacy.sv"
+vlog -sv +acc -work work "../RTL/sgm_core.sv"
+vlog -sv +acc -work work "../RTL/sgm_new_4.sv"
 vlog +acc -work work "../Bench/tb_sgm_new_4_algo.v"
 
 vsim -voptargs="+acc" -t 1ns work.tb_sgm_new_4_algo

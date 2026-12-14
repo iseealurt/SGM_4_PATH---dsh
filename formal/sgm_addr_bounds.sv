@@ -1,12 +1,14 @@
 // =============================================================================
 // sgm_addr_bounds.sv - formal model of the shared row-buffer address logic
 //
-// The expressions below are copied from RTL/sgm_new_4.v:
+// The expressions below are copied from the historical Verilog-2001
+// RTL/sgm_new_4.v (removed from the working tree after the SystemVerilog
+// migration; the current core is RTL/sgm_core.sv):
 //   localparams              : lines 429-434
 //   column extension         : lines 453-456
 //   read/write address terms : lines 561-587
 //
-// RTL/sgm_new_4.v is a streaming pipeline; its state space (line buffers, FIFO
+// The historical RTL/sgm_new_4.v is a streaming pipeline; its state space (line buffers, FIFO
 // handshake, delay chains) is far larger than the address arithmetic under
 // test. Extracting that arithmetic into this checker keeps the proof small and
 // makes the property explicit. Keep the two in sync if the address layout ever

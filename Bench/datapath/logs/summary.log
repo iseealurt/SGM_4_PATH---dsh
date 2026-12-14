@@ -1,0 +1,183 @@
+--- census_small
+PASS  census_small
+        result: PASS
+--- census_small_stress
+PASS  census_small_stress
+        result: PASS
+--- census_img
+PASS  census_img
+        result: PASS
+--- small_default
+PASS  small_default
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1712)
+--- small_stress_a
+PASS  small_stress_a
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1771)
+--- small_stress_b
+PASS  small_stress_b
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=2292)
+--- small_stress_heavy
+PASS  small_stress_heavy
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=4176)
+--- small_abort
+PASS  small_abort
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1815)
+--- small_change_cfg
+PASS  small_change_cfg
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1712)
+--- cfg_nobackend
+PASS  cfg_nobackend
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1712)
+--- cfg_subpix_off
+PASS  cfg_subpix_off
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1712)
+--- cfg_fill_off
+PASS  cfg_fill_off
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1712)
+--- cfg_linear
+PASS  cfg_linear
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1712)
+--- cfg_median
+PASS  cfg_median
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1778)
+--- cfg_threshold0
+PASS  cfg_threshold0
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1712)
+--- cfg_threshold20
+PASS  cfg_threshold20
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1712)
+--- cfg_fmd2
+PASS  cfg_fmd2
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1712)
+--- cfg_linear_median
+PASS  cfg_linear_median
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1778)
+--- stress_median_bp
+PASS  stress_median_bp
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1884)
+--- stress_linear_bp
+PASS  stress_linear_bp
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1828)
+--- stress_fmd2_bp
+PASS  stress_fmd2_bp
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1762)
+--- stress_median_heavy
+PASS  stress_median_heavy
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=4159)
+--- stress_linear_heavy
+PASS  stress_linear_heavy
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=4081)
+--- stress_abort_median
+PASS  stress_abort_median
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1881)
+--- cfg_d64
+PASS  cfg_d64
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1712)
+--- cfg_d128
+PASS  cfg_d128
+        compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1712)
+--- img_default
+PASS  img_default
+        compare: word_mismatch=0/307200  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1232016)
+--- img_stress_bp
+PASS  img_stress_bp
+        compare: word_mismatch=0/307200  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=1233004)
+--- img_stress_heavy
+PASS  img_stress_heavy
+        compare: word_mismatch=0/307200  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
+        disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
+        disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
+        result: PASS (errors=0, cycles=2569206)
+--- wrapper_algo
+PASS  wrapper_algo
+        result                 : PASS (bit-exact)
+--- wrapper_img
+PASS  wrapper_img
+        result                 : PASS (bit-exact)
+PASS  tb_sgm_new_4
+PASS  icarus_compile
+PASS  icarus_datapath_compile
+PASS  icarus_algo
+        pixels captured           : 384
+        mismatching pixels        : 0 / 384
+        RESULT: PASS (error <= 5%)
+PASS  lint_datapath (warnings only)
+PASS  lint_wrapper (warnings only)
+============================================================
+SUMMARY: PASS=37 FAIL=0
+============================================================

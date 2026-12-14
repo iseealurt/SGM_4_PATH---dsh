@@ -1,0 +1,8 @@
+sgm_new_4 wrapper check (Verilator): W=640 H=480
+  pixels captured        : 307200
+  disparity_hsync pulses : 480 (expect 480)
+  disparity_vsync pulses : 1 (expect 1)
+  mismatching pixels     : 0 / 307200
+  MAE                    : 0.0000
+  max abs error          : 0
+  result                 : PASS (bit-exact)

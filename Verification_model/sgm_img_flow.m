@@ -17,10 +17,18 @@
 %      default MAX_MATCH_DEPTH_WIDTH=5.
 %   5. Write census stimulus hex + expected disparity hex for ModelSim,
 %      and save the MATLAB disparity result images into test_img/disparity.
+%   6. Run the integer backend reference (sgm_backend_ref): winner-margin
+%      confidence, parabolic Q12.4 sub-pixel, row-wise hole filling and
+%      64-bit word packing (SPEC 2.3-2.7, default config: CONF_THRESH=8,
+%      BACKEND_CFG=4'b0011, FILL_MAX_DIST=0), and write the new-format
+%      reference vectors consumed by the AXI/SV regression.
 %
 % Outputs:
 %   Verification_model/img_l_census.hex, img_r_census.hex, img_exp_disp.hex
-%   Verification_model/img_reference.mat
+%   Verification_model/img_pix.hex, img_exp_out.hex,
+%                      img_exp_disp_int/conf/disp_sub/disp_final/
+%                      valid_raw/valid_filled.hex,
+%                      img_backend_stats.txt, img_reference.mat
 %   test_img/disparity/matlab_disparity_raw.png / matlab_disparity_vis.png
 
 function sgm_img_flow(argW, argH, argD)
@@ -46,6 +54,11 @@ cfg.CBITS    = 24;
 cfg.P1       = 3;
 cfg.P2       = 24;
 cfg.INVALID  = 48;
+% backend defaults (SPEC 2.8 / INTERFACES section 4)
+cfg.conf_thresh   = 8;
+cfg.backend_cfg   = 3;      % 4'b0011: SUBPIXEL_EN=1, HOLE_FILL_EN=1
+cfg.fill_max_dist = 0;      % whole row
+cfg.sub_frac_bits = 4;
 
 %% ----------------------- directories -----------------------------------
 % Resolve every directory relative to this file so the flow runs from any
@@ -97,8 +110,13 @@ write_hex_file(fullfile(workDir,'img_l_census.hex'), uint32(reshape(Lc',1,[])), 
 write_hex_file(fullfile(workDir,'img_r_census.hex'), uint32(reshape(Rc',1,[])), cfg.CBITS);
 fprintf('[MATLAB image flow] census stimulus written (%d words per camera)\n', cfg.W*cfg.H);
 
+%% ----------------------- raw gray pair stimulus (AXI input beat) --------
+% bits[7:0] = left gray, bits[15:8] = right gray
+pix = uint16(L) + bitshift(uint16(R), 8);
+write_hex_file(fullfile(workDir,'img_pix.hex'), reshape(pix',1,[]), 16);
+
 %% ----------------------- matching cost ----------------------------------
-C = matching_cost(Lc, Rc, cfg);
+C = sgm_matching_cost_ref(Lc, Rc, cfg);
 
 %% ----------------------- 4-path SGM aggregation + WTA -------------------
 [dispMat, Ssum] = sgm_4path_ref(C, cfg);
@@ -119,167 +137,36 @@ imwrite(rgb, fullfile(outDir,'matlab_disparity_color.png'));
 %% ----------------------- expected disparity hex --------------------------
 write_hex_file(fullfile(workDir,'img_exp_disp.hex'), uint32(reshape(dispMat',1,[])), 16);
 
-save(fullfile(workDir,'img_reference.mat'), 'cfg','L','R','Lc','Rc','C','Ssum','dispMat','-v7.3');
+%% ----------------------- integer backend reference ----------------------
+res = sgm_backend_ref(Ssum, cfg);
+if ~isequal(res.disp_int, dispMat)
+    error('sgm_img_flow: backend disp_int differs from WTA result');
+end
+words = sgm_pack_ref(res);
+
+write_hex_file(fullfile(workDir,'img_exp_out.hex'), reshape(words',1,[]), 64);
+write_hex_file(fullfile(workDir,'img_exp_disp_int.hex'), ...
+    uint32(reshape(res.disp_int',1,[])), 16);
+write_hex_file(fullfile(workDir,'img_exp_conf.hex'), ...
+    uint32(reshape(res.confidence',1,[])), 8);
+write_hex_file(fullfile(workDir,'img_exp_disp_sub.hex'), ...
+    uint32(reshape(res.disp_sub',1,[])), 16);
+write_hex_file(fullfile(workDir,'img_exp_disp_final.hex'), ...
+    uint32(reshape(res.disp_final',1,[])), 16);
+write_hex_file(fullfile(workDir,'img_exp_valid_raw.hex'), ...
+    uint32(reshape(res.valid_raw',1,[])), 4);
+write_hex_file(fullfile(workDir,'img_exp_valid_filled.hex'), ...
+    uint32(reshape(res.valid_filled',1,[])), 4);
+
+txt = backend_stats_text('img', res, cfg);
+fid = fopen(fullfile(workDir,'img_backend_stats.txt'), 'w');
+fprintf(fid, '%s', txt);
+fclose(fid);
+fprintf('%s', txt);
+
+save(fullfile(workDir,'img_reference.mat'), ...
+    'cfg','L','R','Lc','Rc','C','Ssum','dispMat','res','words','-v7.3');
 
 fprintf('[MATLAB image flow] outputs written to %s\n', outDir);
 fprintf('[MATLAB image flow] DONE\n');
-end
-
-%% ----------------------- local functions ---------------------------------
-function C = census_5x5_ref(img, CBITS)
-    % 5x5 census, bit order identical to RTL census_5x5.
-    [H,W] = size(img);
-    P = zeros(H+4, W+4, 'uint8');
-    P(3:H+2, 3:W+2) = img;
-
-    C = zeros(H,W,'uint32');
-    bitPos = CBITS - 1;   % MSB first: bit23 -> p11 ... bit0 -> p55
-    for dr = -2:2
-        for dc = -2:2
-            if dr == 0 && dc == 0
-                continue;   % centre pixel is excluded
-            end
-            N = P((1:H)+2+dr, (1:W)+2+dc);   % neighbour window
-            C = bitor(C, bitshift(uint32(N > img), bitPos));
-            bitPos = bitPos - 1;
-        end
-    end
-
-    % RTL census_5x5 marks the outer 2 rows / 2 columns as boundary -> 0
-    C([1 2 H-1 H], :) = 0;
-    C(:, [1 2 W-1 W]) = 0;
-end
-
-function C = matching_cost(Lc, Rc, cfg)
-    % Hamming cost on 24-bit census + left-mask invalid cost.
-    H = cfg.H; W = cfg.W; D = cfg.D; INVALID = cfg.INVALID;
-    C = zeros(H, W, D, 'uint16');
-
-    pc8 = uint16(sum(dec2bin(0:255, 8) - '0', 2));   % popcount LUT
-
-    for d = 1:D
-        x = zeros(H, W, 'uint32');
-        if d <= W
-            x(:, d:end) = bitxor(uint32(Lc(:, d:end)), uint32(Rc(:, 1:W-d+1)));
-        end
-
-        pop = pc8(bitand(x, uint32(255)) + 1) ...
-            + pc8(bitand(bitshift(x, -8),  uint32(255)) + 1) ...
-            + pc8(bitand(bitshift(x, -16), uint32(255)) + 1);
-
-        cost = uint16(pop);
-        invalid = repmat(uint16(INVALID), H, W);
-        valid = repmat((0:W-1) >= (d-1), H, 1);   % left mask: col0 >= d0
-        cost(~valid) = invalid(~valid);
-        C(:,:,d) = cost;
-    end
-end
-
-function [dispMat, Ssum] = sgm_4path_ref(C, cfg)
-    % Bit-exact MATLAB prototype of the sgm_new_4 recurrence.
-    % Lr(p,d) = C(p,d) + min(Lr(prev,d),
-    %                         Lr(prev,d-1)+P1,
-    %                         Lr(prev,d+1)+P1,
-    %                         min_k Lr(prev,k)+P2)
-    %           - min_k Lr(prev,k)
-    % Boundary previous vector = all zeros (Lr = C).
-    H = cfg.H; W = cfg.W; D = cfg.D;
-    P1 = cfg.P1; P2 = cfg.P2; INVALID = cfg.INVALID;
-
-    Ssum = zeros(H, W, D, 'uint32');
-
-    % ---------- Lr0 : horizontal left (register path) ---------------------
-    Lr0prev = zeros(1, D);
-    for r = 1:H
-        Crow = double(squeeze(C(r,:,:)));           % W x D
-        for c = 1:W
-            if c == 1
-                prev = zeros(1, D);
-            else
-                prev = Lr0prev;
-            end
-            curr = Crow(c,:) + transition_vec(prev, P1, P2, INVALID);
-            Lr0prev = curr;
-            Ssum(r,c,:) = Ssum(r,c,:) + reshape(uint32(curr), [1 1 D]);
-        end
-    end
-
-    % ---------- Lr1 : up-left diagonal (RAM path) --------------------------
-    prevrow = zeros(W, D);
-    for r = 1:H
-        Crow = double(squeeze(C(r,:,:)));
-        if r == 1
-            curr = Crow;                            % prev vector = 0
-        else
-            prev = [zeros(1, D); prevrow(1:end-1, :)];   % (r-1,c-1), c=1 -> 0
-            curr = Crow + transition_mat(prev, P1, P2, INVALID);
-        end
-        prevrow = curr;
-        Ssum(r,:,:) = Ssum(r,:,:) + uint32(reshape(curr, [1 W D]));
-    end
-
-    % ---------- Lr2 : vertical up (RAM path) -------------------------------
-    prevrow = zeros(W, D);
-    for r = 1:H
-        Crow = double(squeeze(C(r,:,:)));
-        if r == 1
-            curr = Crow;                            % prev vector = 0
-        else
-            curr = Crow + transition_mat(prevrow, P1, P2, INVALID);
-        end
-        prevrow = curr;
-        Ssum(r,:,:) = Ssum(r,:,:) + uint32(reshape(curr, [1 W D]));
-    end
-
-    % ---------- Lr3 : up-right diagonal (RAM path) -------------------------
-    prevrow = zeros(W, D);
-    for r = 1:H
-        Crow = double(squeeze(C(r,:,:)));
-        if r == 1
-            curr = Crow;                            % prev vector = 0
-        else
-            prev = [prevrow(2:end, :); zeros(1, D)];     % (r-1,c+1), c=W -> 0
-            curr = Crow + transition_mat(prev, P1, P2, INVALID);
-        end
-        prevrow = curr;
-        Ssum(r,:,:) = Ssum(r,:,:) + uint32(reshape(curr, [1 W D]));
-    end
-
-    % ---------- WTA, smallest-d tie break ---------------------------------
-    [~, dispMat] = min(Ssum, [], 3);
-    dispMat = uint16(dispMat - 1);
-end
-
-function T = transition_vec(prev, P1, P2, INVALID)
-    % prev : 1 x D vector, 1-based d. Returns 1 x D.
-    D = numel(prev);
-    minprev = min(prev);
-    T = prev - minprev;
-    T = min(T, [INVALID, prev(1:end-1) - minprev + P1]);   % d-1 candidate
-    T = min(T, [prev(2:end) - minprev + P1, INVALID]);     % d+1 candidate
-    T = min(T, P2);
-    T = max(T, 0);
-end
-
-function T = transition_mat(prev, P1, P2, INVALID)
-    % prev : W x D matrix, one D-vector per pixel. Returns W x D.
-    [W, D] = size(prev);
-    minprev = min(prev, [], 2);
-    T = prev - minprev;
-    T = min(T, [INVALID*ones(W,1), prev(:,1:end-1) - minprev + P1]);
-    T = min(T, [prev(:,2:end) - minprev + P1, INVALID*ones(W,1)]);
-    T = min(T, P2);
-    T = max(T, 0);
-end
-
-function write_hex_file(fname, data, bits)
-    fid = fopen(fname,'w');
-    if fid < 0
-        error('cannot open %s', fname);
-    end
-    nhex = ceil(bits/4);
-    for k = 1:numel(data)
-        fprintf(fid, '%0*X\n', nhex, data(k));
-    end
-    fclose(fid);
 end

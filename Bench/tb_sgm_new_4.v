@@ -142,10 +142,12 @@ module tb_sgm_new_4;
     // ========================================================================
     // 波形 dump
     // ========================================================================
+`ifdef SGM_VCD_DUMP
     initial begin
         $dumpfile("tb_sgm_new_4.vcd");
         $dumpvars(0, tb_sgm_new_4);
     end
+`endif
 
     // ========================================================================
     // =======================  辅助任务区 (所有子任务先定义)  ==================
@@ -611,7 +613,11 @@ module tb_sgm_new_4;
                     @(negedge sgm_clk);
                     cmr_vsync_fifo_empty = 1'b1;
                     $display("=== TEST %0d 异常终止 ===\n", test_id);
+`ifdef VERILATOR
+                    $finish;   // tool limitation: a running task cannot be disabled
+`else
                     disable test_full_frame;
+`endif
                 end
             end
 

@@ -52,8 +52,10 @@ cp "$HERE/verilator/sim_main.cpp" "$BUILD_DIR/sim_main.cpp"
         -GIMG_HEIGHT="$H" \
         --exe --build -j "$(nproc)" -CFLAGS "-O3" \
         sim_main.cpp \
-        "$HERE/../RTL/sdp_ram.v" \
-        "$HERE/../RTL/sgm_new_4.v"
+        "$HERE/../RTL/sdp_ram.sv" \
+        "$HERE/../RTL/sgm_fifo_legacy.sv" \
+        "$HERE/../RTL/sgm_core.sv" \
+        "$HERE/../RTL/sgm_new_4.sv"
 )
 
 # run from this directory: the harness reads ../Verification_model/*.hex

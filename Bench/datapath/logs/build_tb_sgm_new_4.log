@@ -1,0 +1,79 @@
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_new_4.sv:211:42: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'col_cnt' generates 10 bits.
+                                                                     : ... note: In instance 'tb_sgm_new_4.u_dut'
+  211 |                     end else if (col_cnt == IMG_WIDTH - 1) begin
+      |                                          ^~
+                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.020
+                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_new_4.sv:209:34: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'row_cnt' generates 9 bits.
+                                                                     : ... note: In instance 'tb_sgm_new_4.u_dut'
+  209 |                     if ((row_cnt == IMG_HEIGHT - 1) && (col_cnt == IMG_WIDTH - 1)) begin
+      |                                  ^~
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_new_4.sv:209:65: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'col_cnt' generates 10 bits.
+                                                                     : ... note: In instance 'tb_sgm_new_4.u_dut'
+  209 |                     if ((row_cnt == IMG_HEIGHT - 1) && (col_cnt == IMG_WIDTH - 1)) begin
+      |                                                                 ^~
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_new_4.sv:280:45: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'out_col' generates 10 bits.
+                                                                     : ... note: In instance 'tb_sgm_new_4.u_dut'
+  280 |                 disparity_hsync <= (out_col == IMG_WIDTH - 1);
+      |                                             ^~
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_new_4.sv:285:33: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'out_row' generates 9 bits.
+                                                                     : ... note: In instance 'tb_sgm_new_4.u_dut'
+  285 |                     if (out_row < IMG_HEIGHT - 1)
+      |                                 ^
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_new_4.sv:283:29: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'out_col' generates 10 bits.
+                                                                     : ... note: In instance 'tb_sgm_new_4.u_dut'
+  283 |                 if (out_col == IMG_WIDTH - 1) begin
+      |                             ^~
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/Bench/tb_sgm_new_4.v:287:13: Operator TASKREF 'check_eq' expects 320 bits on the Function Argument, but Function Argument's CONST '360'h7673796e63204649464f20656d70747920e697b62072645f656e20e4b88de8a7a6e58f912028e5889de5a78b29' generates 360 bits.
+                                                                        : ... note: In instance 'tb_sgm_new_4'
+  287 |             check_eq(vsync_rd_en_cnt, 32'd0, "vsync FIFO empty     rd_en           (      )");
+      |             ^~~~~~~~
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/Bench/tb_sgm_new_4.v:299:13: Operator TASKREF 'check_eq' expects 32 bits on the Function Argument, but Function Argument's VARREF 'cmr_vsync_fifo_rd_en' generates 1 bits.
+                                                                         : ... note: In instance 'tb_sgm_new_4'
+  299 |             check_eq(cmr_vsync_fifo_rd_en, 32'd0, "cmr_vsync_fifo_rd_en          1                  ");
+      |             ^~~~~~~~
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/Bench/tb_sgm_new_4.v:299:13: Operator TASKREF 'check_eq' expects 320 bits on the Function Argument, but Function Argument's CONST '392'h636d725f7673796e635f6669666f5f72645f656e20e4bb85e7bbb4e68c8131e4b8aae591a8e69c9fe5908ee5bd92e99bb6' generates 392 bits.
+                                                                        : ... note: In instance 'tb_sgm_new_4'
+  299 |             check_eq(cmr_vsync_fifo_rd_en, 32'd0, "cmr_vsync_fifo_rd_en          1                  ");
+      |             ^~~~~~~~
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/Bench/tb_sgm_new_4.v:310:13: Operator TASKREF 'check_eq' expects 320 bits on the Function Argument, but Function Argument's CONST '360'h4649464f20e9878de696b0e4b8bae7a9bae5908e207673796e635f72645f656e20e8aea1e695b0e4b88de58f98' generates 360 bits.
+                                                                        : ... note: In instance 'tb_sgm_new_4'
+  310 |             check_eq(vsync_rd_en_cnt, 32'd1, "FIFO                 vsync_rd_en             ");
+      |             ^~~~~~~~
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/Bench/tb_sgm_new_4.v:317:13: Operator TASKREF 'check_eq' expects 320 bits on the Function Argument, but Function Argument's CONST '408'h4652414d455f4255535920e69c9fe997b4207673796e635f72645f656e20e4b88de4bc9ae8a2abe9878de5a48de8a7a6e58f91' generates 408 bits.
+                                                                        : ... note: In instance 'tb_sgm_new_4'
+  317 |             check_eq(vsync_rd_en_cnt, 32'd1, "FRAME_BUSY        vsync_rd_en                      ");
+      |             ^~~~~~~~
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/Bench/tb_sgm_new_4.v:631:13: Operator TASKREF 'check_eq' expects 32 bits on the Function Argument, but Function Argument's VARXREF 'row_cnt' generates 9 bits.
+                                                                         : ... note: In instance 'tb_sgm_new_4'
+  631 |             check_eq(u_dut.row_cnt, IMG_HEIGHT - 1, "row_cnt        IMG_HEIGHT-1");
+      |             ^~~~~~~~
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/Bench/tb_sgm_new_4.v:655:13: Operator TASKREF 'check_eq' expects 32 bits on the Function Argument, but Function Argument's VARREF 'cmr_vsync_fifo_rd_en' generates 1 bits.
+                                                                         : ... note: In instance 'tb_sgm_new_4'
+  655 |             check_eq(cmr_vsync_fifo_rd_en, 32'd1, "          vsync_rd_en             ");
+      |             ^~~~~~~~
+%Warning-CASEINCOMPLETE: /root/work/sgm_dp_build/Bench/tb_sgm_new_4.v:591:17: Case values incompletely covered (example pattern 0x0)
+  591 |                 case (u_dut.curr_state)
+      |                 ^~~~
+make: Entering directory '/root/work/sgm_dp_build/obj_tb4'
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated.o /usr/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_timing.o /usr/share/verilator/include/verilated_timing.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_threads.o /usr/share/verilator/include/verilated_threads.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -x c++-header Vtb_sgm_new_4__pch.h -o Vtb_sgm_new_4__pch.h.fast.gch
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -x c++-header Vtb_sgm_new_4__pch.h -o Vtb_sgm_new_4__pch.h.slow.gch
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_sgm_new_4__pch.h.fast -c -o Vtb_sgm_new_4.o Vtb_sgm_new_4.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_sgm_new_4__pch.h.fast -c -o Vtb_sgm_new_4___024root__DepSet_h764ec55d__0.o Vtb_sgm_new_4___024root__DepSet_h764ec55d__0.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_sgm_new_4__pch.h.fast -c -o Vtb_sgm_new_4___024root__DepSet_hca002259__0.o Vtb_sgm_new_4___024root__DepSet_hca002259__0.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_sgm_new_4__pch.h.fast -c -o Vtb_sgm_new_4___024root__DepSet_hca002259__1.o Vtb_sgm_new_4___024root__DepSet_hca002259__1.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_sgm_new_4__pch.h.fast -c -o Vtb_sgm_new_4__main.o Vtb_sgm_new_4__main.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_sgm_new_4__pch.h.slow -c -o Vtb_sgm_new_4__ConstPool_0.o Vtb_sgm_new_4__ConstPool_0.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_sgm_new_4__pch.h.slow -c -o Vtb_sgm_new_4___024root__Slow.o Vtb_sgm_new_4___024root__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_sgm_new_4__pch.h.slow -c -o Vtb_sgm_new_4___024root__DepSet_h764ec55d__0__Slow.o Vtb_sgm_new_4___024root__DepSet_h764ec55d__0__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_sgm_new_4__pch.h.slow -c -o Vtb_sgm_new_4___024root__DepSet_hca002259__0__Slow.o Vtb_sgm_new_4___024root__DepSet_hca002259__0__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_sgm_new_4__pch.h.slow -c -o Vtb_sgm_new_4___024root__DepSet_hca002259__1__Slow.o Vtb_sgm_new_4___024root__DepSet_hca002259__1__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_sgm_new_4__pch.h.slow -c -o Vtb_sgm_new_4__Syms.o Vtb_sgm_new_4__Syms.cpp
+echo "" > Vtb_sgm_new_4__ALL.verilator_deplist.tmp
+Archive ar -rcs Vtb_sgm_new_4__ALL.a Vtb_sgm_new_4.o Vtb_sgm_new_4___024root__DepSet_h764ec55d__0.o Vtb_sgm_new_4___024root__DepSet_hca002259__0.o Vtb_sgm_new_4___024root__DepSet_hca002259__1.o Vtb_sgm_new_4__main.o Vtb_sgm_new_4__ConstPool_0.o Vtb_sgm_new_4___024root__Slow.o Vtb_sgm_new_4___024root__DepSet_h764ec55d__0__Slow.o Vtb_sgm_new_4___024root__DepSet_hca002259__0__Slow.o Vtb_sgm_new_4___024root__DepSet_hca002259__1__Slow.o Vtb_sgm_new_4__Syms.o
+g++     verilated.o verilated_timing.o verilated_threads.o Vtb_sgm_new_4__ALL.a    -pthread -lpthread -latomic   -o Vtb_sgm_new_4
+rm Vtb_sgm_new_4__ALL.verilator_deplist.tmp
+make: Leaving directory '/root/work/sgm_dp_build/obj_tb4'

@@ -14,21 +14,26 @@ vmap work work
 
 # ======================== RTL 文件编译 ========================
 # 基础 IP 替代模块 (自编, 不依赖厂商 IP)
-vlog +acc -work work "../RTL/sdp_ram.v"
-vlog +acc -work work "../RTL/signal_sync.v"
+vlog -sv +acc -work work "../RTL/sdp_ram.sv"
+vlog -sv +acc -work work "../RTL/sgm_fifo_legacy.sv"
+vlog -sv +acc -work work "../RTL/signal_sync.sv"
 
 # 基础图像处理模块
-vlog +acc -work work "../RTL/rgb2gray.v"
-vlog +acc -work work "../RTL/matrix_5x5.v"
-vlog +acc -work work "../RTL/census_5x5.v"
+vlog -sv +acc -work work "../RTL/rgb2gray.sv"
+vlog -sv +acc -work work "../RTL/matrix_5x5.sv"
+vlog -sv +acc -work work "../RTL/census_5x5.sv"
 
 # 数据引擎
-vlog +acc -work work "../RTL/sgm_data_engine.v"
+vlog -sv +acc -work work "../RTL/sgm_data_engine.sv"
+
+# VESA/AXI 胶合逻辑 (使用 sgm_fifo_legacy.sv 中的异步 FIFO)
+vlog -sv +acc -work work "../RTL/VESA_AXI_v_3_0.sv"
 
 # SGM 核心模块 (sgm_new_3 / sgm_new_5 为 sgm_new_4 的兼容封装)
-vlog +acc -work work "../RTL/sgm_new_4.v"
-vlog +acc -work work "../RTL/sgm_new_3.v"
-vlog +acc -work work "../RTL/sgm_new_5.v"
+vlog -sv +acc -work work "../RTL/sgm_core.sv"
+vlog -sv +acc -work work "../RTL/sgm_new_4.sv"
+vlog -sv +acc -work work "../RTL/sgm_new_3.sv"
+vlog -sv +acc -work work "../RTL/sgm_new_5.sv"
 
 # ======================== Bench 文件编译 ========================
 vlog +acc -work work "../Bench/tb_sgm_new_4.v"

@@ -1,0 +1,118 @@
+============================================================
+  sgm_new_4 Testbench
+  CLK_PERIOD = 10 ns
+  IMG_WIDTH  = 640
+  IMG_HEIGHT = 480
+============================================================
+
+[INFO] Reset released @ cycle=5
+
+
+============================================================
+  TEST 1: vsync FIFO 读取验证
+============================================================
+
+--- 1.1: 上电后 IDLE 状态，vsync FIFO empty=1 → rd_en 不触发 ---
+[PASS]  FIFO empty 时 rd_en 不触发 (初始): actual=0, expected=0
+
+--- 1.2: vsync FIFO empty=0 → FRAME_START → cmr_vsync_fifo_rd_en 脉冲 ---
+[PASS] _fifo_rd_en 仅维持1个周期后归零: actual=0, expected=0
+
+--- 1.3: 验证 vsync_rd_en_cnt = 1 (仅触发一次) ---
+[PASS] vsync FIFO rd_en 脉冲计数: actual=1, expected=1
+
+--- 1.4: vsync FIFO 重新变空，rd_en 不重复触发 ---
+[PASS] 重新为空后 vsync_rd_en 计数不变: actual=1, expected=1
+
+--- 1.5: FRAME_BUSY 期间 vsync FIFO empty=0 → rd_en 不触发 ---
+[PASS] 期间 vsync_rd_en 不会被重复触发: actual=1, expected=1
+
+=== TEST 1 完成 ===
+
+
+
+============================================================
+  TEST 2: line FIFO 空满信号控制读取验证
+============================================================
+
+--- 2.1: 复位并触发新帧 ---
+[INFO] 进入 FRAME_BUSY, 开始监控 line FIFO 行为 @ cycle=7
+
+--- 2.2: line FIFO 均为空时，输入 census 保持为 0 ---
+[INFO] line FIFO empty=1 期间: cmr1_census=0x000000, cmr2_census=0x000000 (应为 0)
+
+--- 2.3: line FIFO 非空，提供有效 census 数据 ---
+[INFO] line FIFO 非空期间: cmr_census_fifo_rd_en 脉冲数 = 51
+[PASS] line FIFO 非空时 cmr_census_fifo_rd_en 正常产生脉冲: actual=51 > threshold=0
+
+--- 2.4: 仅 cmr1_line_fifo_empty=1 (左摄像头无数据，右摄像头正常) ---
+[INFO] cmr1 line FIFO empty=1 期间: cmr1_census=0x000000 (应为 0)
+
+--- 2.5: 仅 cmr2_line_fifo_empty=1 (右摄像头无数据，左摄像头正常) ---
+[INFO] cmr2 line FIFO empty=1 期间: cmr2_census=0x81fc6f (应为 0)
+
+--- 2.6: 两个 line FIFO 同时为空 → 无有效数据流入 ---
+[INFO] 双 FIFO 空期间: cmr1_census=0x000000, cmr2_census=0x81fc6f (应为 0)
+
+--- 2.7: 恢复双路 line FIFO 数据 ---
+
+--- 2.8: line FIFO 恢复后验证数据持续变化 (非卡死) ---
+[PASS] line FIFO 恢复后数据持续变化, toggle_cnt=50
+
+=== TEST 2 完成 ===
+
+
+
+============================================================
+  TEST 3: line FIFO 空满交替压力测试
+============================================================
+[INFO] 5000 周期内至少一个 line FIFO 为空的周期数: 3946
+[PASS] line FIFO empty 信号正常 toggle, 空周期数=3946
+
+=== TEST 3 完成 ===
+
+
+
+============================================================
+  TEST 4: 完整一帧仿真验证 (640x480)
+============================================================
+
+--- 4.0: 复位并准备新帧 ---
+[INFO] 复位释放 @ cycle=5
+
+--- 4.1: 触发新帧, 使能 census 数据流 ---
+[INFO] cmr_vsync_fifo_rd_en 脉冲产生 @ cycle=7 → 进入 FRAME_BUSY
+
+--- 4.2: 驱动完整一帧 census 数据 ---
+[INFO] 开始监控: 预计总像素数=307200
+[INFO] 进入 FRAME_END @ cycle=1228812
+[INFO] 帧处理完成, 状态机回到 IDLE @ cycle=1228828
+[INFO] 最终 row_cnt=479 (期望 480), col_cnt=639
+
+--- 4.3: 验证行列计数器 ---
+[PASS] row_cnt 达到 IMG_HEIGHT-1: actual=479, expected=479
+
+--- 4.4: 验证 census 读取数量 ---
+[INFO] cmr_census_fifo_rd_en 脉冲总数 = 307200 (期望约 307200)
+[PASS] census_rd_en 脉冲数量正常 (大于半帧): actual=307200 > threshold=153600
+
+--- 4.5: 验证状态机遍历 ---
+[PASS] 状态机遍历: IDLE→FRAME_START→FRAME_BUSY→FRAME_END→IDLE
+
+--- 4.6: 确认可再次触发新帧 ---
+[PASS] 第二帧 vsync_rd_en 正常触发: actual=1, expected=1
+
+=== TEST 4 完成 ===
+
+
+
+============================================================
+  测试总结
+============================================================
+  PASS:  12
+  FAIL:  0
+  TOTAL: 12
+  RESULT: ALL TESTS PASSED!
+============================================================
+
+- /root/work/sgm_dp_build/Bench/tb_sgm_new_4.v:721: Verilog $finish

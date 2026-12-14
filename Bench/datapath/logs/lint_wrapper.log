@@ -1,0 +1,54 @@
+%Warning-WIDTHEXPAND: RTL/sgm_new_4.sv:211:42: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'col_cnt' generates 10 bits.
+                                             : ... note: In instance 'sgm_new_4'
+  211 |                     end else if (col_cnt == IMG_WIDTH - 1) begin
+      |                                          ^~
+                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.020
+                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Warning-WIDTHEXPAND: RTL/sgm_new_4.sv:209:34: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'row_cnt' generates 9 bits.
+                                             : ... note: In instance 'sgm_new_4'
+  209 |                     if ((row_cnt == IMG_HEIGHT - 1) && (col_cnt == IMG_WIDTH - 1)) begin
+      |                                  ^~
+%Warning-WIDTHEXPAND: RTL/sgm_new_4.sv:209:65: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'col_cnt' generates 10 bits.
+                                             : ... note: In instance 'sgm_new_4'
+  209 |                     if ((row_cnt == IMG_HEIGHT - 1) && (col_cnt == IMG_WIDTH - 1)) begin
+      |                                                                 ^~
+%Warning-WIDTHEXPAND: RTL/sgm_new_4.sv:280:45: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'out_col' generates 10 bits.
+                                             : ... note: In instance 'sgm_new_4'
+  280 |                 disparity_hsync <= (out_col == IMG_WIDTH - 1);
+      |                                             ^~
+%Warning-WIDTHEXPAND: RTL/sgm_new_4.sv:285:33: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'out_row' generates 9 bits.
+                                             : ... note: In instance 'sgm_new_4'
+  285 |                     if (out_row < IMG_HEIGHT - 1)
+      |                                 ^
+%Warning-WIDTHEXPAND: RTL/sgm_new_4.sv:283:29: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'out_col' generates 10 bits.
+                                             : ... note: In instance 'sgm_new_4'
+  283 |                 if (out_col == IMG_WIDTH - 1) begin
+      |                             ^~
+%Warning-UNUSEDPARAM: RTL/sgm_new_4.sv:24:19: Parameter is not used: 'CONFIDENCE_THRE'
+                                            : ... note: In instance 'sgm_new_4'
+   24 |     parameter int CONFIDENCE_THRE       = 1,
+      |                   ^~~~~~~~~~~~~~~
+%Warning-UNUSEDPARAM: RTL/sgm_new_4.sv:33:20: Parameter is not used: 'CONFIDENCE_WIDTH'
+                                            : ... note: In instance 'sgm_new_4'
+   33 |     localparam int CONFIDENCE_WIDTH     = 8,
+      |                    ^~~~~~~~~~~~~~~~
+%Warning-UNUSEDPARAM: RTL/sgm_new_4.sv:34:20: Parameter is not used: 'SGM_LR_WIDTH'
+                                            : ... note: In instance 'sgm_new_4'
+   34 |     localparam int SGM_LR_WIDTH         = 6,
+      |                    ^~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: RTL/sgm_core.sv:207:13: Bits of signal are not used: 'rd_addr1_int'[31:11]
+                                             : ... note: In instance 'sgm_new_4.u_core'
+  207 |     integer rd_addr1_int, rd_addr2_int, rd_addr3_int, wr_addr_int;
+      |             ^~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: RTL/sgm_core.sv:207:27: Bits of signal are not used: 'rd_addr2_int'[31:11]
+                                             : ... note: In instance 'sgm_new_4.u_core'
+  207 |     integer rd_addr1_int, rd_addr2_int, rd_addr3_int, wr_addr_int;
+      |                           ^~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: RTL/sgm_core.sv:207:41: Bits of signal are not used: 'rd_addr3_int'[31:11]
+                                             : ... note: In instance 'sgm_new_4.u_core'
+  207 |     integer rd_addr1_int, rd_addr2_int, rd_addr3_int, wr_addr_int;
+      |                                         ^~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: RTL/sgm_core.sv:207:55: Bits of signal are not used: 'wr_addr_int'[31:11]
+                                             : ... note: In instance 'sgm_new_4.u_core'
+  207 |     integer rd_addr1_int, rd_addr2_int, rd_addr3_int, wr_addr_int;
+      |                                                       ^~~~~~~~~~~

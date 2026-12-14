@@ -12,6 +12,12 @@ All numbers are derived from the storage model in section 1 and the vendor
 device data in section 5. They are upper bounds that account for **block RAM
 only** — logic, DSP and routing are not part of the budget.
 
+> Historical note: this analysis was written for the original Verilog-2001
+> prototype. The SystemVerilog core (`RTL/sgm_core.sv`) uses three independent
+> row-buffer RAMs instead of one time-shared RAM, but the total row-buffer
+> storage is unchanged: `3 paths × 2 banks × IMG_WIDTH × D × LR_WIDTH`. The
+> one-plane-per-18Kb-block estimates below still apply as a storage model.
+
 ---
 
 ## 1. Storage model
@@ -200,8 +206,9 @@ per-level-per-block model; each level simply uses 93.8 % of its block instead of
 - **One word per (pixel, level).** The estimate assumes costs are consumed once
   per row. Architectures that double-buffer rows (ping-pong, as the current RTL
   does) or keep several paths resident multiply the footprint — with two banks
-  the numbers above halve; with the current three-path shared scheme, six planes
-  per level are live, so divide `D_max` by 6.
+  the numbers above halve; with the three-path scheme (shared or three separate
+  RAMs, as in the current SV core), six planes per level are live, so divide
+  `D_max` by 6.
 - **18 Kb splitting is available on all five parts.** Verified against the Pango
   Logos-2 DRM user guide and AMD WP377/UG473; no device here needs whole 36 Kb
   blocks, so the 18 Kb accounting above is valid.

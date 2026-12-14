@@ -3,7 +3,7 @@
 
 `timescale 1ns/1ps
 
-module tb_rgb2gray#()();
+module tb_rgb2gray();
 
     // ----- Parameter Declarations -----
     parameter PIPELINE_STAGES               = 4;

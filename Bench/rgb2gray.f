@@ -1,7 +1,8 @@
 // ====== AutoVSP Script =====
 // Generated for multi-module bench: rgb2gray, sgm_data_engine
-read -v ../RTL/rgb2gray.v
-read -v ../RTL/sgm_data_engine.v
+read -v ../RTL/rgb2gray.sv
+read -v ../RTL/signal_sync.sv
+read -v ../RTL/sgm_data_engine.sv
 set -simulate tb_rgb2gray -to rgb2gray
 set -simulate precision 1ns/1ps
 add -port clk -to rgb2gray

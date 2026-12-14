@@ -31,6 +31,6 @@ iverilog -g2012 \
     -Ptb_sgm_new_4_img.IMG_WIDTH="$W" \
     -Ptb_sgm_new_4_img.IMG_HEIGHT="$H" \
     -o "tb_img_d${D}.vvp" \
-    ../RTL/sdp_ram.v ../RTL/sgm_new_4.v ../Bench/tb_sgm_new_4_img.v
+    ../RTL/sdp_ram.sv ../RTL/sgm_fifo_legacy.sv ../RTL/sgm_core.sv ../RTL/sgm_new_4.sv ../Bench/tb_sgm_new_4_img.v
 
 vvp "tb_img_d${D}.vvp"

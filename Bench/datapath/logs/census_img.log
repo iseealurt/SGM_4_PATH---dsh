@@ -1,0 +1,3 @@
+census_5x5_stream check: W=640 H=480 bubble=0.00 bp=0.00 seed=1
+  accepted=307200 emitted=307200  mismatch L=0 R=0  errors=0
+  result: PASS

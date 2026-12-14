@@ -1,7 +1,7 @@
 // =============================================================================
 // sgm_legacy_addr.sv - the *pre-fix* address expression, kept as a demo
 //
-// RTL/sgm_new_4.v originally formed the row-buffer address as
+// The historical RTL/sgm_new_4.v originally formed the row-buffer address as
 //   {ram_row_bank, stage4_col_d1}
 // with a per-path depth of MEM_DEPTH = 2 * IMG_WIDTH. For a non-power-of-two
 // IMG_WIDTH the bit concatenation adds bank * 2^COL_CNT_WIDTH instead of

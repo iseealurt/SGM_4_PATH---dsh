@@ -1,0 +1,91 @@
+== SGM AXI regression ==  mode=all  root=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh
+== work dir: /tmp/sgm_axi.pqKFmX
+-- Verilator lint (AXI/top + stub, -Wall) --
+LINT (AXI/top + stub): PASS
+-- Verilator lint (integrated with real datapath, -Wall -Wno-fatal) --
+  113 |     logic            core_out_last;
+      |                      ^~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: /tmp/sgm_axi.pqKFmX/rtl/census_5x5_stream.sv:107:34: Bits of signal are not used: 'srow'[31:3]
+                                                                          : ... note: In instance 'sgm_top.u_datapath.u_census'
+  107 |     integer     dr, dc, bit_idx, srow;
+      |                                  ^~~~
+%Warning-UNUSEDSIGNAL: /tmp/sgm_axi.pqKFmX/rtl/sgm_core.sv:198:13: Bits of signal are not used: 'rd_addr1_int'[31:11]
+                                                                 : ... note: In instance 'sgm_top.u_datapath.u_core'
+  198 |     integer rd_addr1_int, rd_addr2_int, rd_addr3_int, wr_addr_int;
+      |             ^~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: /tmp/sgm_axi.pqKFmX/rtl/sgm_core.sv:198:27: Bits of signal are not used: 'rd_addr2_int'[31:11]
+                                                                 : ... note: In instance 'sgm_top.u_datapath.u_core'
+  198 |     integer rd_addr1_int, rd_addr2_int, rd_addr3_int, wr_addr_int;
+      |                           ^~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: /tmp/sgm_axi.pqKFmX/rtl/sgm_core.sv:198:41: Bits of signal are not used: 'rd_addr3_int'[31:11]
+                                                                 : ... note: In instance 'sgm_top.u_datapath.u_core'
+  198 |     integer rd_addr1_int, rd_addr2_int, rd_addr3_int, wr_addr_int;
+      |                                         ^~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: /tmp/sgm_axi.pqKFmX/rtl/sgm_core.sv:198:55: Bits of signal are not used: 'wr_addr_int'[31:11]
+                                                                 : ... note: In instance 'sgm_top.u_datapath.u_core'
+  198 |     integer rd_addr1_int, rd_addr2_int, rd_addr3_int, wr_addr_int;
+      |                                                       ^~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: /tmp/sgm_axi.pqKFmX/rtl/sgm_backend.sv:227:27: Bits of signal are not used: 'fwd_pre'[39:32,15:0]
+                                                                    : ... note: In instance 'sgm_top.u_datapath.u_backend'
+  227 |     logic [PRE_W-1:0]     fwd_pre, bwd_pre;
+      |                           ^~~~~~~
+%Warning-UNUSEDSIGNAL: /tmp/sgm_axi.pqKFmX/rtl/sgm_backend.sv:455:18: Bits of signal are not used: 'med_avg'[0]
+                                                                    : ... note: In instance 'sgm_top.u_datapath.u_backend'
+  455 |     logic [16:0] med_avg;
+      |                  ^~~~~~~
+-- building stub (W=32 H=12 stub) --
+   built /tmp/sgm_axi.pqKFmX/obj_stub/Vsgm_top
+-- running stub suite --
+[TEST] AXI4-Lite CSR: reset defaults / RW / WSTRB / RO / errors / AW-W order
+[TEST] START / BUSY / START-while-busy / ABORT / SOFT_RESET
+[TEST] AXI4-Full illegal AW / AR responses, W-before-AW, WLAST errors
+[TEST] WSTRB error during active frame -> SLVERR + ERR_PROTOCOL, then ABORT
+[TEST] DONE/BUSY/FRAME_COUNT timing at the final R-channel handshake
+[TEST] stub data frames: W-before-AW / random bursts / backpressure / config sampling
+[TEST] input overflow and output underflow (partial burst + no-budget read)
+[TEST] SOFT_RESET while a write burst is in flight (B error termination, flush, recovery)
+[TEST] ABORT while a read burst is in flight (RLAST termination, flush, recovery)
+Scenario summary: cycles=9838 checks=359 failures=0
+Coverage: aw_stall=3015 w_stall=0 ar_stall=4538 r_stall=2945 b_stall=27 axil_b_stall=0 axil_r_stall=1 aw_total=109 w_total=3604 b_total=109 r_total=3178
+RESULT: PASS
+-- building small (W=32 H=12 real) --
+   built /tmp/sgm_axi.pqKFmX/obj_small/Vsgm_top
+-- running small (32x12) real-datapath regression --
+[TEST] AXI4-Lite CSR: reset defaults / RW / WSTRB / RO / errors / AW-W order
+[TEST] START / BUSY / START-while-busy / ABORT / SOFT_RESET
+[TEST] AXI4-Full illegal AW / AR responses, W-before-AW, WLAST errors
+[TEST] WSTRB error during active frame -> SLVERR + ERR_PROTOCOL, then ABORT
+[TEST] DONE/BUSY/FRAME_COUNT timing at the final R-channel handshake
+[TEST] golden frame 'small' pix=/tmp/sgm_axi.pqKFmX/data/small_pix.hex exp=/tmp/sgm_axi.pqKFmX/data/small_exp_out.hex
+[small] pixels=384 exact_word_mismatch=0
+[small] mismatches: disp_int=0 confidence=0 valid_raw=0 valid_filled=0 reserved_nonzero=0
+[small] disp_sub  : MAE=0.000000 LSB max=0 LSB (>2 count=0) RMS=0.000000
+[small] disp_final: MAE=0.000000 LSB max=0 LSB (>1 count=0, ratio=0.0000%) RMS=0.000000
+[TEST] golden frame 'small_sequential' pix=/tmp/sgm_axi.pqKFmX/data/small_pix.hex exp=/tmp/sgm_axi.pqKFmX/data/small_exp_out.hex
+[small_sequential] pixels=384 exact_word_mismatch=0
+[small_sequential] mismatches: disp_int=0 confidence=0 valid_raw=0 valid_filled=0 reserved_nonzero=0
+[small_sequential] disp_sub  : MAE=0.000000 LSB max=0 LSB (>2 count=0) RMS=0.000000
+[small_sequential] disp_final: MAE=0.000000 LSB max=0 LSB (>1 count=0, ratio=0.0000%) RMS=0.000000
+Scenario summary: cycles=6579 checks=277 failures=0
+Coverage: aw_stall=1168 w_stall=0 ar_stall=3049 r_stall=623 b_stall=8 axil_b_stall=0 axil_r_stall=0 aw_total=44 w_total=1192 b_total=44 r_total=1190
+RESULT: PASS
+-- building img (W=640 H=480 real) --
+   built /tmp/sgm_axi.pqKFmX/obj_img/Vsgm_top
+-- running img (640x480) real-datapath regression --
+[TEST] AXI4-Lite CSR: reset defaults / RW / WSTRB / RO / errors / AW-W order
+[TEST] START / BUSY / START-while-busy / ABORT / SOFT_RESET
+[TEST] AXI4-Full illegal AW / AR responses, W-before-AW, WLAST errors
+[TEST] WSTRB error during active frame -> SLVERR + ERR_PROTOCOL, then ABORT
+[TEST] golden frame 'img' pix=/tmp/sgm_axi.pqKFmX/data/img_pix.hex exp=/tmp/sgm_axi.pqKFmX/data/img_exp_out.hex
+[img] pixels=307200 exact_word_mismatch=0
+[img] mismatches: disp_int=0 confidence=0 valid_raw=0 valid_filled=0 reserved_nonzero=0
+[img] disp_sub  : MAE=0.000000 LSB max=0 LSB (>2 count=0) RMS=0.000000
+[img] disp_final: MAE=0.000000 LSB max=0 LSB (>1 count=0, ratio=0.0000%) RMS=0.000000
+Scenario summary: cycles=1233400 checks=222 failures=0
+Coverage: aw_stall=1201086 w_stall=915548 ar_stall=1230292 r_stall=21 b_stall=0 axil_b_stall=2 axil_r_stall=3 aw_total=1876 w_total=307240 b_total=1876 r_total=307238
+RESULT: PASS
+-- Icarus 4-state smoke (real datapath) --
+tb_axi_smoke: checks=13 errors=0 x_errors=0
+SMOKE: PASS
+tb_axi_smoke.v:223: $finish called at 790000 (1ps)
+RC=0 elapsed=25s

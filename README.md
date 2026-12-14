@@ -1,513 +1,546 @@
-# SGM 4-Path Stereo Disparity Engine
+# SGM 4-Path Stereo Disparity Accelerator (SystemVerilog, AXI4-Full)
 
 **English** | [简体中文](README.zh-CN.md)
 
-A Verilog-2001 implementation of a **4-path Semi-Global Matching (SGM)** disparity
-processing element, together with the camera data engine that feeds it, a
-bit-exact MATLAB reference model and a regression suite that runs on ModelSim,
-Icarus Verilog and Verilator.
+A **SystemVerilog** implementation of a 4-path Semi-Global Matching (SGM) stereo
+disparity accelerator with an on-chip 5×5 census front end, a post-processing
+backend (winner-margin confidence, parabolic sub-pixel interpolation, hole
+filling and an optional 3×3 median filter), and standard **AXI4-Full** data /
+**AXI4-Lite** control slave interfaces for DMA-driven SoC integration.
 
-The design targets a 640×480 stereo image pair with 32 disparity levels and is
-written entirely in behavioural RTL — **no vendor IP** is instantiated, so it
-simulates in any Verilog simulator and ports to any FPGA.
+The design takes a raw 8-bit grayscale stereo pair from a DMA, computes the
+census transform and the disparity map on chip, and streams 64-bit packed result
+words back to memory. It targets 640×480 with 32 disparity levels, is written
+entirely in behavioural RTL without vendor IP, and ships with a bit-exact MATLAB
+golden model.
 
-The core result: the RTL output matches the MATLAB reference **bit-exactly on
-307,199 of 307,200 pixels** for a full 640×480 real-image frame.
+**Headline result:** on a full 640×480 real-image frame (`D = 32`), every stage
+of the RTL — census, integer WTA disparity, confidence, sub-pixel disparity and
+hole-filled disparity — is **bit-exact with MATLAB on all 307,200 / 307,200
+pixels (0 mismatches)**, including the frame-end pixel that the old Verilog-2001
+prototype got wrong.
+
+Specification and design records:
+
+- [`docs/SPEC_backend_axi_sv.md`](docs/SPEC_backend_axi_sv.md) — confirmed
+  specification (backend algorithms, AXI protocol, SV migration, acceptance
+  criteria);
+- [`docs/INTERFACES.md`](docs/INTERFACES.md) — frozen interface contract used to
+  build the design in parallel;
+- [`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md) — final
+  implementation and verification report;
+- [`Bench/axi/README.md`](Bench/axi/README.md) and
+  [`Bench/datapath/REPORT.md`](Bench/datapath/REPORT.md) — detailed per-module
+  test reports;
+- [`Verification_model/README_backend.md`](Verification_model/README_backend.md)
+  — MATLAB golden-model notes.
+
+---
+
+## Features
+
+- **On-chip census front end** — a 5×5 census transform per camera from raw
+  8-bit grayscale, strict `>` comparison, bit order `bit23 = p11 … bit0 = p55`
+  (centre excluded), outer two rows/columns forced to zero, matching MATLAB
+  bit-for-bit.
+- **4-path SGM + WTA** — paths left, up-left, up and up-right with `P1 = 3`,
+  `P2 = 24`; smallest-disparity tie break. The new SV core uses three independent
+  dual-port row-buffer RAMs and a 4-cycle-per-pixel schedule, and has valid/ready
+  backpressure through every stage.
+- **Backend (new)** —
+  - winner-margin confidence: `clamp(second_min − best, 0, 255)`, default
+    threshold 8, runtime programmable;
+  - sub-pixel parabola fit on `Ssum[d*−1], Ssum[d*], Ssum[d*+1]`, **Q12.4**
+    (16-bit, 1/16-pixel) with exact integer rounding;
+  - bidirectional in-row nearest-valid hole filling (linear interpolation mode
+    and a max search distance are programmable);
+  - optional 3×3 median filter over valid filled neighbours (off by default).
+- **AXI4-Full slave (64-bit data)** — 16 MB input/output streaming windows,
+  INCR bursts up to 256 beats, W-before-AW support, full backpressure, strict
+  error responses (`SLVERR`) for illegal accesses.
+- **AXI4-Lite slave (32-bit)** — CSR block for frame control, backend
+  configuration, status/errors, frame counter and capability registers.
+- **Bit-exact MATLAB golden model** — integer-exact implementation of all four
+  stages, independent verification script and reproducible hex vectors for the
+  small 32×12 configuration and the 640×480 real image.
+- **SystemVerilog migration** — all RTL is now `.sv`; legacy modules
+  (`sgm_new_4`, `sgm_new_3`, `sgm_new_5`) keep their old ports as compatibility
+  wrappers, and the previously missing FIFO black boxes are implemented in SV so
+  the whole repository compiles standalone.
+- **Thorough regression** — waveform-free Verilator BFM for AXI4-Full/Lite
+  protocol plus data checks, randomized backpressure stress, a 37-test datapath
+  suite, Icarus Verilog 4-state smoke tests, and all legacy regressions passing.
+
+---
+
+## Architecture
 
 ```
-                 +---------------------+     +---------------------------+
-   cameras ----> |   sgm_data_engine   | --> |        sgm_new_4          |
-   (AXI / VESA)  |  timing + unpack    |     |  4-path SGM + WTA + timing|
-                 +---------------------+     +---------------------------+
+                +------------------------- sgm_top.sv --------------------------+
+ AXI4-Lite      |  sgm_axil_slave.sv                                            |
+ slave (32-bit) |   CTRL / STATUS / CONF_THRESH / BACKEND_CFG / ...             |
+      =========>|   START -> frame_open, BUSY/DONE, FRAME_COUNT                 |
+                |                                                               |
+ AXI4-Full      |  sgm_axi_slave.sv                                             |
+ slave (64-bit) |   AW/W/B/AR/R protocol, INPUT/OUTPUT streaming windows,       |
+   INPUT  window|   input/output FIFOs, W-before-AW, overflow/underflow checks    |
+   OUTPUT window|          | raw gray pair (16 bit/beat)        ^ 64-bit result   |
+                |          v                                    |               |
+                |  +---------------------------- sgm_datapath.sv ------------+   |
+                |  | census_5x5_stream (left / right cameras)                |   |
+                |  |        | 24-bit census pair (valid/ready)              |   |
+                |  |        v                                                |   |
+                |  | sgm_core.sv : 4-path SGM + WTA (4 cycles/pixel)         |   |
+                |  |        | out_disp (d*) + full Ssum vector              |   |
+                |  |        v                                                |   |
+                |  | sgm_backend.sv : confidence -> sub-pixel -> fill        |   |
+                |  |        | (optional 3x3 median) -> 64-bit packed word    |   |
+                |  +--------|------------------------------------------------+   |
+                +-----------|----------------------------------------------------+
+                            v  out_valid/out_ready, W*H words per frame
 ```
 
-## Highlights
+- **Data plane** is streaming: no full-frame BRAM. The DMA writes W×H raw gray
+  pair beats into the INPUT window while the pipeline consumes them, and reads
+  W×H result beats from the OUTPUT window; all internal stages are valid/ready
+  lossless with backpressure.
+- **Control plane** is a separate AXI4-Lite slave. `START` arms one frame;
+  `STATUS.BUSY` stays high from `START` until the last result beat is accepted on
+  the AXI read channel, when `STATUS.DONE` is set and `FRAME_COUNT` increments.
+- **One frame in flight**: the next frame starts only after the previous frame's
+  W×H output beats have been read (or after `ABORT` / `SOFT_RESET`).
 
-- **4-path cost aggregation** — horizontal left, up-left, up and up-right, with
-  `P1 = 3`, `P2 = 24` penalties and the standard SGM recurrence.
-- **Single shared row buffer** — the three RAM-backed paths time-share one
-  self-written dual-port RAM using a `{path_id, bank, col}` address space,
-  instead of instantiating three separate memories.
-- **Log-depth reduction trees** — the WTA minimum and the `min_k Lr(prev, k)`
-  terms use pairwise minimum trees rather than serial priority chains, keeping
-  the critical path shallow.
-- **Bit-exact golden model** — a MATLAB prototype reproduces the RTL arithmetic
-  including the invalid-cost mask, the boundary behaviour and the smallest-`d`
-  tie-break, so any RTL change can be regression-checked numerically.
-- **Self-contained verification** — four ModelSim testbenches covering algorithm
-  equivalence, data-engine behaviour, full-frame control timing and a real-image
-  run, all driven by one-command `.do` scripts.
+---
 
 ## Repository layout
 
 ```
-README.md             English documentation (this file)
-README.zh-CN.md       Chinese documentation
-RTL/                  synthesizable Verilog sources
-  sgm_new_4.v          4-path SGM PE: census matching cost, aggregation, WTA, output timing
-  sgm_new_3.v          compatibility wrapper around sgm_new_4
-  sgm_new_5.v          compatibility wrapper around sgm_new_4
-  sgm_data_engine.v    VESA timing, pixel unpack, AXI read FSM, per-camera burst quota
-  census_5x5.v         5x5 census transform top level
-  matrix_5x5.v         5x5 window generator (used by census_5x5)
-  rgb2gray.v           RGB to grayscale converter
-  sdp_ram.v            self-written simple dual-port RAM (no vendor IP)
-  signal_sync.v        vsync pulse clock-domain-crossing synchronizer
-  VESA_AXI_v_3_0.v     VESA/AXI glue used by the data engine
+RTL/                         SystemVerilog sources (all synthesizable, no vendor IP)
+  sgm_top.sv                 AXI4-Full + AXI4-Lite top, frame controller
+  sgm_axi_slave.sv           AXI4-Full protocol slave + input/output FIFOs
+  sgm_axil_slave.sv          AXI4-Lite CSR slave
+  sgm_fifo_axi.sv            synchronous FWFT FIFO used by the AXI front end
+  sgm_datapath.sv            census -> core -> backend streaming wrapper
+  census_5x5_stream.sv       dual-camera grayscale -> 5x5 census stream
+  sgm_core.sv                4-path SGM + WTA core (valid/ready, 4 cycles/pixel)
+  sgm_backend.sv             confidence / sub-pixel / hole fill / median / packing
+  sgm_pkg.sv                 shared constants and CSR/status bit definitions
+  sgm_new_4.sv               legacy-port wrapper (integer disparity) around sgm_core
+  sgm_new_3.sv, sgm_new_5.sv legacy compatibility wrappers
+  sdp_ram.sv                 simple dual-port RAM
+  census_5x5.sv, matrix_5x5.sv, rgb2gray.sv, signal_sync.sv   legacy VESA modules
+  sgm_data_engine.sv, VESA_AXI_v_3_0.sv                       legacy camera data engine
+  sgm_fifo_legacy.sv         self-written FIFO replacements for the legacy flow
 
-Bench/                ModelSim testbenches
-  tb_sgm_new_4_algo.v          RTL vs MATLAB, pixel by pixel (32x12, D=32)
-  tb_sgm_new_4_img.v           real-image frame verification (640x480, D=32)
-  tb_sgm_new_4.v               640x480 control / state-machine regression
-  tb_sgm_data_engine_func.v    data-engine functional check
-  tb_rgb2gray.v                RGB to grayscale check
-  tb_sgm_data_engine.v         earlier auto-generated bench, superseded - kept for reference
-  rgb2gray.f                   AutoVSP bench script for rgb2gray + sgm_data_engine
+Bench/
+  axi/                       Verilator AXI4-Full/Lite BFM, stub, 4-state Icarus smoke
+  datapath/                  Verilator datapath/census/wrapper tests + Python ref model
+  tb_sgm_new_4_algo.v        legacy algo check (32x12, D=32)
+  tb_sgm_new_4_img.v         legacy real-image check (640x480, D=32)
+  tb_sgm_new_4.v             legacy control/state-machine regression
+  tb_sgm_data_engine_func.v  legacy data-engine check
+  tb_rgb2gray.v              legacy RGB-to-gray check
+  tb_sgm_data_engine.v       superseded early bench, kept for reference
 
-Verification_model/   MATLAB golden model and generators
-  sgm_4path_prototype.m        bit-exact SGM reference for the small configuration
-  sgm_img_flow.m              census stimulus + reference generator for the real image
-  sgm_img_export.m            DUT hex to PNG conversion and comparison metrics
-  test_l_census.hex           32x12 stimulus produced by sgm_4path_prototype.m
-  test_r_census.hex
-  test_exp_disp.hex           32x12 expected disparity
-  test_got_disp.hex           captured DUT output for that configuration
-  axi_mem_test_model.v        optional AXI memory model (not instantiated by default)
+Simulation/
+  axi/run_axi.sh             one-command Verilator AXI4-Full/Lite regression
+  run_verilator.sh           legacy image regression with Verilator
+  run_iverilog.sh            legacy image regression with Icarus Verilog
+  compare_result.py          compare packed/stage hex outputs with MATLAB golden
+  compile*.do, run_img_640x480.do, run_sim.bat   ModelSim scripts (updated to .sv)
+  verilator/sim_main.cpp     legacy Verilator C++ top
+  verify_outputs.py          legacy numeric cross-check
 
-Simulation/           simulation flows and helper scripts
-  compile.do                 compile everything, load tb_sgm_new_4
-  compile_algo.do            algorithm check against the MATLAB reference
-  compile_data_engine.do     data-engine check
-  compile_img.do             640x480 real-image run
-  run_img_640x480.do         re-run the already compiled real-image test
-  run_sim.bat                one-click Windows launcher
-  run_iverilog.sh            open-source flow: build and run with Icarus Verilog
-  run_verilator.sh           open-source flow: build and run with Verilator
-  verilator/sim_main.cpp     C++ top level used by the Verilator flow
-  wave.do                    waveform setup
-  verify_outputs.py          compare DUT hex against the MATLAB hex
-  modelsim.ini               minimal project library mapping (see note below)
+Verification_model/          MATLAB golden model and generated vectors
+  sgm_img_flow.m             real-image flow (census + SGM + backend + hex)
+  small_flow.m               32x12 deterministic gray pair + full reference
+  sgm_backend_ref.m          integer-exact backend reference
+  sgm_4path_ref.m, sgm_matching_cost_ref.m, census_5x5_ref.m
+  sgm_pack_ref.m, write_hex_file.m, backend_stats_text.m
+  verify_vectors.m           independent self-check of every vector
+  run_golden_all.m           one-command golden regeneration
+  small_pix.hex, small_exp_*.hex, img_pix.hex, img_exp_*.hex
+  backend_stats.md, README_backend.md, test_*.hex (legacy vectors)
 
-test_img/             input stereo pair and recorded results
-  gray/left_gray_resize.png    640x480 left image
-  gray/right_gray_resize.png   640x480 right image
-  disparity/                   PNG renders, diff maps and the verification reports
+docs/
+  SPEC_backend_axi_sv.md     confirmed specification
+  INTERFACES.md              frozen interface contract
+  IMPLEMENTATION_REPORT.md   implementation + verification report
+  BRAM_RESOURCE_ANALYSIS.md  block-RAM / search-range analysis (english)
 
-docs/                 supporting analysis
-  BRAM_RESOURCE_ANALYSIS.md    block RAM budget and max search range per device
+formal/                      SymbiYosys address-bounds demo (models the legacy
+                             shared row-buffer addressing scheme; see notes below)
 
-formal/               SymbiYosys properties
-  sgm_addr_bounds.sv           formal model of the row-buffer address arithmetic
-  sgm_legacy_addr.sv           pre-fix address expression, kept as a counterexample demo
-  README.md                    how to run and what is proved
+test_img/                    input stereo pair and recorded reports/images
 ```
+
+> The large `Verification_model/img_*.hex` and `*.mat` files are generated and
+> kept out of git by the existing `.gitignore`; regenerate them with
+> `run_golden_all`. The small `small_*.hex` vectors are tracked.
+
+---
 
 ## Algorithm
 
-### Census transform
+### 1. On-chip 5×5 census
 
-Both images are converted to 24-bit census vectors over a 5×5 window. The bit
-order matches the RTL: `bit23` is window position `p11`, `bit0` is `p55`, and the
-centre pixel `p33` is excluded. The outer two rows and columns are forced to
-zero, mirroring the boundary behaviour of `census_5x5`.
-
-### Matching cost
-
-The matching cost is the Hamming distance between the left and right census
-vectors. For the left-mask, any `col < d` is assigned the invalid cost
-`SGM_INVALID_COST = 48`.
-
-### 4-path aggregation
-
-Each path refers to the position of the *previous* pixel relative to the current
-one:
-
-| Path | Direction | Storage |
-|---|---|---|
-| `Lr0` | `(r, c-1)` horizontal left | registers |
-| `Lr1` | `(r-1, c-1)` up-left | shared dual-port RAM, ping-pong row banks |
-| `Lr2` | `(r-1, c)` up | shared dual-port RAM, ping-pong row banks |
-| `Lr3` | `(r-1, c+1)` up-right | shared dual-port RAM, ping-pong row banks |
-
-When the previous vector is at an image boundary it is taken as all zeros, which
-degenerates to `Lr = C`. The recurrence is the standard SGM one:
+Input is a raw 8-bit grayscale pair (`left_gray`, `right_gray`) at the same pixel
+coordinate. For each camera the 5×5 window is taken in row-major order
+`p11 … p55`; the centre `p33` is excluded and
 
 ```text
-Lr(p,d) = C(p,d)
-          + min( Lr(prev,d),
-                 Lr(prev,d-1) + P1,
-                 Lr(prev,d+1) + P1,
-                 min_k Lr(prev,k) + P2 )
-          - min_k Lr(prev,k)
+bit23 = (p11 > p33), bit22 = (p12 > p33), ..., bit0 = (p55 > p33)
 ```
 
-The aggregated cost is `Lr0 + Lr1 + Lr2 + Lr3`. The winner-take-all stage selects
-the smallest cost and breaks ties by choosing the **smallest** disparity.
+The comparison is strict `>`. Pixels in the outer two rows or columns have
+`census = 0`. Both cameras are delayed identically and produce exactly W×H
+census vectors per frame, including the last two rows/columns (boundary zeros).
 
-### RTL configuration
+### 2. Matching cost and 4-path SGM
 
-| Parameter | Default | Meaning |
+- Matching cost: Hamming distance of the two 24-bit census vectors; left-mask
+  region `col < d` gets `SGM_INVALID_COST = 48`.
+- Paths: `Lr0 = (r,c−1)`, `Lr1 = (r−1,c−1)`, `Lr2 = (r−1,c)`,
+  `Lr3 = (r−1,c+1)`; previous vector at a frame boundary is all zeros (`Lr = C`).
+- Recurrence: `Lr(p,d) = C(p,d) + min(Lr(prev,d), Lr(prev,d−1)+P1,
+  Lr(prev,d+1)+P1, min_k Lr(prev,k)+P2) − min_k Lr(prev,k)`.
+- `Ssum = Lr0 + Lr1 + Lr2 + Lr3`; WTA takes `d* = argmin_d Ssum[d]`, ties to the
+  **smallest** disparity.
+
+### 3. Confidence (winner margin)
+
+`second = min_{d ≠ d*} Ssum[d]` (counting ties with the winner), so
+
+```text
+confidence = clamp(second − best, 0, 255)          (8-bit)
+valid_raw  = confidence >= CONF_THRESH             (default 8, CSR programmable)
+```
+
+### 4. Sub-pixel interpolation (parabola, Q12.4)
+
+With `c0 = Ssum[d*]`, `c− = Ssum[d*−1]`, `c+ = Ssum[d*+1]`:
+
+```text
+den   = 2 * (c− + c+ − 2*c0)                       (>= 0)
+num   = (c− − c+) * 2^4
+delta = sign(num) * floor((|num| + den/2) / den)   (den even; half away from zero)
+delta = clamp(delta, −8, +8)
+disp_sub = clamp((d* << 4) + delta, 0, (D−1) << 4) (16-bit unsigned Q12.4)
+```
+
+At `d* = 0` or `d* = D−1`, or when `den = 0`, `delta = 0`. With
+`SUBPIXEL_EN = 0`, `disp_sub = d* << 4`.
+
+### 5. Hole filling
+
+`invalid = !valid_raw`; each row is processed independently:
+
+1. valid pixel → `disp_final = disp_sub`, `valid_filled = 1`;
+2. invalid pixel → find the nearest valid pixel on the left (`d_L`) and right
+   (`d_R`); if `FILL_MAX_DIST > 0`, candidates farther than that are ignored;
+3. neither side → `valid_filled = 0`, `disp_final = 0`;
+4. one side → take that side;
+5. both sides:
+   - `FILL_MODE = 0` nearest: take the closer side, tie → left;
+   - `FILL_MODE = 1` linear: `floor((v_L*d_R + v_R*d_L + (d_L+d_R)/2) / (d_L+d_R))`
+     (Q12.4, round half up).
+
+With `HOLE_FILL_EN = 0`, `valid_filled = valid_raw` and `disp_final =
+valid_raw ? disp_sub : 0`.
+
+### 6. Optional 3×3 median (`MEDIAN_EN`, default 0)
+
+For each pixel, collect `disp_final` of the 3×3 neighbours whose
+`valid_filled = 1`. Zero candidates → invalid/0; odd count → middle value; even
+count → `(a+b+1) >> 1` (round half up). Adds about two rows of buffering/latency.
+
+### 7. Output word format (64-bit, one word per pixel)
+
+| Bits | Field | Meaning |
 |---|---|---|
-| `IMG_WIDTH` | 640 | frame width in pixels |
-| `IMG_HEIGHT` | 480 | frame height in pixels |
-| `MAX_MATCH_DEPTH_WIDTH` | 5 | log2 of the number of disparity levels (`D = 32`) |
-| `SGM_P1` | 3 | small-disparity-change penalty |
-| `SGM_P2` | 24 | large-disparity-change penalty |
-| `SGM_INVALID_COST` | 48 | cost for the left-masked region |
+| `[15:0]` | `disp_int` | integer WTA disparity `d*` |
+| `[31:16]` | `disp_sub` | sub-pixel disparity Q12.4, before filling |
+| `[39:32]` | `confidence` | winner margin, saturated to 255 |
+| `[40]` | `valid_raw` | `confidence >= CONF_THRESH` |
+| `[41]` | `valid_filled` | valid after fill/median |
+| `[47:42]` | reserved | 0 |
+| `[63:48]` | `disp_final` | filled (and median-filtered) Q12.4 disparity |
+
+### Default parameters
+
+| Parameter / register | Default | Meaning |
+|---|---|---|
+| `IMG_WIDTH` / `IMG_HEIGHT` | 640 / 480 | frame size (synthesis-time; readable via CSR) |
+| `MAX_MATCH_DEPTH_WIDTH` | 5 | `D = 32` (6 / 7 supported, tested on small frames) |
+| `SGM_P1` / `SGM_P2` / `SGM_INVALID_COST` | 3 / 24 / 48 | matching penalties / masked cost |
+| `SUB_FRAC_BITS` | 4 | sub-pixel fractional bits (Q12.4) |
+| `CONF_THRESH` | 8 | confidence threshold (CSR) |
+| `SUBPIXEL_EN` / `HOLE_FILL_EN` / `MEDIAN_EN` | 1 / 1 / 0 | backend enables (CSR `BACKEND_CFG`) |
+| `FILL_MODE` / `FILL_MAX_DIST` | 0 / 0 | nearest / whole-row search |
+
+---
+
+## AXI4-Full / AXI4-Lite interface
+
+### Ports and clocking
+
+- Single clock `aclk`, active-low reset `aresetn`.
+- AXI4-Full slave `s_axi_*`: 64-bit data, 32-bit address, 4-bit ID, standard
+  AW/W/B/AR/R signals (`awlock`, `awcache`, `awprot`, `awqos`, `awregion`, etc.
+  are present and have standard meanings; unsupported attributes return
+  `SLVERR`). `VALID`/`READY` rules, one write burst and one read burst in
+  flight, `BID/RID` echo, `RLAST`, one `B` per write burst.
+- AXI4-Lite slave `s_axil_*`: 32-bit data, 8-bit address, single-beat CSR
+  accesses, byte `WSTRB`, arbitrary `AW`/`W` order.
+
+### AXI4-Full address windows
+
+| Region | Address range | Direction | Content |
+|---|---|---|---|
+| INPUT | `0x0100_0000 – 0x01FF_FFFF` | write only | gray pair stream, one 64-bit beat per pixel |
+| OUTPUT | `0x0200_0000 – 0x02FF_FFFF` | read only | 64-bit result words, one per pixel |
+
+- Only `INCR`, `SIZE = 3` (8 bytes), 8-byte aligned, `LEN = 0..255`, `LOCK = 0`,
+  `WSTRB = 0xFF` are accepted; the burst must not cross the window end.
+- Address offsets inside a window are ignored; beats are consumed/produced in
+  raster order. A frame always consists of exactly W×H input beats and W×H
+  output beats, starting at any 8-byte-aligned address in the window. DMA may
+  use incrementing addresses and normal 4 KB burst splitting.
+- Writes to OUTPUT, reads from INPUT, unmapped addresses, bad attributes,
+  wrong-direction/unaligned/oversize transfers: `SLVERR`.
+- Input beat: `[7:0] = left gray`, `[15:8] = right gray`, `[63:16]` ignored.
+- Output beat: the 64-bit word of section 7.
+- W-before-AW is supported by a 256-beat front-end FIFO; output and input FIFOs
+  decouple the AXI master from the datapath; WREADY/RVALID backpressure is
+  propagated end-to-end without losing or duplicating beats.
+
+### AXI4-Lite CSR map (32-bit, 4-byte aligned)
+
+| Offset | Name | Access | Default | Fields |
+|---|---|---|---|---|
+| `0x00` | `CTRL` | W1S | 0 | `[0] START` (self-clearing); `[1] SOFT_RESET`; `[2] ABORT` |
+| `0x04` | `STATUS` | R/W1C | 0 | `[0] BUSY`; `[1] DONE`; `[2] ERR_PROTOCOL`; `[3] ERR_OVERFLOW`; `[4] ERR_UNDERFLOW`; `[5] ERR_FRAME_ABORT` |
+| `0x08` | `CONF_THRESH` | RW | 8 | `[7:0]` confidence threshold |
+| `0x0C` | `BACKEND_CFG` | RW | `0x3` | `[0] SUBPIXEL_EN`; `[1] HOLE_FILL_EN`; `[2] MEDIAN_EN`; `[3] FILL_MODE` |
+| `0x10` | `FILL_MAX_DIST` | RW | 0 | `[11:0]` max fill distance, 0 = whole row |
+| `0x14` | `FRAME_COUNT` | RO | 0 | completed frames (32-bit wrap) |
+| `0x18` | `CAP0` | RO | – | `[15:0] IMG_WIDTH`, `[31:16] IMG_HEIGHT` |
+| `0x1C` | `CAP1` | RO | – | `[7:0] MAX_MATCH_DEPTH_WIDTH`, `[15:8] SUB_FRAC_BITS`, `[31:24] VERSION = 0x01` |
+| `0x20` | `CAP2` | RO | – | `[7:0] AXI_DATA_WIDTH/8`, `[15:8] AXI_ID_WIDTH` |
+| `0x24` | `ERR_INFO` | RO | 0 | last error code/write flag/address bits |
+
+- `START` accepts only when idle (no frame in flight); writing `START` while
+  busy sets `ERR_PROTOCOL`. `STATUS.BUSY` stays 1 from `START` until the last
+  W×H result beat has been accepted on the R channel; at that handshake
+  `STATUS.DONE` sets and `FRAME_COUNT` increments.
+- Configuration registers are sampled at `START`; writes during `BUSY` affect
+  the next frame only.
+- Writing `INPUT` before `START` → `SLVERR` + `ERR_PROTOCOL`. More than W×H
+  input beats in a frame → `SLVERR` + `ERR_OVERFLOW`. Reading more than W×H
+  output beats (or with no frame) → `SLVERR` + `ERR_UNDERFLOW`.
+- `SOFT_RESET` resets datapath/FIFOs/status while keeping the configuration
+  registers and `FRAME_COUNT`; `ABORT` stops the active frame, sets
+  `ERR_FRAME_ABORT`, and flushes in-flight AXI transactions cleanly.
+- Writes to RO registers are ignored (`OKAY`); unaligned or undefined CSR
+  offsets return `SLVERR`.
+
+Recommended software flow:
+
+```text
+write CSR (CONF_THRESH / BACKEND_CFG / FILL_MAX_DIST if needed)
+write CTRL.START = 1
+write W*H input beats to the INPUT window (AXI4-Full), and stream-read W*H
+result beats from the OUTPUT window (concurrently or after enough input has
+been accepted — for large frames concurrent reading is recommended)
+poll STATUS.DONE / wait for completion
+read FRAME_COUNT / clear STATUS via W1C
+```
+
+For large frames the DMA must read outputs while writing inputs: the datapath
+runs in streaming mode and output FIFO space is finite.
+
+---
 
 ## Verification
 
-All results below were produced with ModelSim SE-64 2020.4; the reference data
-was generated with MATLAB R2023a.
+All results below were produced with **Verilator 5.020**, **Icarus Verilog
+12.0** and **MATLAB R2023a** on the current SystemVerilog RTL. ModelSim `.do`
+scripts were updated to the `.sv` file list but were not re-run (no valid
+ModelSim licence on the development machine).
 
-### Algorithm equivalence — `tb_sgm_new_4_algo`
+### Summary
 
-Streams a 32×12, `D = 32` census pair through `sgm_new_4` and compares every
-output disparity against `test_exp_disp.hex`.
-
-```text
-pixels captured           : 384 / 384
-disparity_hsync pulses    : 12 (expect 12)
-disparity_vsync pulses    : 1 (expect 1)
-mismatching pixels        : 0 / 384
-mismatch rate             : 0.000 %
-MAE                       : 0.0000
-max abs error             : 0
-RESULT: PASS (error <= 5%)
-```
-
-### Data engine — `tb_sgm_data_engine_func`
-
-```text
-camera1 AXI bursts  : 4 (expect 4)
-camera2 AXI bursts  : 4 (expect 4)
-wrong burst length  : 0
-wrong address step  : 0
-camera1 rd_req beats: 8 (expect 8)
-camera2 rd_req beats: 8 (expect 8)
-first frame FSM -> IDLE: yes
-first pixel RGB     : F8 00 00 (expect F8 00 00)
-RESULT: PASS
-```
-
-### Full-frame control regression — `tb_sgm_new_4`
-
-```text
-census_rd_en pulses       : 307200 / 307200
-FSM IDLE->FRAME_START->FRAME_BUSY->FRAME_END->IDLE : pass
-second frame re-trigger   : pass
-PASS: 12, FAIL: 0
-RESULT: ALL TESTS PASSED!
-```
-
-### Real-image verification — `tb_sgm_new_4_img`
-
-```text
-sgm_new_4 real-image check : W=640 H=480 D=32
-pixels captured           : 307200
-disparity_hsync pulses    : 480 (expect 480)
-disparity_vsync pulses    : 1 (expect 1)
-mismatching pixels        : 1 / 307200
-mismatch rate             : 0.000 %
-MAE                       : 0.0001
-max abs error             : 27
-RESULT: PASS (error <= 1%)
-```
-
-The single mismatch is the last pixel of the frame `(r = 479, c = 639)`. Every
-other pixel is bit-exact against MATLAB. The metrics are recorded in
-[`test_img/disparity/comparison_metrics.txt`](test_img/disparity/comparison_metrics.txt)
-and discussed in
-[`test_img/disparity/simulation_report.md`](test_img/disparity/simulation_report.md).
-
-| MATLAB reference | RTL output |
-|---|---|
-| ![MATLAB disparity](test_img/disparity/matlab_disparity_color.png) | ![RTL disparity](test_img/disparity/dut_disparity_color.png) |
-
-| Pixel difference |
-|---|
-| ![Difference heat map](test_img/disparity/disparity_diff_heatmap.png) |
-
-### Why parts of the disparity map are smeared
-
-The renders are sharp over most of the frame but fade into smooth, flat patches
-over the foreground objects. That is **search-range saturation, not a matching
-error**.
-
-The reference configuration uses `D = 32` (`MAX_MATCH_DEPTH_WIDTH = 5`), so the
-only representable disparities are `0 … 31`. Wherever the true disparity of the
-scene is larger — anything closer than the distance the 31-pixel offset
-corresponds to — the winner-take-all stage cannot report the real value and
-returns the largest legal one, `31`. Those pixels collapse onto a constant
-plateau, which renders as an even block of colour instead of a depth gradient.
-
-The disparity histogram shows it directly:
-
-| Observation | Value |
-|---|---|
-| Pixels pinned at the maximum `d = 31` | 26,233 — **8.54 %** of the frame |
-| Histogram bins `d = 26 … 31` | 9,908 → 12,227 → 14,021 → 16,150 → 19,452 → **26,233** |
-| `d = 31` pixels fully surrounded by `d = 31` | 25.1 % — solid plateaus, not speckle |
-| Histogram mode | `d = 11` at 29,532 pixels |
-
-A natural disparity distribution decays after its mode. Here it **climbs
-monotonically toward the boundary**, gaining 165 % from `d = 26` to `d = 31`:
-the tail of the true distribution has nowhere to go and is piled up on the last
-legal value. The `P2 = 24` smoothness penalty then spreads each plateau across
-object boundaries, which is why the saturated regions look soft rather than hard
-clipped.
-
-**This is a configuration limit, not an implementation defect.** RTL and the
-MATLAB reference agree on 307,199 of 307,200 pixels, so both produce exactly the
-same saturated map. Raising `MAX_MATCH_DEPTH_WIDTH` from 5 to 6 or 7 doubles or
-quadruples the range (`D = 64` / `D = 128`); the block RAM analysis shows even
-`D = 128` fits the smallest listed device, so 32 levels is a deliberate default
-chosen to keep the regression small, not a hardware ceiling. The full discussion
-is in
-[`test_img/disparity/simulation_report.md`](test_img/disparity/simulation_report.md).
-
-### Re-running the frame with `D = 128`
-
-The same pair was re-run with `MAX_MATCH_DEPTH_WIDTH = 7` (`D = 128`) — the MATLAB
-reference was regenerated with `sgm_img_flow(640, 480, 128)` and the RTL
-simulated again. The clipping was the only problem:
-
-| Metric | `D = 32` | `D = 128` |
+| Suite | Scope | Result |
 |---|---|---|
-| Disparity range used | 0 … 31 | 0 … 127 |
-| Mean disparity | 18.479 | 24.359 |
-| Pixels pinned at the maximum | 26,233 (8.54 %) | 12 (0.004 %) |
-| Histogram near the top | climbs toward 31 | decays: 125 → 20, 126 → 16, 127 → 12 |
-| RTL vs MATLAB mismatch | 1 / 307,200 | 1 / 307,200 |
+| MATLAB golden self-check (`run_golden_all`) | small 32×12 + 640×480; census/SGM/4 stages/packing | all checks 0 mismatches, exit 0 (68 s) |
+| AXI4-Full/Lite regression (`Simulation/axi/run_axi.sh all`) | stub protocol suite + real datapath small + full image, 4-state Icarus smoke | PASS; 359 checks stub, small 384/384 exact, img 307,200/307,200 exact |
+| Datapath suite (`Bench/datapath/run_all.sh`) | census, small/full image, 9 config switches, stress/backpressure, abort, D=64/128, wrapper, lint | **37 PASS / 0 FAIL** |
+| Legacy regression | `tb_sgm_new_4_algo`, `tb_sgm_new_4_img`, `tb_sgm_new_4`, `tb_sgm_data_engine_func`, `tb_rgb2gray` | all PASS |
+| Verilator lint | top + AXI (strict `-Wall`) | clean (datapath has documented width/unused warnings, no errors) |
 
-Scored against the `D = 128` reference, the `D = 32` result is wrong over a third
-of the frame — far more than the 8.54 % that were visibly pinned, because the
-clipped costs also perturb their neighbours:
+### Bit-exact golden comparison (default config: CONF_THRESH=8, SUBPIXEL_EN=1, HOLE_FILL_EN=1, MEDIAN_EN=0, FILL_MODE=0)
 
-| `D = 32` versus `D = 128` reference | Value |
+| Output | small 32×12 (384 px) | full 640×480 (307,200 px) |
+|---|---|---|
+| packed 64-bit word mismatch | 0 / 384 | **0 / 307,200** |
+| `disp_int` mismatch | 0 | 0 |
+| `confidence` mismatch | 0 | 0 |
+| `valid_raw` mismatch | 0 | 0 |
+| `disp_sub` Q12.4 | 0 mismatch, MAE 0, max 0 LSB | **0 mismatch, MAE 0, max 0 LSB** |
+| `disp_final` Q12.4 | 0 mismatch, MAE 0, max 0 LSB | **0 mismatch, MAE 0, max 0 LSB** |
+| `valid_filled` mismatch | 0 | 0 |
+
+The old frame-end defect at `(r=479,c=639)` is gone: the new core keeps the last
+pixel's full four-path aggregate and WTA result in the pipeline before
+completing the frame. `tb_sgm_new_4_img` (legacy wrapper) now reports
+`mismatching pixels: 0 / 307200`, MAE 0, max abs error 0 (`RESULT: PASS
+(bit-exact)`).
+
+Golden-model statistics for the real image (default config): `disp_int` range
+0..31, mean 18.4785; confidence mean 11.0572; low-confidence (<8) 151,933 /
+307,200 = 49.46 %; `valid_raw` 155,267 (50.54 %); filled pixels 151,933
+(49.46 %); `valid_filled` 307,200 (100 %); `disp_final` mean 18.6722 px.
+The small 32×12 vector has 255/384 low-confidence pixels and exercises hole
+filling and threshold filtering; `D = 64` and `D = 128` small-frame runs are also
+bit-exact. The default threshold 8 is intentionally conservative and can be
+tuned via `CONF_THRESH` for different noise/quality trade-offs.
+
+### AXI protocol and robustness
+
+`Simulation/axi/run_axi.sh all` covers:
+
+- AXI4-Lite CSR reset defaults, RW, byte WSTRB, RO writes, unaligned/unmapped
+  errors, arbitrary AW/W order and B/R backpressure;
+- `START/BUSY/DONE/FRAME_COUNT` semantics, including a dedicated test that
+  holds the final read beat (`RREADY=0`) and verifies that `DONE` stays 0 and
+  `BUSY` stays 1 until that handshake, and that a second `START` is rejected;
+- illegal AXI4-Full accesses (wrong direction, unmapped, unaligned, wrong
+  SIZE/BURST/LOCK, burst crossing window, WSTRB errors, early/late WLAST),
+  W-before-AW, random burst lengths;
+- overflow (extra input beats), underflow (extra output reads), partial read
+  budgets, zero-budget reads, `SOFT_RESET` during a write burst, `ABORT` during
+  a read burst;
+- lossless random backpressure on both channels: the full-image run exercised
+  about 1.2 M AW stalls, 0.9 M W stalls and 1.2 M AR stalls with 0 errors;
+- 4-state Icarus smoke test checking no X/Z on top-level outputs after reset and
+  during CSR/START/ABORT traffic;
+- data comparison for small and full frames (bit-exact).
+
+### Datapath and parameterization
+
+`Bench/datapath/run_all.sh` runs 37 tests: census comparison on small and full
+images, default small/full, three random input-bubble/output-backpressure stress
+levels, abort/restart, mid-frame CSR change, all backend switch combinations
+(no backend, sub-pixel off, fill off, linear fill, median, threshold 0/20,
+`FILL_MAX_DIST=2`, linear+median), heavy backpressure with median/linear/fill
+distance, `D=64` and `D=128` parameterizations, legacy wrapper checks and
+lint/Icarus compile checks. All 37 pass with 0 pixel mismatches.
+
+Measured throughput: full frame `start → last_out` = 1,232,007 cycles
+(4.0104 cycles/pixel), steady state 3.9938 cycles/pixel (target ≤ 4). The
+small frame's steady state is 3.7572 cycles/pixel; overall (including startup
+and drain) 4.4349 cycles/pixel.
+
+### Legacy regressions
+
+| Test | Result |
 |---|---|
-| Identical pixels | 199,688 (65.0 %) |
-| Mean absolute error | 5.917 disparity |
-| Error > 8 disparity | 70,703 (23.0 %) |
-| Error > 16 disparity | 46,005 (15.0 %) |
+| `tb_sgm_new_4_algo` (32×12, D=32) | 0 / 384 mismatch, PASS |
+| `tb_sgm_new_4_img` (640×480, D=32) | **0 / 307,200** mismatch, bit-exact PASS |
+| `tb_sgm_new_4` (640×480 control/FSM) | 12 PASS / 0 FAIL, ALL TESTS PASSED |
+| `tb_sgm_data_engine_func` | PASS (4 bursts/camera, correct lengths/steps) |
+| `tb_rgb2gray` | PASS (FAIL=0) |
 
-![D = 32 versus D = 128](test_img/disparity/comparison_d32_vs_d128.png)
+### Running the regressions
 
-All four panels share a **common 0–64 disparity colour scale**, so a given
-disparity has the same colour everywhere: the left column is the exhausted
-search range, the right column the full range, and the two rows agreeing is the
-RTL reproducing the reference.
+All Verilator/Icarus flows run in WSL Ubuntu (the checkout path may contain
+spaces; the scripts copy sources into a scratch directory):
 
-> The `D = 128` RTL run was executed with **Icarus Verilog 12.0** and repeated on
-> **Verilator 5.020**, because the ModelSim licence on the development machine is
-> no longer valid; the `D = 32` runs used ModelSim. All three report a single
-> mismatch, on the same frame-end pixel `(r = 479, c = 639)`.
+```bash
+# AXI4-Full/Lite + real datapath + full-image + Icarus smoke (about 25 s)
+bash "Simulation/axi/run_axi.sh" all
 
-## Getting started
+# Datapath/census/config/wrapper suite (37 tests)
+bash "Bench/datapath/run_all.sh"
+
+# Legacy Verilator full-image regression (D=32, 640x480, ~25 s)
+bash "Simulation/run_verilator.sh"
+
+# Legacy Icarus small/full regression
+bash "Simulation/run_iverilog.sh" 5 640 480
+```
+
+MATLAB golden regeneration (Windows, from the repository root):
+
+```powershell
+matlab -batch "cd('Verification_model'); run_golden_all"
+```
+
+This regenerates `small_pix.hex`, `small_exp_*.hex`, `img_pix.hex`,
+`img_exp_*.hex`, the legacy `img_l/r_census.hex` / `img_exp_disp.hex` and the
+statistics/self-check report. The large generated files are git-ignored.
+
+Comparison helper for arbitrary packed/stage outputs:
+
+```bash
+python Simulation/compare_result.py --got-output <out.hex> --ref-dir Verification_model --prefix img
+```
 
 ### Requirements
 
-- **Simulation** — any Verilog simulator that can run the testbench. Three flows
-  are provided:
-  - ModelSim / QuestaSim (`.do` scripts; the original verification environment),
-  - Icarus Verilog (`bash Simulation/run_iverilog.sh`), open source,
-  - Verilator (`bash Simulation/run_verilator.sh`), open source and the fastest
-    of the three.
+- Verilator 5.020 (primary), Icarus Verilog 12.0 (`-g2012`), g++, GNU make;
+- MATLAB R2023a with Image Processing Toolbox for the golden model (optional
+  if the generated hex vectors are already present);
+- ModelSim/QuestaSim `.do` scripts are updated to `.sv` for users who have a
+  working licence, but are not required.
+- No FPGA vendor tools are needed.
 
-  No FPGA vendor tools are required.
-- **Reference model** (optional) — MATLAB R2023a with Image Processing Toolbox.
+---
 
-### Run the regressions
+## Implementation notes and limitations
 
-The `.do` scripts reference sources through relative paths such as `../RTL`, so
-they must be run **from the `Simulation` directory**:
+- **SV core rewrite** — `sgm_core.sv` was rewritten in SystemVerilog rather than
+  mechanically translated. It keeps the 4-cycle-per-pixel schedule, uses three
+  independent dual-port row-buffer RAMs (previous/current row banks) and
+  valid/ready handshakes; the frame-end pixel is processed after its full
+  four-path aggregation. The old shared-RAM time-multiplexing trick is not used
+  by the new core; the three row-buffer RAMs hold
+  `3 paths × 2 banks × 640 × 32 × 7 bit = 860,160 bit` (≈ 47 × 18 Kb BRAM at
+  D=32; the older 6-bit estimate of 40 blocks did not match the 7-bit LR word
+  width used by the RTL).
+- **Backend line buffers** — `sgm_backend.sv` uses behaviourally described
+  array buffers (pre/fill/median rows). They simulate and verify correctly, but
+  synthesis may infer registers/distributed RAM rather than block RAM; a
+  production implementation should map them to `sdp_ram`-style block RAM and
+  retime the wide combinational paths (popcount, linear-fill divider, median
+  sort) if faster clocks are required. No synthesis/Fmax results are claimed.
+- **Census front end** — `census_5x5_stream.sv` uses five-row ring buffers per
+  camera (5 rows × 640 × 8 bit × 2 cameras ≈ 51 kbit ≈ 3 × 18 Kb BRAM plus shift
+  registers), and adds about two rows of latency. The full-image end-to-end
+  latency is included in the `start → last_out` cycle counts above.
+- **AXI4-Full is a streaming-window slave** — inside the INPUT/OUTPUT windows
+  address offsets are ignored; it is not random-access memory. The DMA must
+  stream W×H beats in order per frame and read W×H results; a frame in flight
+  consumes output budget when its last beat is read.
+- **DONE timing** — `DONE` is set when the final W×H output beat is accepted on
+  the AXI R channel, not when the datapath internally finishes; `BUSY` covers
+  the whole interval. This matches the spec and avoids accepting a new frame
+  before the previous output is drained.
+- **Legacy `VESA_AXI_v_3_0.sv`** — an existing quirk for `WIDTH = 640`
+  (`AFIFO_WR_EN_WIDTH` makes only one address word per row) was preserved
+  unchanged by the migration; it is not part of the new AXI flow. The legacy
+  data engine / RGB / census regressions pass as before.
+- **`formal/`** — the SymbiYosys demo models the historical Verilog-2001 shared
+  row-buffer address arithmetic (`sgm_new_4.v`, now removed from the tree but
+  preserved in git history). The new `sgm_core.sv` uses per-path RAMs with
+  `bank*IMG_WIDTH + col` addressing; the formal demo remains as a record of the
+  original address-bounds bug and fix.
+- **Historical reports** — the older Verilog-2001 prototype results (including
+  the single frame-end mismatch and the D=128 rerun) are kept under
+  `test_img/disparity/` for reference; all current results above are from the
+  new SystemVerilog design.
 
-```bat
-cd Simulation
-vsim -do compile_algo.do           :: algorithm check vs. MATLAB
-vsim -do compile_data_engine.do    :: data-engine check
-vsim -do compile.do                :: 640x480 control regression
-```
-
-On Windows, `Simulation\run_sim.bat` does the same thing in one step and adds
-waveforms.
-
-### Simulator support and speed
-
-The testbench is plain Verilog and every flow writes the same `img_got_disp.hex`,
-so `sgm_img_export.m` and `verify_outputs.py` work unchanged. Measured on the
-640×480 frame at `D = 128` (307,200 pixels):
-
-| Simulator | Command | Time | Result |
-|---|---|---|---|
-| Icarus Verilog 12.0 | `bash run_iverilog.sh 7` | 2,105 s | 1 / 307,200 mismatch |
-| Verilator 5.020 | `bash run_verilator.sh 7` | 25–27 s | 1 / 307,200 mismatch |
-| ModelSim SE-64 2020.4 | `vsim -do compile_img.do` | original environment | 1 / 307,200 mismatch |
-
-Both scripts take the testbench parameter `MAX_MATCH_DEPTH_WIDTH` (default `5`,
-i.e. `D = 32`) plus optional frame width and height, for example
-`bash run_verilator.sh 7 640 480`. Verilator needs a C++ top level, which is
-provided in `Simulation/verilator/sim_main.cpp`; it also builds in a scratch
-directory so that a checkout path containing spaces still works.
-
-### About `Simulation/modelsim.ini`
-
-The repository ships a **minimal** project-local `modelsim.ini` that only maps
-the logical library `work` to the relative directory `./work`. It contains no
-absolute paths.
-
-ModelSim always loads the `modelsim.ini` from its own installation directory
-first — that file defines the pre-compiled `std`, `ieee`, … libraries — and then
-applies the local one. Because library locations differ per installation, the
-local file deliberately does **not** redefine them:
-
-1. Leave `Simulation/modelsim.ini` as it is, and ModelSim will use its own
-   standard libraries. This is the recommended setup.
-2. If you need extra or relocated libraries, add them to `Simulation/modelsim.ini`.
-3. To use your existing library configuration unchanged, point the simulator at
-   your own file and ignore the project one:
-
-   ```bat
-   vsim -ini <path-to-your-modelsim.ini> -do compile.do
-   ```
-
-If ModelSim reports an `INIVersion` mismatch, update or delete the `[Version]`
-entry at the top of the file; the tool will rewrite it to match your release.
-
-### Regenerating the reference and stimulus data
-
-The large generated files are **not stored in this repository**. Regenerate them
-before running the real-image flow:
-
-1. Small configuration (32×12) — produces `test_l_census.hex`, `test_r_census.hex`
-   and `test_exp_disp.hex`:
-
-   ```matlab
-   run('Verification_model/sgm_4path_prototype.m')
-   ```
-
-2. Real-image configuration (640×480) — produces `img_l_census.hex`,
-   `img_r_census.hex`, `img_exp_disp.hex`, the MATLAB render PNGs and
-   `img_reference.mat`. All paths are resolved relative to the script:
-
-   ```matlab
-   sgm_img_flow
-   ```
-
-3. Run the DUT, then turn its hex dump into images and metrics:
-
-   ```bat
-   cd Simulation
-   vsim -do compile_img.do
-   cd ..
-   matlab -batch "sgm_img_export"      :: DUT hex -> PNG + metrics
-   python Simulation\verify_outputs.py :: optional numeric cross-check
-   ```
-
-`sgm_img_export.m` overwrites the PNG renders and `comparison_metrics.txt` in
-`test_img/disparity`.
-
-## Implementation notes
-
-### Row-buffer address fix for non-power-of-two widths
-
-`sgm_new_4` originally formed the three path-RAM addresses as
-`{ram_row_bank, stage4_col_d1}`. For a non-power-of-two `IMG_WIDTH` that bit
-concatenation adds `bank * 2^COL_CNT_WIDTH` instead of `bank * IMG_WIDTH`, which
-overflows `MEM_DEPTH = 2*IMG_WIDTH`; for 640×480 the address could reach 1663
-with a depth of 1280. The address logic now uses an explicit
-`PATH_RAM_BANK_OFFSET = IMG_WIDTH` with every operand extended to `PATH_RAM_AW`
-bits:
-
-```verilog
-lr1_wr_addr = (ram_row_bank ? PATH_RAM_BANK_OFFSET : 0) + stage4_col_d1_ext;
-lr1_rd_addr = ((~ram_row_bank) ? PATH_RAM_BANK_OFFSET : 0)
-            + (stage4_col_d1_ext - 1);
-```
-
-Regression after the fix: `tb_sgm_new_4_algo` 0/384 mismatches,
-`tb_sgm_new_4_img` at 640×12 0/7680, `tb_sgm_new_4_img` at 640×480 1/307200 —
-all PASS.
-
-### Critical-path optimisation
-
-- `Lr1`/`Lr2`/`Lr3` share one `sdp_ram` instead of three, addressed as
-  `{path_id, bank, col}` (`MEM_DEPTH = 3 * 2 * IMG_WIDTH`) and selected by the
-  existing stage4/stage6 one-hot time slots.
-- The WTA minimum is a log2(`D`)-level pairwise tree instead of a `D`-level
-  serial priority chain.
-- `path_prev_min`, `lr0_prev_min`, `lr0_curr_min` are log2(`D`)-level minimum
-  trees, and the 4-way `R_min` is a two-level pairwise compare.
-- Every pairwise node uses `<=` with the lower index preferred, which reproduces
-  the original first-minimum `<` semantics bit-exactly.
-
-The optimised and original `img_got_disp.hex` are byte-identical. The full
-report is in
-[`test_img/disparity/optimization_report.md`](test_img/disparity/optimization_report.md).
-
-### Compatibility wrappers
-
-`sgm_new_3` and `sgm_new_5` are thin wrappers around `sgm_new_4` so that existing
-top-level instantiations keep working. `tb_sgm_data_engine.v` is an earlier
-auto-generated bench that referenced undeclared localparams and did not drive
-`pix_clk`/`axi_clk`; it is superseded by `tb_sgm_data_engine_func.v` and kept only
-for reference.
-
-### Verilator compatibility of the register arrays
-
-Verilator rejects non-blocking assignments to unpacked arrays inside procedural
-`for` loops (`BLKLOOPINIT`). The pipeline registers (`xor_window`, `xor_outcome`,
-`popcount_s1`, `popcount_s2`, `hamming_dist`, `Lr0_prev`) are therefore written
-from per-element `always` blocks created by an implicit `generate` loop, and the
-memory reset in `sdp_ram` uses a blocking assignment.
-
-Keeping the non-blocking semantics is the point: converting those assignments to
-blocking changes same-cycle visibility between `always` blocks and produces a
-result that is off by one disparity almost everywhere. With the generate form the
-output stays bit-exact — 1 mismatch in 307,200, on the same frame-end pixel as
-ModelSim and Icarus.
-
-## Formal verification
-
-A small SymbiYosys demo lives in [`formal/`](formal/). It proves that every
-enabled shared row-buffer address stays inside the RAM for any legal column
-value, and it shows the pre-fix `{bank, col}` bit-concatenation expression
-failing with a counterexample (`bank = 1`, `col = 512` gives `1536 > 1280`).
-
-```bash
-cd formal
-sby -f sgm_addr_bounds.sby     # PASS (k-induction)
-sby -f sgm_legacy_addr.sby     # FAIL with the counterexample - this is the demo
-```
-
-See [`formal/README.md`](formal/README.md) for the property, the assumptions and
-the tool setup.
-
-## Resource footprint and porting
-
-The reference configuration (640×480, `D = 32`) needs
-`3 paths × 2 row banks × 640 × 32 × 6 bit = 737,280 bit` of row buffer — exactly
-**40 × 18 Kb block RAMs**. The aggregation itself needs no DSP blocks.
-
-If the cost buffer is instead organised as **one disparity level per 18 Kb block
-RAM** (one 6-bit cost word per pixel, carried in the block's 9-bit mode), the
-largest VESA resolution that keeps a level inside a single block is
-**2048×1152 (QWXGA)** — 2048 words × 9 bit = 18,432 bit, exactly 100 % of the
-block. At that resolution the theoretical maximum search range, capped at 90 %
-block RAM utilisation, is:
-
-| Device | Vendor | 18 Kb blocks | Max `D` (2^k) | Range / frame width |
-|---|---|---|---|---|
-| PG2L50H | Pango Logos-2 | 170 | 128 | 6.25 % |
-| PG2L100H | Pango Logos-2 | 310 | 256 | 12.5 % |
-| PG2L200H | Pango Logos-2 | 830 | 512 | 25 % |
-| XC7Z020 | AMD Zynq-7000 | 280 | 128 | 6.25 % |
-| XC7K325T | AMD Kintex-7 | 890 | 512 | 25 % |
-
-All five parts support splitting a 36 Kb block into two independent 18 Kb
-blocks, so the 18 Kb accounting above applies directly. The full derivation,
-the 1920×1080 and 3840×2160 cases and the assumptions behind them are in
-[`docs/BRAM_RESOURCE_ANALYSIS.md`](docs/BRAM_RESOURCE_ANALYSIS.md).
+---
 
 ## License
 
