@@ -26,6 +26,8 @@
 - [`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md)：最终实现与验证报告；
 - [`docs/RELEASE_REPORT_D128.md`](docs/RELEASE_REPORT_D128.md)：D=128 原图 Verilator
   release 报告；
+- [`Update-disparity/`](Update-disparity/)：旧版本（未优化）与新版本（优化后）视差对比图
+  及生成脚本；
 - [`Bench/axi/README.md`](Bench/axi/README.md)、[`Bench/datapath/REPORT.md`](Bench/datapath/REPORT.md)：
   分模块测试报告；
 - [`Verification_model/README_backend.md`](Verification_model/README_backend.md)：
@@ -160,6 +162,7 @@ formal/                      SymbiYosys 行缓冲地址边界 demo（针对旧�
                              方案的历史模型，见下文说明）
 
 test_img/                    输入立体图像对与历史报告/图像
+Update-disparity/            旧/新版本视差对比图、生成脚本与说明
 ```
 
 > 较大的 `Verification_model/img_*.hex` 与 `*.mat` 由现有 `.gitignore` 排除，可用

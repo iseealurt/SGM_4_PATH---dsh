@@ -31,6 +31,8 @@ Specification and design records:
   implementation and verification report;
 - [`docs/RELEASE_REPORT_D128.md`](docs/RELEASE_REPORT_D128.md) — D=128 full-image
   raw-bitmap Verilator release report;
+- [`Update-disparity/`](Update-disparity/) — old (unoptimized) vs new (optimized)
+  disparity comparison figure and generation script;
 - [`Bench/axi/README.md`](Bench/axi/README.md) and
   [`Bench/datapath/REPORT.md`](Bench/datapath/REPORT.md) — detailed per-module
   test reports;
@@ -176,6 +178,7 @@ formal/                      SymbiYosys address-bounds demo (models the legacy
                              shared row-buffer addressing scheme; see notes below)
 
 test_img/                    input stereo pair and recorded reports/images
+Update-disparity/            old-vs-new disparity comparison figure + script + README
 ```
 
 > The large `Verification_model/img_*.hex` and `*.mat` files are generated and
