@@ -24,6 +24,8 @@
   AXI 协议、SV 迁移、验收标准）；
 - [`docs/INTERFACES.md`](docs/INTERFACES.md)：并行开发使用的冻结接口契约；
 - [`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md)：最终实现与验证报告；
+- [`docs/RELEASE_REPORT_D128.md`](docs/RELEASE_REPORT_D128.md)：D=128 原图 Verilator
+  release 报告；
 - [`Bench/axi/README.md`](Bench/axi/README.md)、[`Bench/datapath/REPORT.md`](Bench/datapath/REPORT.md)：
   分模块测试报告；
 - [`Verification_model/README_backend.md`](Verification_model/README_backend.md)：
@@ -143,6 +145,7 @@ Verification_model/          MATLAB 黄金模型与生成向量
   sgm_pack_ref.m, write_hex_file.m, backend_stats_text.m
   verify_vectors.m           独立自检全部向量
   run_golden_all.m           一键生成黄金向量
+  run_golden_d128.m          D=128 实图黄金数据（img_d128_* 文件）
   small_pix.hex, small_exp_*.hex, img_pix.hex, img_exp_*.hex
   backend_stats.md, README_backend.md, test_*.hex（旧向量）
 
@@ -150,6 +153,7 @@ docs/
   SPEC_backend_axi_sv.md     已确认规格
   INTERFACES.md              冻结接口契约
   IMPLEMENTATION_REPORT.md   实现与验证报告
+  RELEASE_REPORT_D128.md     D=128 实图 release 报告
   BRAM_RESOURCE_ANALYSIS.md  BRAM / 搜索范围分析（英文）
 
 formal/                      SymbiYosys 行缓冲地址边界 demo（针对旧共享 RAM 地址
@@ -341,6 +345,7 @@ valid_raw ? disp_sub : 0`。
 |---|---|---|
 | MATLAB 黄金自检（`run_golden_all`） | 小配置 32×12 + 640×480；census/SGM/四阶段/打包 | 全部检查 0 失配，退出码 0（68 s） |
 | AXI4-Full/Lite 回归（`Simulation/axi/run_axi.sh all`） | stub 协议套件 + 真实数据通路小图与实图 + Icarus 4-state 冒烟 | PASS；stub 359 checks；small 384/384 精确；img 307,200/307,200 精确 |
+| **D=128 实图 release**（`Simulation/axi/run_axi.sh img128`，原始灰度位图） | 真实数据通路 640×480，`MAX_MATCH_DEPTH_WIDTH=7`，AXI4-Full 原始灰度输入 | **PASS：307,200/307,200 位精确（0 失配），协议 0 失败** |
 | 数据通路套件（`Bench/datapath/run_all.sh`） | census、小/实图、9 种配置开关、反压压力、abort、D=64/128、包装回归、lint | **37 PASS / 0 FAIL** |
 | 旧回归 | `tb_sgm_new_4_algo`、`tb_sgm_new_4_img`、`tb_sgm_new_4`、`tb_sgm_data_engine_func`、`tb_rgb2gray` | 全部 PASS |
 | Verilator lint | 顶层 + AXI（严格 `-Wall`） | 干净；数据通路仅有已说明的位宽/未用告警，无 error |
@@ -367,6 +372,26 @@ WTA 后才结束帧。旧包装回归 `tb_sgm_new_4_img` 现在报告
 18.6722 px。小配置 32×12 有 255/384 个低置信度像素，覆盖阈值筛选与空洞填充；
 `D = 64`、`D = 128` 小图也已位精确通过。默认阈值 8 偏保守，可依据噪声/质量需求通过
 `CONF_THRESH` 调整。
+
+### D = 128 实图 release 运行（原始灰度位图，Verilator）
+
+同一对 640×480 原始灰度图也在 AXI4-Full 从接口上以 `MAX_MATCH_DEPTH_WIDTH = 7`
+（`D = 128`）端到端运行。黄金向量由
+`matlab -batch "cd('Verification_model'); run_golden_d128"` 生成到独立的
+`img_d128_*` 文件，不影响默认 D=32 向量。
+
+| 检查项 | 结果 |
+|---|---|
+| 64-bit 打包字失配 | **0 / 307,200** |
+| `disp_int` / `confidence` / `valid_raw` / `valid_filled` 失配 | 0 / 0 / 0 / 0 |
+| `disp_sub` / `disp_final` Q12.4 | MAE 0 LSB，max 0 LSB（位精确） |
+| 帧周期（`START` 写 → 黄金比对完成） | 1,232,241 拍（4.0112 拍/像素） |
+| AXI 协议/反压场景 | 222 checks，0 失败（AW stall 1,201,086；W stall 915,548；AR stall 1,230,292） |
+| 黄金 `disp_int` | 范围 0..127，均值 24.3587，仅 12 个像素落在 d=127（0.00391%） |
+
+完整 release 报告（含黄金统计、哈希、与 D=32 的对比）见
+[`docs/RELEASE_REPORT_D128.md`](docs/RELEASE_REPORT_D128.md)；运行日志见
+`Simulation/axi/logs/run_axi_d128.log`。
 
 ### AXI 协议与鲁棒性
 
@@ -416,6 +441,11 @@ Verilator/Icarus 流程在 WSL Ubuntu 运行（仓库路径可含空格，脚本
 # AXI4-Full/Lite + 真实数据通路 + 实图 + Icarus 冒烟（约 25 s）
 bash "Simulation/axi/run_axi.sh" all
 
+# D=128 实图原始位图 release 回归
+bash "Simulation/axi/run_axi.sh" img128
+# 或者运行完整 release 套件：all + img128
+bash "Simulation/axi/run_axi.sh" release
+
 # 数据通路/census/配置/包装套件（37 项测试）
 bash "Bench/datapath/run_all.sh"
 
@@ -430,6 +460,8 @@ bash "Simulation/run_iverilog.sh" 5 640 480
 
 ```powershell
 matlab -batch "cd('Verification_model'); run_golden_all"
+# D=128 实图黄金数据（写入 img_d128_*）：
+matlab -batch "cd('Verification_model'); run_golden_d128"
 ```
 
 将重新生成 `small_pix.hex`、`small_exp_*.hex`、`img_pix.hex`、`img_exp_*.hex`、
@@ -478,8 +510,10 @@ python Simulation/compare_result.py --got-output <out.hex> --ref-dir Verificatio
   （`sgm_new_4.v`，已从工作树删除，git 历史保留）的形式化记录；新 `sgm_core.sv` 使用
   按路径独立的 RAM 与 `bank*IMG_WIDTH + col` 寻址。该 demo 仍作为原始地址越界 bug
   的记录保留。
-- **历史报告** —— 旧 Verilog-2001 原型的测试结果（含单像素帧末失配、D=128 重跑等）
-  保留在 `test_img/disparity/` 作为参考；上面的当前结果均来自新的 SystemVerilog 设计。
+- **历史报告** —— 旧 Verilog-2001 原型的测试结果（含单像素帧末失配、旧 D=128 重跑等）
+  保留在 `test_img/disparity/` 作为参考；新 SystemVerilog 设计的 D=128 实图 release
+  运行见 [`docs/RELEASE_REPORT_D128.md`](docs/RELEASE_REPORT_D128.md)；上面的当前结果
+  均来自新的 SystemVerilog 设计。
 
 ---
 

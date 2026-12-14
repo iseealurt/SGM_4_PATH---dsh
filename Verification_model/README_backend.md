@@ -21,6 +21,21 @@ sgm_img_flow(640,480,32)% 640x480 实图（同时保留旧 img_l/r_census、img_
 verify_vectors          % 独立自检，生成 backend_stats.md；任何失配都会 error
 ```
 
+### D=128 全幅实图黄金（release 回归）
+
+```matlab
+run_golden_d128         % = sgm_img_flow(640,480,128,'img_d128')
+```
+
+`sgm_img_flow` 新增可选第 4 个参数作为输出文件名前缀（默认 `img`，旧调用行为不变）。
+D=128 使用独立前缀 `img_d128`，生成 `img_d128_pix.hex`、`img_d128_exp_out.hex`、
+`img_d128_exp_*.hex`、`img_d128_backend_stats.txt`、`img_d128_reference.mat` 以及
+`test_img/disparity/img_d128_matlab_disparity_*.png`，不会覆盖 D=32 的 `img_*` 向量。
+运行日志：`d128_golden_run.log`；哈希清单：`golden_hex_sha256_d128.txt`。
+统计（默认配置）：`disp_int` 范围 0..127、均值 24.3587；低置信度 139,165（45.3011%）；
+`valid_raw` 168,035（54.6989%）；`valid_filled` 307,200（100%）；`disp_final` 均值
+24.2862 px。详见 [`docs/RELEASE_REPORT_D128.md`](../docs/RELEASE_REPORT_D128.md)。
+
 本次实际运行日志：`golden_all_run.log`（68 s，退出码 0）；统计与自检报告：`backend_stats.md`。
 
 ## 文件与职责

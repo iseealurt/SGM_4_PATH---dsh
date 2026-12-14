@@ -29,6 +29,8 @@ Specification and design records:
   build the design in parallel;
 - [`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md) — final
   implementation and verification report;
+- [`docs/RELEASE_REPORT_D128.md`](docs/RELEASE_REPORT_D128.md) — D=128 full-image
+  raw-bitmap Verilator release report;
 - [`Bench/axi/README.md`](Bench/axi/README.md) and
   [`Bench/datapath/REPORT.md`](Bench/datapath/REPORT.md) — detailed per-module
   test reports;
@@ -159,6 +161,7 @@ Verification_model/          MATLAB golden model and generated vectors
   sgm_pack_ref.m, write_hex_file.m, backend_stats_text.m
   verify_vectors.m           independent self-check of every vector
   run_golden_all.m           one-command golden regeneration
+  run_golden_d128.m          D=128 full-image golden (img_d128_* files)
   small_pix.hex, small_exp_*.hex, img_pix.hex, img_exp_*.hex
   backend_stats.md, README_backend.md, test_*.hex (legacy vectors)
 
@@ -166,6 +169,7 @@ docs/
   SPEC_backend_axi_sv.md     confirmed specification
   INTERFACES.md              frozen interface contract
   IMPLEMENTATION_REPORT.md   implementation + verification report
+  RELEASE_REPORT_D128.md     D=128 full-image release report
   BRAM_RESOURCE_ANALYSIS.md  block-RAM / search-range analysis (english)
 
 formal/                      SymbiYosys address-bounds demo (models the legacy
@@ -374,6 +378,7 @@ ModelSim licence on the development machine).
 |---|---|---|
 | MATLAB golden self-check (`run_golden_all`) | small 32×12 + 640×480; census/SGM/4 stages/packing | all checks 0 mismatches, exit 0 (68 s) |
 | AXI4-Full/Lite regression (`Simulation/axi/run_axi.sh all`) | stub protocol suite + real datapath small + full image, 4-state Icarus smoke | PASS; 359 checks stub, small 384/384 exact, img 307,200/307,200 exact |
+| **D=128 full-image release** (`Simulation/axi/run_axi.sh img128`, raw gray bitmap) | real datapath 640×480, `MAX_MATCH_DEPTH_WIDTH=7`, AXI4-Full raw gray input | **PASS: 307,200/307,200 bit-exact (0 mismatches), 0 protocol failures** |
 | Datapath suite (`Bench/datapath/run_all.sh`) | census, small/full image, 9 config switches, stress/backpressure, abort, D=64/128, wrapper, lint | **37 PASS / 0 FAIL** |
 | Legacy regression | `tb_sgm_new_4_algo`, `tb_sgm_new_4_img`, `tb_sgm_new_4`, `tb_sgm_data_engine_func`, `tb_rgb2gray` | all PASS |
 | Verilator lint | top + AXI (strict `-Wall`) | clean (datapath has documented width/unused warnings, no errors) |
@@ -404,6 +409,26 @@ The small 32×12 vector has 255/384 low-confidence pixels and exercises hole
 filling and threshold filtering; `D = 64` and `D = 128` small-frame runs are also
 bit-exact. The default threshold 8 is intentionally conservative and can be
 tuned via `CONF_THRESH` for different noise/quality trade-offs.
+
+### D = 128 full-image release run (raw grayscale bitmap, Verilator)
+
+The same 640×480 raw grayscale pair was also run end-to-end through the AXI4-Full
+slave with `MAX_MATCH_DEPTH_WIDTH = 7` (`D = 128`). The golden vectors are
+generated with `matlab -batch "cd('Verification_model'); run_golden_d128"`
+into separate `img_d128_*` files, so the default D=32 vectors are untouched.
+
+| Check | Result |
+|---|---|
+| packed 64-bit word mismatch | **0 / 307,200** |
+| `disp_int` / `confidence` / `valid_raw` / `valid_filled` | 0 / 0 / 0 / 0 |
+| `disp_sub` / `disp_final` Q12.4 | MAE 0 LSB, max 0 LSB (bit-exact) |
+| frame cycles (`START` write → golden compare) | 1,232,241 (4.0112 cycles/pixel) |
+| AXI protocol/backpressure scenario | 222 checks, 0 failures (AW stall 1,201,086; W stall 915,548; AR stall 1,230,292) |
+| golden `disp_int` | range 0..127, mean 24.3587, only 12 pixels at d=127 (0.00391%) |
+
+The full release report, including golden statistics, hashes and comparison with
+D=32, is in [`docs/RELEASE_REPORT_D128.md`](docs/RELEASE_REPORT_D128.md); the log
+is `Simulation/axi/logs/run_axi_d128.log`.
 
 ### AXI protocol and robustness
 
@@ -460,6 +485,11 @@ spaces; the scripts copy sources into a scratch directory):
 # AXI4-Full/Lite + real datapath + full-image + Icarus smoke (about 25 s)
 bash "Simulation/axi/run_axi.sh" all
 
+# D=128 full-image raw-bitmap release regression
+bash "Simulation/axi/run_axi.sh" img128
+# ...or the complete release suite: all + img128
+bash "Simulation/axi/run_axi.sh" release
+
 # Datapath/census/config/wrapper suite (37 tests)
 bash "Bench/datapath/run_all.sh"
 
@@ -474,6 +504,8 @@ MATLAB golden regeneration (Windows, from the repository root):
 
 ```powershell
 matlab -batch "cd('Verification_model'); run_golden_all"
+# D=128 full-image golden (writes img_d128_*):
+matlab -batch "cd('Verification_model'); run_golden_d128"
 ```
 
 This regenerates `small_pix.hex`, `small_exp_*.hex`, `img_pix.hex`,
@@ -536,9 +568,11 @@ python Simulation/compare_result.py --got-output <out.hex> --ref-dir Verificatio
   `bank*IMG_WIDTH + col` addressing; the formal demo remains as a record of the
   original address-bounds bug and fix.
 - **Historical reports** — the older Verilog-2001 prototype results (including
-  the single frame-end mismatch and the D=128 rerun) are kept under
-  `test_img/disparity/` for reference; all current results above are from the
-  new SystemVerilog design.
+  the single frame-end mismatch and the old D=128 rerun) are kept under
+  `test_img/disparity/` for reference. The current SystemVerilog design has its
+  own D=128 full-image release run documented in
+  [`docs/RELEASE_REPORT_D128.md`](docs/RELEASE_REPORT_D128.md); all current
+  results above are from the new design.
 
 ---
 

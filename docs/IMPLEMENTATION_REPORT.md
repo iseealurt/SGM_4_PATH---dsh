@@ -12,6 +12,7 @@
 | AXI4-Full 从接口 + DMA 调用 | 实现 `sgm_top`（AXI4-Full 数据从端口 + 独立 AXI4-Lite 控制端口），协议/异常/反压回归全 PASS |
 | RTL 迁移 SystemVerilog | 全部 RTL 为 `.sv`；旧 `.v` 已删除（git 历史保留）；缺失 FIFO 黑盒已补齐 |
 | 与 MATLAB 黄金模型一致 | **640×480、D=32 实图四阶段与打包输出 0/307,200 失配（含帧末像素修复）；小配置 0/384 失配** |
+| D=128 实图 release | **640×480、D=128 原始灰度位图经 AXI4-Full 端到端 Verilator 运行：0/307,200 失配**（见 [`RELEASE_REPORT_D128.md`](RELEASE_REPORT_D128.md)） |
 | 旧回归 | 全部 PASS；`tb_sgm_new_4_img` 由 1/307,200 失配改善为 **0/307,200** |
 
 ## 2. 交付物
@@ -165,6 +166,20 @@ AXI 前端另有 256 拍 W 前端 FIFO、256 拍输入像素 FIFO、128 拍输�
 | `tb_sgm_data_engine_func` | PASS（两路各 4 bursts，wrong_len=0，wrong_step=0，rd_req=8/8，首像素 F8 00 00） |
 | `tb_rgb2gray` | PASS（FAIL=0） |
 
+### 4.5 D=128 实图 release 回归
+
+在 `e27eb99` 功能基线之上，新增 `run_golden_d128` 与 `Simulation/axi/run_axi.sh img128/release`：
+
+- 黄金：`matlab -batch "cd('Verification_model'); run_golden_d128"` 生成独立 `img_d128_*`
+  文件（不覆盖 D=32 的 `img_*`）；`disp_int` 范围 0..127、均值 24.3587，仅 12 个像素落在
+  d=127（0.00391%）；低置信度 139,165（45.3011%）；`valid_filled` 100%。
+- Verilator 端到端（原始 8-bit 灰度对经 AXI4-Full 写入，`-GMAX_MATCH_DEPTH_WIDTH=7`）：
+  **307,200 / 307,200 像素四阶段与 64-bit 打包输出 0 失配**，`disp_sub`/`disp_final`
+  MAE=0、max=0 LSB；帧周期 1,232,241（4.0112 拍/像素）；BFM 场景 222 checks / 0 fail。
+- 完整报告：[`RELEASE_REPORT_D128.md`](RELEASE_REPORT_D128.md)；日志：
+  `Simulation/axi/logs/run_axi_d128.log`；D=128 黄金哈希：
+  `Verification_model/golden_hex_sha256_d128.txt`。
+
 ## 5. 已知限制与后续建议
 
 1. **后端行缓冲为行为级数组**：`pre_buf/left_buf/out_buf/med_buf` 在综合时不一定推断为 BRAM；
@@ -179,18 +194,21 @@ AXI 前端另有 256 拍 W 前端 FIFO、256 拍输入像素 FIFO、128 拍输�
    新 AXI 流程不使用；若恢复旧 VESA 流程需单独修复。
 7. **ModelSim 脚本未实际重跑**：开发机许可证不可用；`.do` 已更新为 `.sv` 列表。Icarus 全实图回归
    约 15 min，日常建议 Verilator。
-8. **`D=128` 实图未用新 core 重跑**：仅完成 `D=32` 实图与 `D=64/128` 小图位精确回归；
-   `test_img/disparity/` 中旧 D=128 报告属于历史 Verilog-2001 原型。
+8. **`D=128` 实图已完成新 core 回归**：见 4.5 节与
+   [`RELEASE_REPORT_D128.md`](RELEASE_REPORT_D128.md)（0/307,200 失配）；`test_img/disparity/`
+   中旧 D=128 报告仍作为历史 Verilog-2001 原型的记录保留。`D=128` 时行缓冲约
+   `3×2×640×128×7 bit ≈ 187 × 18 Kb BRAM`（未综合，仅存储估算）。
 9. **`formal/` 为历史模型**：针对旧共享 RAM 地址方案，保留作原始 bug 记录；新 core 使用独立
    路径 RAM 与显式 `bank*IMG_WIDTH + col` 寻址。
-10. **大体积实图向量被 gitignore**：`img_pix.hex`/`img_exp_*.hex`/`*.mat` 不随仓库提交，
-    运行前执行 `run_golden_all` 重新生成。
+10. **大体积实图向量被 gitignore**：`img_pix.hex`/`img_exp_*.hex`/`img_d128_*.hex`/`*.mat`
+    不随仓库提交，运行前执行 `run_golden_all`（D=32）或 `run_golden_d128`（D=128）重新生成。
 
 ## 6. 复现命令
 
 ```bash
 # WSL Ubuntu（Verilator 5.020 / Icarus 12.0）
 bash "Simulation/axi/run_axi.sh" all
+bash "Simulation/axi/run_axi.sh" img128
 bash "Bench/datapath/run_all.sh"
 bash "Simulation/run_verilator.sh"
 bash "Simulation/run_iverilog.sh" 5 640 480      # 约 15 分钟

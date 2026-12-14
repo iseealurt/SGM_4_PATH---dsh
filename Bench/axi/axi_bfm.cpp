@@ -58,6 +58,9 @@ static int g_rready_override = -1;
 #ifndef SGM_IMG_H
 #define SGM_IMG_H 480
 #endif
+#ifndef SGM_MAX_DEPTH_W
+#define SGM_MAX_DEPTH_W 5
+#endif
 static const int IMG_W_CFG = SGM_IMG_W;
 static const int IMG_H_CFG = SGM_IMG_H;
 
@@ -993,7 +996,7 @@ static void test_csr() {
     check_eq_u64("FILL_MAX_DIST reset", axil_read(CSR_FILL_MAX_DIST), 0);
     check_eq_u64("FRAME_COUNT reset", axil_read(CSR_FRAME_COUNT), 0);
     uint32_t exp_cap0 = ((uint32_t)IMG_H_CFG << 16) | (uint32_t)IMG_W_CFG;
-    uint32_t exp_cap1 = (0x01u << 24) | (0u << 16) | (4u << 8) | 5u;
+ uint32_t exp_cap1 = (0x01u << 24) | (0u << 16) | (4u << 8) | (uint32_t)SGM_MAX_DEPTH_W;
     uint32_t exp_cap2 = (0u << 16) | (4u << 8) | 8u;
     check_eq_u64("CAP0", axil_read(CSR_CAP0), exp_cap0);
     check_eq_u64("CAP1", axil_read(CSR_CAP1), exp_cap1);
@@ -1898,11 +1901,15 @@ static void test_golden_frame(const char* label, const char* pix_path, const cha
     axil_write(CSR_BACKEND_CFG, 3);
     axil_write(CSR_FILL_MAX_DIST, 0);
     clear_status();
+    long long frame_cycles_start = (long long)g_cycle;
     axil_write(CSR_CTRL, 1);
     wait_busy_state(true, "golden frame START");
     std::vector<uint64_t> got;
     run_frame(pix, fo, got);
+    long long frame_cycles = (long long)g_cycle - frame_cycles_start;
     compare_golden(exp, got, label);
+    printf("[%s] frame cycles (START write -> golden compare): %lld (%.4f cycles/pixel)\n",
+           label, frame_cycles, (double)frame_cycles / (double)total);
     wait_cycles(8);
     check_frame_complete(label);
 }

@@ -11,14 +11,17 @@ Owner: rtl-axi.  Files in scope:
 | `Bench/axi/sgm_datapath_stub.sv` | behaviour-contract stub of `sgm_datapath` (test only, never in `RTL/`) |
 | `Bench/axi/axi_bfm.cpp` | Verilator C++ top: master BFM (AXI4-Full + AXI4-Lite, coroutine scheduler), protocol monitor/assertions, all test scenarios, golden-vector comparison |
 | `Bench/axi/tb_axi_smoke.v` | 4-state Icarus smoke test (no-X checks, CSR defaults, START/ABORT) |
-| `Simulation/axi/run_axi.sh` | build + run script (lint / stub / small / img / icarus / all) |
+| `Simulation/axi/run_axi.sh` | build + run script (lint / stub / small / img / img128 / icarus / all / release) |
 | `Simulation/axi/logs/run_axi_all.log` | full regression log of the last `all` run |
+| `Simulation/axi/logs/run_axi_d128.log` | full 640x480 D=128 Verilator release regression log |
 
 ## How to run (WSL Ubuntu, Verilator 5.020, gcc/make, iverilog)
 
 ```bash
 bash "/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Simulation/axi/run_axi.sh" all
-# or individually: lint | stub | small | img | icarus
+# or individually: lint | stub | small | img | img128 | icarus | release
+# D=128 full-image release run (needs Verification_model/img_d128_* golden):
+bash "/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Simulation/axi/run_axi.sh" img128
 ```
 
 The script copies all sources into `$TMPDIR/sgm_axi.XXXXXX` and builds there
@@ -35,11 +38,18 @@ scratch dir, and runs:
              write-then-read flows).
 * `img`    : real `sgm_datapath`, 640x480 D=32; protocol tests + golden
              `img_pix.hex` / `img_exp_out.hex`.
+* `img128` : real `sgm_datapath`, 640x480 **D=128** (`-GMAX_MATCH_DEPTH_WIDTH=7`),
+             raw gray bitmap input via AXI4-Full; protocol tests + golden
+             `img_d128_pix.hex` / `img_d128_exp_out.hex` (generated with
+             `matlab -batch "cd('Verification_model'); run_golden_d128"`).
+* `release`: `all` plus `img128`.
 * `icarus` : `iverilog -g2012` 4-state smoke test with the real datapath
              (checks that no top-level output is X/Z after reset and during
              AXI4-Lite traffic / START / ABORT).
 
 `KEEP_WORK=1` keeps the scratch build directory; `BUILD_ONLY=1` skips runs.
+The BFM receives `-DSGM_IMG_W`, `-DSGM_IMG_H`, `-DSGM_MAX_DEPTH_W` so its CSR
+CAP0/CAP1 checks follow the build parameters.
 
 ## RTL implementation summary
 
@@ -212,8 +222,10 @@ Test scenarios:
    W1C DONE returns STATUS to 0.  This explicitly verifies that datapath.done
    arriving before the last R handshake does not set DONE or clear BUSY.
 10. Real datapath golden data: `small` (32x12, 384 pixels), `small_sequential`
-   (384), `img` (640x480, 307,200 pixels) compared against
-   `Verification_model/*_exp_out.hex` with SPEC 5.3 metrics.
+   (384), `img` (640x480, D=32, 307,200 pixels), and `img128` (640x480,
+   D=128, 307,200 pixels, raw gray bitmap) compared against
+   `Verification_model/*_exp_out.hex` with SPEC 5.3 metrics.  Both full-image
+   runs print the frame cycle count (`START` write -> golden compare).
 
 ## Results (last `all` run, `Simulation/axi/logs/run_axi_all.log`)
 
@@ -227,7 +239,14 @@ Test scenarios:
 * Real datapath img: `pixels=307200 exact_word_mismatch=0`;
   `disp_int/confidence/valid_raw/valid_filled` mismatches 0;
   `disp_sub MAE=0 max=0`; `disp_final MAE=0 max=0` (0/307,200 mismatches,
-  including the frame-end pixel); PASS (222 checks, 1,233,400 cycles).
+  including the frame-end pixel); PASS (222 checks, 1,233,400 cycles;
+  frame 1,232,241 cycles = 4.0112 cycles/pixel).
+* Real datapath img128 (`bash run_axi.sh img128`, log
+  `Simulation/axi/logs/run_axi_d128.log`): `pixels=307200
+  exact_word_mismatch=0`; all fields 0 mismatches; `disp_sub` / `disp_final`
+  MAE=0 max=0 LSB; frame 1,232,241 cycles = 4.0112 cycles/pixel; PASS
+  (222 checks, 1,233,400 cycles).  Release report:
+  `docs/RELEASE_REPORT_D128.md`.
 * Icarus 4-state smoke with real datapath: 13 checks, 0 errors, 0 X events; PASS.
 * Coverage counters from the log show heavy backpressure was exercised:
   img run `aw_stall=1,201,086`, `w_stall=915,548`, `ar_stall=1,230,292`

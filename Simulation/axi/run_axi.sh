@@ -7,8 +7,10 @@
 #   ./run_axi.sh stub    # stub datapath: full protocol / error / stub-data suite
 #   ./run_axi.sh small   # real datapath, 32x12 D=32: protocol + small golden hex
 #   ./run_axi.sh img     # real datapath, 640x480 D=32: img golden hex
+#   ./run_axi.sh img128  # real datapath, 640x480 D=128: img_d128 golden hex
 #   ./run_axi.sh icarus  # 4-state Icarus smoke test (no-X checks; real datapath if present)
 #   ./run_axi.sh all     # lint + stub + small + img (+ icarus)
+#   ./run_axi.sh release # all + img128 (full release regression)
 #
 # Environment:
 #   KEEP_WORK=1   keep the temporary build directory (printed at start)
@@ -72,12 +74,12 @@ lint_axi() {
     fi
 }
 
-# build_top <name> <W> <H> <stub|real> [extra CFLAGS...]
+# build_top <name> <W> <H> <stub|real> [max_match_depth_width=5]
 build_top() {
-    local name="$1" W="$2" H="$3" kind="$4"; shift 4
+    local name="$1" W="$2" H="$3" kind="$4" DW="${5:-5}"
     local mdir="$WORK/obj_$name"
     local srcs=("${AXI_RTL[@]}")
-    local cflags="-O2 -DSGM_IMG_W=$W -DSGM_IMG_H=$H"
+    local cflags="-O2 -DSGM_IMG_W=$W -DSGM_IMG_H=$H -DSGM_MAX_DEPTH_W=$DW"
     if [ "$kind" = "stub" ]; then
         srcs+=("$WORK/bench/sgm_datapath_stub.sv")
         cflags="$cflags -DSTUB_DATAPATH"
@@ -95,7 +97,7 @@ build_top() {
             -Wno-fatal -Wno-UNOPTFLAT \
             --top-module sgm_top \
             -GIMG_WIDTH="$W" -GIMG_HEIGHT="$H" \
-            -GMAX_MATCH_DEPTH_WIDTH=5 -GSGM_P1=3 -GSGM_P2=24 -GSGM_INVALID_COST=48 \
+            -GMAX_MATCH_DEPTH_WIDTH="$DW" -GSGM_P1=3 -GSGM_P2=24 -GSGM_INVALID_COST=48 \
             -GAXI_ADDR_WIDTH=32 -GAXI_DATA_WIDTH=64 -GAXI_ID_WIDTH=4 \
             -GAXIL_ADDR_WIDTH=8 -GCONF_THRESH_DEFAULT=8 \
             --x-initial unique --x-assign unique \
@@ -108,7 +110,8 @@ build_top() {
 }
 
 copy_data() {
-    for f in small_pix.hex small_exp_out.hex img_pix.hex img_exp_out.hex; do
+    for f in small_pix.hex small_exp_out.hex img_pix.hex img_exp_out.hex \
+             img_d128_pix.hex img_d128_exp_out.hex; do
         if [ -f "$ROOT/Verification_model/$f" ]; then
             cp "$ROOT/Verification_model/$f" "$WORK/data/"
         fi
@@ -151,6 +154,20 @@ run_img() {
         --pix "$WORK/data/img_pix.hex" --exp "$WORK/data/img_exp_out.hex"
 }
 
+run_img128() {
+    build_top img128 640 480 real 7
+    if [ "${BUILD_ONLY:-0}" = "1" ]; then return 0; fi
+    copy_data
+    if [ ! -f "$WORK/data/img_d128_pix.hex" ] || [ ! -f "$WORK/data/img_d128_exp_out.hex" ]; then
+        echo "ERROR: img_d128 golden vectors missing in Verification_model/ (run run_golden_d128 in MATLAB)" >&2
+        return 1
+    fi
+    echo "-- running img128 (640x480, D=128) real-datapath regression --"
+    "$WORK/obj_img128/Vsgm_top" --seed 7 --maxcycles 30000000 \
+        --label img_d128 --maxburst 256 --wbefore 5 --wgap 0 --bready 100 --rready 100 \
+        --pix "$WORK/data/img_d128_pix.hex" --exp "$WORK/data/img_d128_exp_out.hex"
+}
+
 run_icarus() {
     local work="$WORK/iverilog"
     mkdir -p "$work"
@@ -177,6 +194,7 @@ case "$MODE" in
     stub)  run_stub ;;
     small) run_small ;;
     img)   run_img ;;
+    img128) run_img128 ;;
     icarus) run_icarus ;;
     all)
         lint_axi
@@ -189,8 +207,16 @@ case "$MODE" in
             echo "NOTE: RTL/sgm_datapath.sv not present; skipped real-datapath runs"
         fi
         ;;
+    release)
+        lint_axi
+        run_stub
+        run_small
+        run_img
+        run_img128
+        run_icarus
+        ;;
     *)
-        echo "usage: $0 [lint|stub|small|img|icarus|all]" >&2
+        echo "usage: $0 [lint|stub|small|img|img128|icarus|all|release]" >&2
         exit 2
         ;;
 esac
