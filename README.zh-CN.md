@@ -80,6 +80,11 @@ test_img/             输入立体图像对与已记录的结果
 
 docs/                 支撑材料
   BRAM_RESOURCE_ANALYSIS.md    块 RAM 预算与各器件的最大搜索范围
+
+formal/               SymbiYosys 形式化属性
+  sgm_addr_bounds.sv           行缓冲地址运算的形式化模型
+  sgm_legacy_addr.sv           修复前的地址表达式，保留作反例演示
+  README.md                    运行方式与证明内容
 ```
 
 ## 算法
@@ -370,6 +375,20 @@ Verilator 不支持在过程式 `for` 循环里对数组做非阻塞赋值（报
 关键是**保留非阻塞语义**：若把这些赋值直接改成阻塞，会改变同一拍内多个
 `always` 块之间的可见性，结果是几乎每个像素都差 1 个视差。改用 generate 写法后
 输出仍位精确——307,200 个像素中失配 1 个，与 ModelSim、Icarus 完全一致。
+
+## 形式化验证
+
+[`formal/`](formal/) 下有一个 SymbiYosys 小 demo：证明所有使能的行缓冲地址在任意
+合法列号下都不越界，并用反例演示修复前的 `{bank, col}` 位拼接表达式会溢出
+（`bank = 1`、`col = 512` 时得到 `1536 > 1280`）。
+
+```bash
+cd formal
+sby -f sgm_addr_bounds.sby     # PASS（k-归纳证明）
+sby -f sgm_legacy_addr.sby     # FAIL 并给出反例——这就是 demo 的意义
+```
+
+属性、假设与工具安装见 [`formal/README.md`](formal/README.md)。
 
 ## 资源占用与移植
 

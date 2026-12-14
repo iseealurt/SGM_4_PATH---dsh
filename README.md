@@ -95,6 +95,11 @@ test_img/             input stereo pair and recorded results
 
 docs/                 supporting analysis
   BRAM_RESOURCE_ANALYSIS.md    block RAM budget and max search range per device
+
+formal/               SymbiYosys properties
+  sgm_addr_bounds.sv           formal model of the row-buffer address arithmetic
+  sgm_legacy_addr.sv           pre-fix address expression, kept as a counterexample demo
+  README.md                    how to run and what is proved
 ```
 
 ## Algorithm
@@ -461,6 +466,22 @@ blocking changes same-cycle visibility between `always` blocks and produces a
 result that is off by one disparity almost everywhere. With the generate form the
 output stays bit-exact — 1 mismatch in 307,200, on the same frame-end pixel as
 ModelSim and Icarus.
+
+## Formal verification
+
+A small SymbiYosys demo lives in [`formal/`](formal/). It proves that every
+enabled shared row-buffer address stays inside the RAM for any legal column
+value, and it shows the pre-fix `{bank, col}` bit-concatenation expression
+failing with a counterexample (`bank = 1`, `col = 512` gives `1536 > 1280`).
+
+```bash
+cd formal
+sby -f sgm_addr_bounds.sby     # PASS (k-induction)
+sby -f sgm_legacy_addr.sby     # FAIL with the counterexample - this is the demo
+```
+
+See [`formal/README.md`](formal/README.md) for the property, the assumptions and
+the tool setup.
 
 ## Resource footprint and porting
 

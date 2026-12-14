@@ -1,0 +1,19 @@
+# SymbiYosys job for the *pre-fix* address expression.
+# This job is EXPECTED TO FAIL - the trace is the counterexample that shows why
+# the bit-concatenation address was replaced (see formal/README.md).
+
+[options]
+mode bmc
+# depth 2: the assertion lives in a clocked always block, so step 0 is before the
+# first clock edge and is not checked
+depth 2
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal sgm_legacy_addr.sv
+prep -top sgm_legacy_addr
+
+[files]
+sgm_legacy_addr.sv

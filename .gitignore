@@ -25,6 +25,10 @@ Simulation/mmv_sim_*.do
 obj_dir/
 *.vvp
 
+# SymbiYosys work directories
+formal/sgm_addr_bounds/
+formal/sgm_legacy_addr/
+
 # ---------------------------------------------------------------------------
 # Generated data - regenerate with the steps in README.md
 # ---------------------------------------------------------------------------

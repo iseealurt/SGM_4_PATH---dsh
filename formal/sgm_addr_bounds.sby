@@ -1,0 +1,18 @@
+# SymbiYosys job: prove the shared row-buffer address bounds of sgm_new_4.
+# See formal/README.md for the story behind the property.
+
+[options]
+mode prove
+# depth 2: the assertions are in a clocked always block (step 0 precedes the
+# first clock edge)
+depth 2
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal sgm_addr_bounds.sv
+prep -top sgm_addr_bounds
+
+[files]
+sgm_addr_bounds.sv
