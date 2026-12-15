@@ -59,14 +59,25 @@ compact AXI4-Lite controller (`sgm_axil_ctrl`) as the bus-side frontend:
   reset synchronizer and ABORT FIFO flush are implemented directly in
   `sgm_axil_top`.
 
-The PDS constraints (`pango/constraint/sgm_axil_dual.fdc`) declare both clocks
-and mark them asynchronous:
+The PDS constraints (`pango/constraint/sgm_axil_100m.fdc`) declare both clocks
+and mark them asynchronous.  The AXI side is optimized for the PG2L50H
+`ddr3ctrl` IP AXI bus frequency of 100 MHz:
 
 ```
-create_clock aclk    20 ns  (50 MHz AXI bus clock)
+create_clock aclk    10 ns  (100 MHz AXI bus clock, to ddr3ctrl IP)
 create_clock sgm_clk 100 ns (10 MHz SGM core clock)
 set_clock_groups -asynchronous -group {aclk} -group {sgm_clk}
 ```
+
+AXI optimization: `sgm_axil_ctrl` has completely registered AXI-Lite channels
+(registered READY/VALID/BVALID/RVALID and registered address/data capture
+before decode), and the PDS flow uses `dev_map -packing_io` to place the
+registered AXI I/O in I/O cells.  The standalone top uses on-chip AXI
+constraints: 4.0/4.5 ns input delay min/max, 0.0 ns output delay min/max,
+0.5/0.2 ns setup/hold uncertainty.  Final P&R timing at 100 MHz aclk:
+setup WNS +1.184 ns, hold WHS +0.253 ns (slow corner), 0 failing endpoints;
+estimated aclk Fmax 113.43 MHz.  SGM timing was intentionally not tightened:
+sgm_clk remains 10 MHz (WNS +12.180 ns, hold +0.216 ns, 0 failing endpoints).
 
 ## Verification performed
 

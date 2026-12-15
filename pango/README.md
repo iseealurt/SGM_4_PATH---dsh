@@ -1,9 +1,13 @@
-# PG2L50H-FBG484 dual-clock deployment (official-IP copy)
+# PG2L50H-FBG484 dual-clock deployment (official-IP copy, 100 MHz AXI)
 
 This directory is the Pango Design Suite 2022.2-SP6.4 deployment copy of the
 project.  The original behavioural project remains in the repository `RTL/`
-directory; both the main `sgm_top` body and this deployment copy now separate
-the AXI bus clock from the SGM core clock (see `docs/CLOCK_DOMAINS.md`).
+directory; both the main `sgm_top` body and this deployment copy separate the
+AXI bus clock from the SGM core clock (see `docs/CLOCK_DOMAINS.md`).
+
+The AXI side has been optimized to run at **100 MHz**, matching the PG2L50H
+`ddr3ctrl` IP AXI bus frequency.  The SGM core clock is intentionally left at
+10 MHz; SGM timing performance is not a target of this iteration.
 
 ## Final result summary
 
@@ -13,15 +17,15 @@ the AXI bus clock from the SGM core clock (see `docs/CLOCK_DOMAINS.md`).
 | Part | PG2L50H, package FBG484, speed grade -5 |
 | Top | `sgm_axil_top` |
 | Image | 640 x 480, D = 32 (`MAX_MATCH_DEPTH_WIDTH = 5`, default) |
-| AXI/bus clock | `aclk`, period 20.000 ns (50 MHz) |
+| AXI/bus clock | `aclk`, period 10.000 ns (**100 MHz**) |
 | SGM core clock | `sgm_clk`, period 100.000 ns (10 MHz) |
 | Clock crossing | `aclk` and `sgm_clk` are declared asynchronous in the FDC and reported as separate asynchronous clock groups |
 | Timing status | **All Constraints Met** (multi-corner, slow + fast) |
-| Estimated Fmax | aclk 58.0046 MHz; sgm_clk 11.5187 MHz |
+| Estimated Fmax | aclk **113.4301 MHz**; sgm_clk 11.3869 MHz |
 | DRM (BRAM) total | **55.5 / 85 = 65.29 %** (< 70 %) |
 | DRM in SGM disparity row buffers | **39 / 85 = 45.88 %** (< 70 %) |
-| LUT | 14,715 / 35,800 = 41.10 % |
-| Flip-flops | 3,811 / 71,600 = 5.32 % |
+| LUT | 14,721 / 35,800 = 41.12 % |
+| Flip-flops | 3,754 / 71,600 = 5.24 % |
 | Distributed RAM | 29 / 9,500 = 0.31 % |
 | APM | 2 / 120 = 1.67 % |
 | IO | 92 / 250 = 36.8 % |
@@ -33,7 +37,7 @@ Primary PDS timing report:
 Design Summary : All Constraints Met.
 
 Clock Summary
-  aclk     20.0000 ns {0.0000 10.0000} Declared
+  aclk     10.0000 ns {0.0000  5.0000} Declared
   sgm_clk 100.0000 ns {0.0000 50.0000} Declared
 
 Clock Groups
@@ -42,27 +46,27 @@ Clock Groups
     async_aclk_sgm_clk_1  sgm_clk
 
 Performance Summary
-  aclk     50.0000 MHz requested, 58.0046 MHz estimated, slack 2.760 ns
-  sgm_clk  10.0000 MHz requested, 11.5187 MHz estimated, slack 13.185 ns
+  aclk    100.0000 MHz requested, 113.4301 MHz estimated, slack 1.184 ns
+  sgm_clk  10.0000 MHz requested,  11.3869 MHz estimated, slack 12.180 ns
 
 Setup Summary(Slow Corner)
-  aclk     WNS  2.760 ns  TNS 0.000 ns  failing 0 / 991 endpoints
-  sgm_clk  WNS 13.185 ns  TNS 0.000 ns  failing 0 / 13846 endpoints
+  aclk     WNS  1.184 ns  TNS 0.000 ns  failing 0 / 938 endpoints
+  sgm_clk  WNS 12.180 ns  TNS 0.000 ns  failing 0 / 13838 endpoints
 Hold Summary(Slow Corner)
-  aclk     WHS  0.104 ns  THS 0.000 ns  failing 0 / 991 endpoints
-  sgm_clk  WHS  0.249 ns  THS 0.000 ns  failing 0 / 13846 endpoints
+  aclk     WHS  0.253 ns  THS 0.000 ns  failing 0 / 938 endpoints
+  sgm_clk  WHS  0.216 ns  THS 0.000 ns  failing 0 / 13838 endpoints
 Recovery Summary(Slow Corner)
-  aclk     WNS 14.731 ns  failing 0 / 107 endpoints
-  sgm_clk  WNS 93.851 ns  failing 0 / 2020 endpoints
+  aclk     WNS  3.714 ns  failing 0 / 112 endpoints
+  sgm_clk  WNS 94.027 ns  failing 0 / 2007 endpoints
 Removal Summary(Slow Corner)
-  aclk     WHS  1.642 ns  failing 0 / 107 endpoints
-  sgm_clk  WHS  0.292 ns  failing 0 / 2020 endpoints
+  aclk     WHS  2.264 ns  failing 0 / 112 endpoints
+  sgm_clk  WHS  0.306 ns  failing 0 / 2007 endpoints
 Minimum Pulse Width Summary(Slow Corner)
-  aclk     WPWS 9.040 ns  failing 0 / 313 endpoints
-  sgm_clk  WPWS 49.040 ns  failing 0 / 2089 endpoints
+  aclk     WPWS 4.040 ns  failing 0 / 343 endpoints
+  sgm_clk  WPWS 49.040 ns failing 0 / 2076 endpoints
 Fast corner: all setup/hold/recovery/removal/pulse-width summaries also have
-0 failing endpoints (aclk setup WNS +6.738 ns, hold WHS +0.101 ns; sgm_clk
-setup WNS +49.618 ns, hold WHS +0.100 ns).
+0 failing endpoints (aclk setup WNS +3.203 ns, hold WHS +0.100 ns; sgm_clk
+setup WNS +49.027 ns, hold WHS +0.100 ns).
 ```
 
 No `VIOLATED` slack appears in the final report.  PDS reported
@@ -72,6 +76,33 @@ three SGM disparity row buffers (3 x 13 blocks = 39, 45.88% of the chip); the
 33 DRM18K instances are 16.5 DRM36K-equivalents used by the official-IP line
 buffers and the two async FIFO memories.  Both the row-buffer-only figure and
 the whole-design total are below the 70% limit.
+
+## 100 MHz AXI-side optimization
+
+The first dual-clock implementation met 50 MHz on `aclk` with +2.76 ns slack
+but its pad-to-LUT-to-pad AXI-Lite paths and I/O register placement would not
+close at 10 ns.  The AXI-side changes are:
+
+1. `sgm_axil_ctrl` is rewritten as registered AXI-Lite channels:
+   - `s_axil_awready`, `s_axil_wready`, `s_axil_arready`, `s_axil_bvalid`,
+     `s_axil_bresp`, `s_axil_rvalid`, `s_axil_rdata`, `s_axil_rresp` are direct
+     flip-flop outputs (no LUT on the output path);
+   - AWADDR/WDATA/WSTRB and ARADDR are captured in dedicated registers before
+     decode; decode/response registration breaks the pad-to-decode-to-pad path.
+2. `dev_map -packing_io` is used so the registered AXI inputs/outputs are
+   packed into the I/O cells.
+3. The AXI constraints are set for a 100 MHz on-chip interface
+   (`constraint/sgm_axil_100m.fdc`):
+   - `aclk` = 10.000 ns, waveform 0/5 ns;
+   - `sgm_clk` = 100.000 ns (10 MHz);
+   - setup/hold uncertainty 0.5/0.2 ns on both clocks;
+   - AXI input delay max/min = 4.5/4.0 ns (the 4.0 ns minimum matches the
+     packed input-register clock insertion and closes hold);
+   - AXI output delay max/min = 0.0/0.0 ns (internal on-chip AXI capture);
+   - `set_clock_groups -asynchronous -group {aclk} -group {sgm_clk}`.
+
+The 100 MHz target is specifically on `aclk`; no attempt was made to make
+`sgm_clk` faster than its existing 10 MHz target.
 
 ## Clock domains and CDC
 
@@ -154,7 +185,8 @@ The FPGA-specific source modules are:
 - `RTL/sgm_pango_ram_pango.sv` / `RTL/sgm_pango_ram_2clk_pango.sv`: wrappers
   around the generated single-clock and dual-clock IP;
 - `RTL/sgm_async_fifo.sv`: Gray-pointer async FIFO + FWFT read wrapper;
-- `RTL/sgm_axil_top.sv`, `RTL/sgm_axil_ctrl.sv`: dual-clock AXI-Lite-only top;
+- `RTL/sgm_axil_top.sv`, `RTL/sgm_axil_ctrl.sv`: dual-clock, 100 MHz
+  AXI4-Lite-only top and registered-channel controller;
 - `RTL/sgm_datapath_dualclk.sv`: dual-clock wrapper for the main `sgm_top`;
 - `RTL/sgm_datapath.sv`: supports `USE_FPGA_BACKEND`/`USE_FPGA_CENSUS`
   generate selection; defaults remain the original behavioural path.
@@ -167,14 +199,14 @@ The FPGA-specific source modules are:
 
 Primary project generated on this machine:
 
-`C:/pds_sgm_dual3/out_dual/sgm_axil_top.pds`
+`C:/pds_sgm_100m2/out_100m/sgm_axil_top.pds`
 
 The final project tree is mirrored into `pango/eda/`:
 
 - `pango/eda/sgm_axil_top.pds` - PDS project (top `sgm_axil_top`, part
   PG2L50H-FBG484 speed -5);
-- `pango/eda/report_timing/sgm_axil_top.rtr` - final dual-clock, zero-violation
-  timing report;
+- `pango/eda/report_timing/sgm_axil_top.rtr` - final 100 MHz AXI / 10 MHz SGM
+  dual-clock, zero-violation timing report;
 - `pango/eda/report_timing/rtr.db` - timing report database;
 - `pango/eda/generate_bitstream/sgm_axil_top.sbit` - configuration bitstream;
 - `pango/eda/generate_bitstream/sgm_axil_top.smsk` - masks;
@@ -188,25 +220,27 @@ The final project tree is mirrored into `pango/eda/`:
 
 Sources and scripts in this directory:
 
-- `pango/rtl/` - final deployment RTL sources (dual-clock);
+- `pango/rtl/` - final deployment RTL sources (dual-clock, registered AXI
+  controller);
 - `pango/ip/` - generated official IP Verilog, `.idf`, templates, logs;
-- `pango/constraint/sgm_axil_dual.fdc` - final dual-clock constraints;
-- `pango/scripts/flow_dualclk.tcl` - PDS batch flow (compile -> synthesize ->
-  dev_map -> pnr -> report_timing -> gen_bit_stream -> gen_netlist ->
-  report_power).
+- `pango/constraint/sgm_axil_100m.fdc` - final 100 MHz AXI / 10 MHz SGM
+  constraints;
+- `pango/scripts/flow_100m.tcl` - PDS batch flow (compile -> synthesize ->
+  `dev_map -packing_io` -> pnr -> report_timing -> gen_bit_stream ->
+  gen_netlist -> report_power).
 
 The flow was run with:
 
 ```
-C:\pango\PDS_2022.2-SP6.4\bin\pds.exe -file C:\pds_sgm_dual3\flow.tcl ^
-  -work_dir C:\pds_sgm_dual3\out_dual -project_name sgm_axil_top
+C:\pango\PDS_2022.2-SP6.4\bin\pds.exe -file C:\pds_sgm_100m2\flow.tcl ^
+  -work_dir C:\pds_sgm_100m2\out_100m -project_name sgm_axil_top
 ```
 
 ## Functional checks performed
 
 - `Bench/fpga/tb_axil_top.sv` against 32 x 12 golden vectors:
-  384/384 output words matched, `errors=0`, `PASS`, with `aclk` 50 MHz and
-  `sgm_clk` 10 MHz independent clocks.  Log:
+  384/384 output words matched, `errors=0`, `PASS`, with `aclk` 50 MHz in
+  simulation and `sgm_clk` 10 MHz independent clocks.  Log:
   `Bench/fpga/logs/tb_axil_dualclock.log`.
 - `Simulation/axi/run_axi.sh stub` (main `sgm_top`, stub datapath, SGM clock one
   full period per 6 AXI cycles): PASS, 361 checks, 0 failures.  Log:

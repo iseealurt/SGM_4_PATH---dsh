@@ -20,6 +20,12 @@
             <data>31</data>
         </row>
     </table>
+    <table id="generate_bit_stream_messages" title="Generate Bit Stream Messages" column_number="1">
+        <column_headers/>
+        <row>
+            <data message="6">Bitstream-2001: SCBV has not been set. Please set SCBV value based on PCB board, where is in configuration tab of bit stream options.</data>
+        </row>
+    </table>
     <general_container id="generate_bit_stream_settings">
         <table_container>
             <table id="generate_bit_stream_settings" title="Generate Bit Stream Settings" column_number="2">
