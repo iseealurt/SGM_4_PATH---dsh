@@ -1,6 +1,6 @@
 # 实现与验证报告（后端优化 / AXI4-Full 从接口 / SystemVerilog 迁移）
 
-日期：2026-12-14
+日期：2026-12-14（2026-12-15 更新：空洞填充升级为 2 轮 3×3 距离加权插值 + 行内回退，重新生成 golden 并完成回归）
 规格：[`docs/SPEC_backend_axi_sv.md`](SPEC_backend_axi_sv.md)（v0.2，用户已确认）
 接口契约：[`docs/INTERFACES.md`](INTERFACES.md)（v1.0，冻结）
 
@@ -8,7 +8,7 @@
 
 | 目标 | 结果 |
 |---|---|
-| 后端算法（MATLAB + RTL） | 置信度 / 亚像素 Q12.4 / 双向空洞填充 / 可选 3×3 中值全部实现并验证 |
+| 后端算法（MATLAB + RTL） | 置信度 / 亚像素 Q12.4 / **2 轮 3×3 距离加权插值 + 行内回退空洞填充** / 可选 3×3 中值全部实现并验证 |
 | AXI4-Full 从接口 + DMA 调用 | 实现 `sgm_top`（AXI4-Full 数据从端口 + 独立 AXI4-Lite 控制端口），协议/异常/反压回归全 PASS |
 | RTL 迁移 SystemVerilog | 全部 RTL 为 `.sv`；旧 `.v` 已删除（git 历史保留）；缺失 FIFO 黑盒已补齐 |
 | 与 MATLAB 黄金模型一致 | **640×480、D=32 实图四阶段与打包输出 0/307,200 失配（含帧末像素修复）；小配置 0/384 失配** |
@@ -29,7 +29,7 @@
 | `sgm_datapath.sv` | 流式数据通路封装（冻结端口）：start/abort/busy/done、in_valid/ready、out_valid/ready、32 深输出 FIFO |
 | `census_5x5_stream.sv` | 双相机 8-bit 灰度 → 5×5 census，valid/ready，帧尾完整输出 W×H 对 |
 | `sgm_core.sv` | 四路径 SGM + WTA（SV 重写）：3 块独立双端口行缓冲 RAM、4 拍/像素、valid/ready+`ce`；输出 `d*` 与完整 `Ssum` 向量；修复帧末像素 |
-| `sgm_backend.sv` | winner margin 置信度、Q12.4 抛物线亚像素、行内双向最近/线性填充、可选 3×3 中值、64-bit 打包 |
+| `sgm_backend.sv` | winner margin 置信度、Q12.4 抛物线亚像素、2 轮 3×3 距离加权插值 + 残留空洞行内最近/线性回退、可选 3×3 中值、64-bit 打包 |
 | `sgm_new_4.sv` | 旧端口兼容包装（整数视差、旧 FIFO 握手、旧层级信号名），内部实例化 `sgm_core` |
 | `sgm_new_3.sv`, `sgm_new_5.sv` | 兼容包装（SV 迁移） |
 | `sdp_ram.sv` | 简单双端口 RAM（SV） |
@@ -99,8 +99,14 @@ AXI 前端另有 256 拍 W 前端 FIFO、256 拍输入像素 FIFO、128 拍输�
 - 置信度：`second = min_{d≠d*} Ssum[d]`（相等代价计入），`conf=clamp(second-best,0,255)`；
 - 亚像素：`den=2*(c-+c+-2c0)`，`num=(c--c+)*16`，3 级恢复除法实现 `floor((|num|+den/2)/den)`，
   `delta` 钳位 ±8，边界/den≤0 时 0；`SUBPIXEL_EN=0` 时整数左移 4；
-- 空洞填充：2-bank 行缓冲，正向扫描记录左最近有效值/距离，反向扫描得到右最近有效值并输出；
-  最近邻平局取左；线性模式按整数四舍五入；`FILL_MAX_DIST` 生效；`HOLE_FILL_EN=0` 时保持原判定；
+- 空洞填充：先对 `disp_sub/valid_raw` 做 2 轮**全局同步** 3×3 距离加权插值
+  （权重正交=2、对角=1，中心不参与，边界忽略；`floor((2*num+den)/(2*den))`；
+  同一轮只读上一轮有效状态）；随后对两轮后残留无效像素做行内双向最近/线性回退
+  （以两轮后的有效掩码为准；`FILL_MAX_DIST`、平局取左、线性整数四舍五入；
+  `FILL_MODE` 只影响残留回退）；`HOLE_FILL_EN=0` 时保持原判定；RTL 用 4 行 raw ring、
+  3 行 pass1 ring、pass2 行、4 行 fill ring 流式实现，无整帧缓存；
+- 实测（默认配置）：D=32 实图 2 轮后残留 1,361 像素（0.4430%）由行内回退补齐；
+  D=128 实图残留 1,377 像素（0.4482%）；`valid_filled` 均 100%；
 - 可选 3×3 中值：4 槽环形行缓冲，只统计有效邻点；偶数中间两值 `(a+b+1)>>1`；
 - 输出 64-bit 字段严格按 SPEC 2.7；
 - 反压：输出阻塞时填充/中值引擎停住，输入 writer 随之 `in_ready=0`，全链路不丢拍。
@@ -123,11 +129,14 @@ AXI 前端另有 256 拍 W 前端 FIFO、256 拍输入像素 FIFO、128 拍输�
 
 ### 4.1 MATLAB 黄金模型自检（`Verification_model/golden_all_run.log`）
 
-- `run_golden_all` 实际运行 68 s，退出码 0；`verify_vectors.m` 全部检查 0 失配。
+- `run_golden_all` 实际运行退出码 0；`verify_vectors.m` 全部检查 0 失配。
 - 独立标量实现从 `small_pix.hex` 重算 census→cost→SGM→WTA→四阶段后端，全部 0 失配；
   实图独立后端从 `Ssum` 重算四阶段 0 失配；`img_exp_disp_int.hex` 与旧 `img_exp_disp.hex` 一致；
   `img_pix.hex` 与源 PNG 逐字节一致。
-- 小配置后端开关变体（无后端、仅亚像素、仅填充、线性、中值、`FILL_MAX_DIST=2` 等）0 失配。
+- 小配置后端开关变体（无后端、仅亚像素、仅填充、线性、中值、`FILL_MAX_DIST=2`、
+  线性+`FILL_MAX_DIST=2`、`FILL_MAX_DIST=1` 等 9 项）0 失配；`FILL_MODE=1` 现为
+  “2 轮 3×3 加权 + 残留线性回退”。新统计：`small/img/img_d128` 的 `disp_sub` 与
+  `disp_int/conf/valid_raw` 不变；`disp_final` 均值变为 3.9761 / 18.6962 / 24.3710 px。
 
 ### 4.2 AXI4-Full/Lite 回归（`Simulation/axi/logs/run_axi_all.log`，`bash Simulation/axi/run_axi.sh all`）
 
@@ -138,8 +147,9 @@ AXI 前端另有 256 拍 W 前端 FIFO、256 拍输入像素 FIFO、128 拍输�
 - 真实 datapath 小配置（32×12，D=32）：384 像素，打包字 0 失配，各字段 0 失配，
   `disp_sub`/`disp_final` MAE=0、max=0；并发流与顺序写后读两种流程均 PASS。
 - 真实 datapath 实图（640×480，D=32）：307,200 像素，打包字 0 失配，各字段 0 失配，
-  MAE=0、max=0 LSB；222 checks / 0 fail / 1,233,400 cycles；反压覆盖约
-  aw_stall=1,201,086、w_stall=915,548、ar_stall=1,230,292。
+  MAE=0、max=0 LSB；222 checks / 0 fail / 1,237,239 cycles；帧周期 1,236,080
+  （4.0237 拍/像素）；反压覆盖约 aw_stall=1,201,086、w_stall=915,548、
+  ar_stall=1,234,131。
 - Icarus 4-state 冒烟：13 checks / 0 errors / 0 X，PASS。
 
 ### 4.3 数据通路套件（`Bench/datapath/logs/summary.log`，`bash Bench/datapath/run_all.sh`）
@@ -150,8 +160,12 @@ AXI 前端另有 256 拍 W 前端 FIFO、256 拍输入像素 FIFO、128 拍输�
   帧中改 CSR 0/384；9 种配置开关全部 0/384（含 linear/median/fmd2 强反压及 abort+median）；
   `D=64`、`D=128` 小图 0/384。
 - 实图默认 0/307,200；实图反压压力 0/307,200、errors=0。
-- 吞吐：小图稳态 3.7572 拍/像素、整体 4.4349；实图 `start→last_out`=1,232,007 拍
-  （4.0104 拍/像素），稳态 3.9938 拍/像素。
+- 参考模型自检（`Bench/datapath/check_ref_vs_golden.sh`，日志 `logs/ref_golden_check.log`）：
+  `ref_model.py` 对 MATLAB 新 golden 的 small、img D=32、img_d128 D=128 全部 6 个 stage
+  与 64-bit 打包字逐行 MATCH（0 失配）。
+- 吞吐：小图稳态 3.5065 拍/像素、整体 4.9323（新填充流水线启动/排空延迟增加）；
+  实图 `start→last_out`=1,235,846 拍（4.0229 拍/像素），稳态 3.9875 拍/像素，
+  实图整体 4.0229 拍/像素；反压压力下仍 0 失配。
 - 旧包装：`tb_sgm_new_4_algo` 0/384；`tb_sgm_new_4_img` 0/307,200；`tb_sgm_new_4` 12/12 PASS；
   Icarus `-g2012` 编译/小配置通过；Verilator lint 无 error。
 
@@ -172,18 +186,19 @@ AXI 前端另有 256 拍 W 前端 FIFO、256 拍输入像素 FIFO、128 拍输�
 
 - 黄金：`matlab -batch "cd('Verification_model'); run_golden_d128"` 生成独立 `img_d128_*`
   文件（不覆盖 D=32 的 `img_*`）；`disp_int` 范围 0..127、均值 24.3587，仅 12 个像素落在
-  d=127（0.00391%）；低置信度 139,165（45.3011%）；`valid_filled` 100%。
+  d=127（0.00391%）；低置信度 139,165（45.3011%）；新 `disp_final` 均值 24.3710 px；
+  2 轮 3×3 后残留 1,377 像素（0.4482%）由行内回退补齐；`valid_filled` 100%。
 - Verilator 端到端（原始 8-bit 灰度对经 AXI4-Full 写入，`-GMAX_MATCH_DEPTH_WIDTH=7`）：
   **307,200 / 307,200 像素四阶段与 64-bit 打包输出 0 失配**，`disp_sub`/`disp_final`
-  MAE=0、max=0 LSB；帧周期 1,232,241（4.0112 拍/像素）；BFM 场景 222 checks / 0 fail。
+  MAE=0、max=0 LSB；帧周期 1,236,080（4.0237 拍/像素）；BFM 场景 222 checks / 0 fail。
 - 完整报告：[`RELEASE_REPORT_D128.md`](RELEASE_REPORT_D128.md)；日志：
   `Simulation/axi/logs/run_axi_d128.log`；D=128 黄金哈希：
   `Verification_model/golden_hex_sha256_d128.txt`。
 
 ## 5. 已知限制与后续建议
 
-1. **后端行缓冲为行为级数组**：`pre_buf/left_buf/out_buf/med_buf` 在综合时不一定推断为 BRAM；
-   建议后续改为块 RAM 实现，并评估资源。
+1. **后端行缓冲为行为级数组**：新填充 ring（4 行 raw + 3 行 pass1 + pass2 行 + 4 行 fill，
+   640 宽约 52.5 KiB）在综合时不一定推断为 BRAM；建议后续改为块 RAM 实现，并评估资源。
 2. **组合路径较大**：core 的 popcount/转移向量、backend 线性填充除法与 9 值中值排序均为单拍组合；
    功能与 4 拍/像素吞吐满足，但未做 Fmax 优化/综合。未给出资源/频率承诺。
 3. **默认阈值偏保守**：`CONF_THRESH=8` 在实图上使 49.46% 像素被判定低置信度并填充；可按应用

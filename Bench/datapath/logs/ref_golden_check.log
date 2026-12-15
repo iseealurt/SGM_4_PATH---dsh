@@ -1,0 +1,33 @@
+=== small: 32x12, D=32 ===
+pixels=384 conf=8 cfg=3 fmd=0 valid_raw=129 valid_filled=384
+MATCH small stage disp_int
+MATCH small stage conf
+MATCH small stage disp_sub
+MATCH small stage disp_final
+MATCH small stage valid_raw
+MATCH small stage valid_filled
+MATCH small packed_out
+PASS  small (ref_model == MATLAB golden, all stages + packed)
+=== img: 640x480, D=32 ===
+pixels=307200 conf=8 cfg=3 fmd=0 valid_raw=155267 valid_filled=307200
+MATCH img stage disp_int
+MATCH img stage conf
+MATCH img stage disp_sub
+MATCH img stage disp_final
+MATCH img stage valid_raw
+MATCH img stage valid_filled
+MATCH img packed_out
+PASS  img (ref_model == MATLAB golden, all stages + packed)
+=== img_d128: 640x480, D=128 ===
+pixels=307200 conf=8 cfg=3 fmd=0 valid_raw=168035 valid_filled=307200
+MATCH img_d128 stage disp_int
+MATCH img_d128 stage conf
+MATCH img_d128 stage disp_sub
+MATCH img_d128 stage disp_final
+MATCH img_d128 stage valid_raw
+MATCH img_d128 stage valid_filled
+MATCH img_d128 packed_out
+PASS  img_d128 (ref_model == MATLAB golden, all stages + packed)
+============================================================
+REF_VS_GOLDEN: FAIL=0
+============================================================

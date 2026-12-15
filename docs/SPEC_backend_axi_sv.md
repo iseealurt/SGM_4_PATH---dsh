@@ -1,9 +1,9 @@
-# 后端优化 / AXI4-Full 数据接口 / SystemVerilog 迁移 —— 规格草案 v0.2
+# 后端优化 / AXI4-Full 数据接口 / SystemVerilog 迁移 —— 规格 v0.3
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | **已确认（2026-12-14，用户确认按 v0.2 与 C1~C10 默认值开始实施）** |
-| 日期 | 2026-12-14 |
+| 状态 | **v0.2 已实施；v0.3（2026-12-15）按用户要求将空洞填充升级为 2 轮 3×3 距离加权插值 + 行内回退** |
+| 日期 | 2026-12-14（v0.2）／2026-12-15（v0.3 空洞填充更新） |
 | 适用工程 | SGM_4_PATH（4 路径 SGM 立体匹配） |
 | 相关文件 | `RTL/sgm_new_4.v`、`RTL/census_5x5.v`、`RTL/matrix_5x5.v`、`Verification_model/sgm_img_flow.m` |
 
@@ -16,7 +16,7 @@
 | D3 | 控制面 | **AXI4-Full 数据端口 + 独立 AXI4-Lite 控制端口** |
 | D4 | 置信度 | **Winner Margin**（次优代价 − 最优代价，阈值可配） |
 | D5 | 亚像素 | **抛物线拟合，Q12.4（16-bit）**，边界 d=0/D-1 不插值 |
-| D6 | 空洞填充 | **行内双向最近有效邻点**；线性插值可选；**3×3 中值默认关闭（可选实现）** |
+| D6 | 空洞填充 | v0.2：行内双向最近有效邻点（线性可选）；**v0.3（2026-12-15）更新为 2 轮 3×3 距离加权插值 + 残留空洞行内最近/线性回退**；3×3 中值默认关闭 |
 | D7 | SV 迁移范围 | **全部 RTL 迁移为 `.sv`**，保留 `sgm_new_4/3/5` 兼容包装，补齐缺失 FIFO，旧 `.v` 回归通过后删除 |
 | D8 | 验收标准 | **允许容差**（整数阶段精确，亚像素/填充阶段按 MAE/最大误差/失配率验收；位精确作为目标） |
 
@@ -134,32 +134,60 @@
 RTL 除法/舍入必须按上述整数规则执行；可用多周期迭代除法器或查表+乘法，但结果须一致。
 `SUBPIXEL_EN=0` 时 `disp_sub = d* << SUB_FRAC_BITS`。
 
-### 2.5 空洞填充（行内双向最近有效邻点）
+### 2.5 空洞填充（2 轮 3×3 距离加权插值 + 行内回退）
 
-无效标记：`invalid(p) = !valid_raw(p)`；每行独立处理，不跨行。
+输入为 `disp_sub`（Q12.4）与 `valid_raw`。`HOLE_FILL_EN=1` 时执行以下三步；
+`HOLE_FILL_EN=0` 时跳过全部填充：`valid_filled = valid_raw`，
+`disp_final = valid_raw ? disp_sub : 0`。
 
-参数：`HOLE_FILL_EN`（默认 1）、`FILL_MODE`（0=最近邻默认，1=线性插值可选）、
-`FILL_MAX_DIST`（默认 0=整行；否则只允许距离 ≤ 该值的候选）。
+**步骤 1～2：2 轮 3×3 距离加权插值（全局同步更新）**
 
-逐像素规则（行内 `c = 0..W-1`）：
+初始化 `cur_val = disp_sub`、`cur_valid = valid_raw`。执行 `FILL_PASSES = 2` 轮，
+每轮对全帧同时计算（同一轮内所有无效像素都只使用上一轮的 `cur_val/cur_valid`，
+**不使用本轮刚填入的值**）：
 
-1. `valid_raw=1`：`disp_final = disp_sub`，`valid_filled = 1`。
-2. 否则在行内找最近有效像素：
-   - `d_L = min{ k>=1 : valid_raw(c-k)=1 }`，无则 ∞；
-   - `d_R = min{ k>=1 : valid_raw(c+k)=1 }`，无则 ∞；
-   - 若 `FILL_MAX_DIST > 0`，距离超过它的候选视为不存在。
-3. 两侧都不存在：`valid_filled = 0`，`disp_final = 0`。
-4. 只有一侧：取该侧 `disp_sub`，`valid_filled = 1`。
-5. 两侧都存在：
-   - `FILL_MODE=0`：取距离较小侧；`d_L == d_R` 取左侧（确定性规则）。
-   - `FILL_MODE=1`：`disp_final = floor((v_L*d_R + v_R*d_L + (d_L+d_R)/2) / (d_L+d_R))`
-     （Q12.4 无符号线性插值，四舍五入）；`valid_filled = 1`。
+对每个像素 `p = (r,c)`：
 
-`HOLE_FILL_EN=0` 时：`valid_filled = valid_raw`，`disp_final = valid_raw ? disp_sub : 0`。
+1. 若 `cur_valid=1`：`next_val = cur_val`，`next_valid = 1`。
+2. 否则检查 3×3 邻域中 8 个邻点（越出图像边界的邻点忽略，只统计 `cur_valid=1` 的邻点）：
+   - 权重按距离设置：正交邻点（上、下、左、右）`w = 2`，对角邻点 `w = 1`；
+     即卷积核为
+     ```text
+     1 2 1
+     2 0 2
+     1 2 1
+     ```
+     （中心不参与；该权重近似欧氏距离 1 与 √2 的反距离加权）。
+   - `num = Σ w_i * cur_val(q_i)`，`den = Σ w_i`（整数）。
+   - 若 `den > 0`：`next_val = floor((2*num + den) / (2*den))`
+     （Q12.4 整数，四舍五入、半值向上）；`next_valid = 1`。
+   - 若 `den = 0`：`next_val = 0`，`next_valid = 0`。
+3. 本轮结束后令 `cur_val = next_val`，`cur_valid = next_valid`。
 
-实现：按行缓冲（ping-pong 至少两行），正向扫描记录左侧最近有效值/距离，反向扫描得到右侧并输出；
-行处理期间下一行可继续进入 SGM 流水。输出保持光栅序，延迟约 1 行。
-整行无效时全部输出 `valid_filled=0, disp_final=0`。
+**步骤 3：行内回退（仅针对 2 轮后仍无效的残留空洞）**
+
+以 2 轮后的 `cur_val/cur_valid` 为有效定义，按行独立处理残留空洞：
+
+- 对 `cur_valid=1` 的像素：`disp_final = cur_val`，`valid_filled = 1`。
+- 对 `cur_valid=0` 的像素，在行内找最近有效像素：
+  - `d_L = min{ k>=1 : cur_valid(c-k)=1 }`，无则 ∞；
+  - `d_R = min{ k>=1 : cur_valid(c+k)=1 }`，无则 ∞；
+  - 若 `FILL_MAX_DIST > 0`，距离超过它的候选视为不存在。
+  - 两侧都不存在：`valid_filled = 0`，`disp_final = 0`。
+  - 只有一侧：取该侧 `cur_val`，`valid_filled = 1`。
+  - 两侧都存在：
+    - `FILL_MODE=0`（默认）：取距离较小侧；`d_L == d_R` 取左侧。
+    - `FILL_MODE=1`：`disp_final = floor((v_L*d_R + v_R*d_L + (d_L+d_R)/2) / (d_L+d_R))`
+      （Q12.4 无符号，四舍五入）；`valid_filled = 1`。
+
+说明：
+
+- 当前数据下，2 轮 3×3 后仅约 0.44% 的像素仍无效（D=32 为 1,361 像素，D=128 为 1,377 像素），
+  其余由步骤 3 行内回退补齐。
+- `FILL_MODE` 现在只影响步骤 3 的残留空洞回退，不再改变前两轮 3×3 加权插值。
+- 可选的 3×3 中值（`MEDIAN_EN=1`）仍在空洞填充之后执行（见 2.6）。
+- 实现：3×3 两轮需要前后行访问，RTL 需增加行缓冲；输出保持光栅序。
+  回退阶段沿用行内正/反向扫描。输出与 MATLAB 黄金模型保持逐像素一致。
 
 ### 2.6 可选 3×3 中值滤波（默认关闭）
 
@@ -195,7 +223,7 @@ RTL 除法/舍入必须按上述整数规则执行；可用多周期迭代除法
 | `SUB_FRAC_BITS` | 4 | 亚像素小数位 |
 | `CONF_THRESH`（CSR） | 8 | 置信度阈值 |
 | `SUBPIXEL_EN` / `HOLE_FILL_EN` / `MEDIAN_EN` | 1 / 1 / 0 | 后端开关 |
-| `FILL_MODE` / `FILL_MAX_DIST` | 0 / 0 | 最近邻 / 整行搜索 |
+| `FILL_MODE` / `FILL_MAX_DIST` | 0 / 0 | 残留空洞行内回退：0 最近邻 / 1 线性；搜索距离 0=整行 |
 
 ---
 
@@ -277,7 +305,7 @@ RTL 除法/舍入必须按上述整数规则执行；可用多周期迭代除法
 | `0x00` | `CTRL` | W1S | 0 | `[0] START` 启动一帧（自清零）；`[1] SOFT_RESET` 复位数据通路与 FIFO（自清零，CSR 保留）；`[2] ABORT` 中止当前帧（自清零） |
 | `0x04` | `STATUS` | R/W1C | 0 | `[0] BUSY`；`[1] DONE`（帧最后一个输出拍被读走后置 1，W1C）；`[2] ERR_PROTOCOL`；`[3] ERR_OVERFLOW`（帧内输入超过 W*H 拍）；`[4] ERR_UNDERFLOW`（读超出帧输出拍数/无帧可读）；`[5] ERR_FRAME_ABORT`；其余 0 |
 | `0x08` | `CONF_THRESH` | RW | 8 | `[7:0]` 置信度阈值（>255 截断，读回 8 位） |
-| `0x0C` | `BACKEND_CFG` | RW | `0x3` | `[0] SUBPIXEL_EN`；`[1] HOLE_FILL_EN`；`[2] MEDIAN_EN`（如实现）；`[3] FILL_MODE`（0 最近邻/1 线性）；其余 0 |
+| `0x0C` | `BACKEND_CFG` | RW | `0x3` | `[0] SUBPIXEL_EN`；`[1] HOLE_FILL_EN`；`[2] MEDIAN_EN`（如实现）；`[3] FILL_MODE`（残留空洞回退：0 最近邻/1 线性）；其余 0 |
 | `0x10` | `FILL_MAX_DIST` | RW | 0 | `[11:0]` 最大填充距离，0=整行 |
 | `0x14` | `FRAME_COUNT` | RO | 0 | 已完成帧计数（32-bit 回绕） |
 | `0x18` | `CAP0` | RO | - | `[15:0] IMG_WIDTH`，`[31:16] IMG_HEIGHT` |
@@ -306,7 +334,8 @@ RTL 除法/舍入必须按上述整数规则执行；可用多周期迭代除法
   输入不足时 core 等待（流水线气泡），`RVALID` 在输出数据就绪前保持低。
 - 吞吐：稳态 ≤ 4 拍/像素（与现有 core 一致），640×480 每帧约 1.23M 拍；
   AXI 64-bit 每拍 1 像素的传输能力远高于此。census 前级增加约 2 行 + 2 像素延迟，
-  后端空洞填充增加约 1 行延迟（中值另加约 2 行）。
+  2 轮 3×3 空洞填充流水线增加约 17 行启动延迟（实图 `start→first_out` 约 10,887 拍，
+  稳态吞吐不变；中值另加约 2 行）。
 - 单时钟域，综合目标时钟频率由实现后报告（不设硬性 Fmax 门槛，但不得劣化现有 4 拍/像素吞吐）。
 
 ### 3.7 兼容旧接口
@@ -413,7 +442,7 @@ RTL 除法/舍入必须按上述整数规则执行；可用多周期迭代除法
 |---|---|---|
 | SGM 行缓冲 | 3×2×640×32×6 bit ≈ 40 BRAM(18Kb)（旧文档估算） | 实测/实现为 7-bit LR 字：3×2×640×32×7 bit ≈ 860,160 bit ≈ 47 BRAM(18Kb)；SV core |
 | Census 前级 | 旧 VESA 流程已有（未纳入现有 SGM 流程） | 每相机 5 行 × 8bit × 640 = 25,600 bit；双相机约 51,200 bit ≈ 3 BRAM + 移位寄存器 |
-| 后端行缓冲 | 0 | 最近邻填充约 1~2 行 × 640 ×（64-bit+valid）≈ 5~7 BRAM；中值另加约 2 行 × 16-bit ≈ 3 BRAM |
+| 后端行缓冲 | 0 | 2 轮 3×3 填充：4 行 raw ring（41b）+ 3 行 pass1 ring（58b）+ 1 行 pass2（58b）+ 4 行 fill ring（58b）+ left_buf（28b），行为级数组约 419,840 bit ≈ 52.5 KiB；中值另加约 2 行 × 16-bit |
 | AXI FIFO | 0 | 输入 256×64-bit ≈ 2 BRAM + 处理 FIFO；输出 64~256×64-bit ≈ 1~2 BRAM |
 | 除法器（亚像素） | 0 | 迭代式小型除法器或 LUT+乘法 |
 | 关键路径 | WTA 树 log2(D) | 新增第二最小值树、除法器（可多周期）；保持 4 拍/像素目标 |

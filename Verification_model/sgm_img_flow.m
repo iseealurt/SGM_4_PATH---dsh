@@ -18,8 +18,9 @@
 %   5. Write census stimulus hex + expected disparity hex for ModelSim,
 %      and save the MATLAB disparity result images into test_img/disparity.
 %   6. Run the integer backend reference (sgm_backend_ref): winner-margin
-%      confidence, parabolic Q12.4 sub-pixel, row-wise hole filling and
-%      64-bit word packing (SPEC 2.3-2.7, default config: CONF_THRESH=8,
+%      confidence, parabolic Q12.4 sub-pixel, 2-round global 3x3
+%      distance-weighted hole fill + row-wise residual fallback, and
+%      64-bit word packing (SPEC v0.3 2.3-2.7, default config: CONF_THRESH=8,
 %      BACKEND_CFG=4'b0011, FILL_MAX_DIST=0), and write the new-format
 %      reference vectors consumed by the AXI/SV regression.
 %

@@ -1,6 +1,6 @@
 dataset=img_d128
 size=640x480 pixels=307200 disparity_levels=128
-config=CONF_THRESH=8 BACKEND_CFG=4'b0011 (SUBPIX=1 HOLE_FILL=1 MEDIAN=0 FILL_MODE=0) FILL_MAX_DIST=0 SUB_FRAC_BITS=4
+config=CONF_THRESH=8 BACKEND_CFG=4'b0011 (SUBPIX=1 HOLE_FILL=1 MEDIAN=0 FILL_MODE=0) FILL_MAX_DIST=0 SUB_FRAC_BITS=4 FILL_PASSES=2
 disp_int: min=0 max=127 mean=24.3587 nonzero=303945
 disp_int_hist: d0=3255 d1=757 d2=701 d3=663 d4=636 d5=620 d6=967 d7=4269 d8=9365 d9=11013 d10=18939 d11=27922 d12=17018 d13=7279 d14=3506 d15=2899 d16=1799 d17=1793 d18=3016 d19=3612 d20=4863 d21=5922 d22=5954 d23=5436 d24=5573 d25=5887 d26=5691 d27=7258 d28=7448 d29=8208 d30=10221 d31=11524 d32=11151 d33=10930 d34=11736 d35=10982 d36=8731 d37=9179 d38=8983 d39=7237 d40=3825 d41=2162 d42=1459 d43=1331 d44=1521 d45=1488 d46=1663 d47=1391 d48=1371 d49=1097 d50=933 d51=892 d52=747 d53=692 d54=483 d55=199 d56=128 d57=113 d58=161 d59=135 d60=65 d61=66 d62=44 d63=53 d64=69 d65=41 d66=27 d67=56 d68=72 d69=81 d70=63 d71=59 d72=72 d73=49 d74=34 d75=56 d76=41 d77=54 d78=42 d79=47 d80=60 d81=55 d82=46 d83=33 d84=32 d85=43 d86=63 d87=43 d88=38 d89=39 d90=35 d91=41 d92=40 d93=44 d94=30 d95=27 d96=25 d97=31 d98=36 d99=33 d100=32 d101=18 d102=21 d103=26 d104=25 d105=24 d106=25 d107=23 d108=23 d109=26 d110=30 d111=22 d112=31 d113=29 d114=23 d115=13 d116=7 d117=17 d118=14 d119=18 d120=24 d121=13 d122=16 d123=16 d124=17 d125=20 d126=16 d127=12
 confidence: min=0 max=198 mean=11.9522
@@ -8,7 +8,11 @@ low_confidence (<8): count=139165 ratio=45.3011%
 valid_raw: count=168035 ratio=54.6989%
 valid_filled: count=307200 ratio=100.0000%
 filled_pixels (raw invalid -> filled valid): count=139165 ratio=45.3011%
+valid_after_3x3_passes: count=305823 ratio=99.5518%
+filled_by_3x3_passes: count=137788 ratio=44.8529%
+residual_invalid_after_3x3_passes: count=1377 ratio=0.4482%
+filled_by_row_fallback: count=1377 ratio=0.4482%
 unfilled_invalid (valid_filled=0): count=0 ratio=0.0000%
 disp_sub (Q12.4): min=0 max=2032 mean_int=390.0634 mean_px=24.3790
-disp_final (Q12.4): min=0 max=2032 mean_int=388.5788 mean_px=24.2862
-filled_pixels disp_final mean_px=25.3257
+disp_final (Q12.4): min=0 max=2032 mean_int=389.9354 mean_px=24.3710
+filled_pixels disp_final mean_px=25.5128

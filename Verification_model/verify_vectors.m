@@ -6,15 +6,17 @@ function verify_vectors()
 %   * 64-bit packed words: field-by-field unpack == stage files, reserved
 %     bits [47:42] == 0, and an independently repacked word == out file
 %   * independent re-derivation of the backend (sort-based WTA/second
-%     minimum, scalar Q12.4 parabola, cummax/cummin row fill) from the
-%     saved Ssum: all stages must match the hex files with 0 mismatches
+%     minimum, scalar Q12.4 parabola, scalar 2-round global synchronous
+%     3x3 distance-weighted hole fill + cummax/cummin residual row
+%     fallback, optional median) from the saved Ssum: all stages must
+%     match the hex files with 0 mismatches
 %   * small config: a completely independent scalar implementation of
 %     census -> cost -> 4-path SGM -> WTA -> backend starts from
 %     small_pix.hex and must match all 4 stage files with 0 mismatches
 %   * img_pix.hex left/right bytes == test_img/gray PNGs, census spot
 %     checks, img_exp_disp_int == legacy img_exp_disp
-%   * backend variants (subpixel/fill/linear/median/fill_max_dist) on the
-%     small configuration against the independent model
+%   * backend variants (subpixel/fill/linear-residual/median/fill_max_dist)
+%     on the small configuration against the independent model
 %
 % Writes Verification_model/backend_stats.md and prints PASS/FAIL.
 
@@ -30,7 +32,8 @@ add('');
 add('- MATLAB: %s', version);
 add('- Generated: %s', datestr(now, 31));
 add('- Reproduce with: `cd Verification_model; small_flow; sgm_img_flow(640,480,32); verify_vectors`');
-add('- Config: CONF_THRESH=8, BACKEND_CFG=4''b0011 (SUBPIX=1, HOLE_FILL=1, MEDIAN=0, FILL_MODE=0), FILL_MAX_DIST=0, SUB_FRAC_BITS=4');
+add('- Config: CONF_THRESH=8, BACKEND_CFG=4''b0011 (SUBPIX=1, HOLE_FILL=1, MEDIAN=0, FILL_MODE=0), FILL_MAX_DIST=0, SUB_FRAC_BITS=4, FILL_PASSES=2');
+add('- Hole fill (SPEC v0.3 2.5): 2 global synchronous 3x3 rounds (weights orthogonal=2, diagonal=1) + row-wise residual fallback');
 add('');
 
 %% ======================================================================
@@ -94,9 +97,11 @@ end
 
 % -------- backend variant tests (small) ---------------------------------
 variantNames = {'0000_no-backend','0001_subpix-only','0010_fill-only-nearest', ...
-    '1011_linear-fill','0011_fill_max_dist=2','0111_median-nearest','1111_linear+median'};
-variantCfg = [0, 1, 2, 11, 3, 7, 15];
-variantFmd = [0, 0, 0, 0, 2, 0, 0];
+    '1011_linear-residual','0011_fill_max_dist=2','0111_median-nearest', ...
+    '1111_linear-residual+median','1011_linear-residual+fill_max_dist=2', ...
+    '0011_fill_max_dist=1'};
+variantCfg = [0, 1, 2, 11, 3, 7, 15, 11, 3];
+variantFmd = [0, 0, 0, 0, 2, 0, 0, 2, 1];
 variantMismatch = zeros(1, numel(variantCfg));
 for v = 1:numel(variantCfg)
     cv = cfgSmall;
@@ -112,7 +117,8 @@ for v = 1:numel(variantCfg)
         mism(double(rv.valid_raw), double(ri.valid_raw)) + ...
         mism(double(rv.disp_sub), double(ri.disp_sub)) + ...
         mism(double(rv.disp_final), double(ri.disp_final)) + ...
-        mism(double(rv.valid_filled), double(ri.valid_filled));
+        mism(double(rv.valid_filled), double(ri.valid_filled)) + ...
+        mism(double(rv.valid_after_passes), double(ri.valid_after_passes));
 end
 if any(variantMismatch ~= 0)
     fail('small: backend variant mismatches = %s', mat2str(variantMismatch));
@@ -270,8 +276,9 @@ add('');
 add('| BACKEND_CFG / option | mismatches |');
 add('|---|---|');
 names = {'0000 no backend','0001 subpix only','0010 fill only (nearest)', ...
-    '1011 linear fill','0011 fill_max_dist=2','0111 median (nearest)', ...
-    '1111 linear + median'};
+    '1011 linear residual fill','0011 fill_max_dist=2','0111 median (nearest)', ...
+    '1111 linear residual + median','1011 linear residual + fill_max_dist=2'};
+names{end+1} = '0011 fill_max_dist=1 (unfilled branch)';
 for v = 1:numel(names)
     add('| %s | %d |', names{v}, variantMismatch(v));
 end
@@ -435,16 +442,62 @@ function [Ssum, disp] = indep_sgm(C, H, W, D, P1, P2)
                 sub(r, c) = max(0, min(v, (D-1)*16));
             end
         end
-        % row fill with cummax/cummin nearest positions
+        % hole fill (SPEC v0.3 2.5): scalar independent implementation of
+        % the 2 global synchronous 3x3 distance-weighted rounds (all pixels
+        % of a round read only the previous round state), then the
+        % cummax/cummin row fallback on the post-round residual holes.
         fin = zeros(H, W);
         vf = false(H, W);
+        vAp = logical(vr);
         if ~hole_en
             fin(vr) = sub(vr);
             vf = vr;
         else
+            w3 = [1 2 1; 2 0 2; 1 2 1];   % centre excluded below
+            curVal = sub;
+            curVld = vr;
+            for pass = 1:2
+                nxtVal = zeros(H, W);
+                nxtVld = false(H, W);
+                for r = 1:H
+                    for c = 1:W
+                        if curVld(r, c)
+                            nxtVal(r, c) = curVal(r, c);
+                            nxtVld(r, c) = true;
+                            continue;
+                        end
+                        num = 0;  den = 0;
+                        for dr = -1:1
+                            for dc = -1:1
+                                if dr == 0 && dc == 0, continue; end
+                                rr = r + dr;  cc = c + dc;
+                                if rr < 1 || rr > H || cc < 1 || cc > W
+                                    continue;
+                                end
+                                if curVld(rr, cc)
+                                    w = w3(dr + 2, dc + 2);
+                                    num = num + w * curVal(rr, cc);
+                                    den = den + w;
+                                end
+                            end
+                        end
+                        if den > 0
+                            % round half up: floor((2*num + den)/(2*den))
+                            nxtVal(r, c) = floor((2*num + den) / (2*den));
+                            nxtVld(r, c) = true;
+                        else
+                            nxtVal(r, c) = 0;
+                            nxtVld(r, c) = false;
+                        end
+                    end
+                end
+                curVal = nxtVal;
+                curVld = nxtVld;
+            end
+            vAp = curVld;
             for r = 1:H
-                v = vr(r, :);
-                ds = sub(r, :);
+                v = curVld(r, :);
+                ds = curVal(r, :);
                 cols = 1:W;
                 prevL = cummax(v .* cols);
                 arr = cols;  arr(~v) = inf;
@@ -481,7 +534,8 @@ function [Ssum, disp] = indep_sgm(C, H, W, D, P1, P2)
             end
         end
         R = struct('disp_int', di, 'confidence', co, 'valid_raw', vr, ...
-            'disp_sub', sub, 'disp_final', fin, 'valid_filled', vf);
+            'disp_sub', sub, 'disp_final', fin, 'valid_filled', vf, ...
+            'valid_after_passes', vAp);
     end
 
     function R = indep_median3x3(inp)

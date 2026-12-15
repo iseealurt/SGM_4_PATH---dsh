@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 #============================================================================
-# run_all.sh - M2 datapath / wrapper regression runner (run inside WSL Ubuntu)
+# run_all.sh - datapath / wrapper regression runner (run inside WSL Ubuntu)
+#
+# Backend reference: SPEC_backend_axi_sv.md v0.3 section 2.5 (2 global
+# synchronous 3x3 distance-weighted hole-fill passes, then in-row
+# nearest/linear fallback for the residual holes; FILL_MODE/FILL_MAX_DIST
+# only affect the residual fallback; MEDIAN_EN stays after filling).
 #
 # Builds Verilator models in a scratch directory (no build inside the repo
 # path, which contains spaces) and runs:
@@ -8,7 +13,7 @@
 #   * random in_valid bubble / out_ready backpressure stress (small + image)
 #   * abort + restart, mid-frame configuration change
 #   * backend configuration switches (no-backend / subpix-off / fill-off /
-#     linear / median / threshold / FILL_MAX_DIST / linear+median)
+#     residual-linear / median / threshold / FILL_MAX_DIST / linear+median)
 #   * full image 640x480 golden compare (img_exp_out.hex)
 #   * legacy wrapper sgm_new_4 regressions (algo 0/384, img 0/307200)
 #   * Icarus Verilog -g2012 compile + algo regression
@@ -190,7 +195,8 @@ run_case small_abort "$DP_SMALL" --pix "$SMALL_PIX" --exp "$SMALL_EXP" --abort-t
 run_case small_change_cfg "$DP_SMALL" --pix "$SMALL_PIX" --exp "$SMALL_EXP" --change-cfg --max-cycles 300000
 
 # ---------------------------------------------------------------------------
-# 2) backend configuration switches (expected from independent Python model)
+# 2) backend configuration switches (expected from independent Python model,
+#    which implements SPEC 2.5: 2x 3x3 weighted passes + residual row fallback)
 # ---------------------------------------------------------------------------
 echo "=== configuration switch tests ==="
 gen_exp nobackend 8 0 0

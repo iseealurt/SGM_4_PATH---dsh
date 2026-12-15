@@ -5,11 +5,12 @@ function small_flow()
 % disparity (scene texture shifted per row), then the complete golden flow:
 %   gray pair -> 5x5 census -> Hamming cost -> 4-path SGM + WTA
 %             -> winner-margin confidence -> parabolic Q12.4 sub-pixel
-%             -> row-wise nearest-neighbour hole filling
+%             -> 2-round global 3x3 distance-weighted hole fill
+%                + row-wise residual fallback (SPEC v0.3 2.5)
 %             -> 64-bit packed output word (SPEC 2.7).
 %
 % Default backend config: CONF_THRESH=8, BACKEND_CFG=4'b0011
-% (SUBPIXEL_EN=1, HOLE_FILL_EN=1, MEDIAN_EN=0, FILL_MODE=0 nearest),
+% (SUBPIXEL_EN=1, HOLE_FILL_EN=1, MEDIAN_EN=0, FILL_MODE=0 nearest residual),
 % FILL_MAX_DIST=0.
 %
 % Outputs (in Verification_model/):

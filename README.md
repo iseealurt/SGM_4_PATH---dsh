@@ -56,8 +56,10 @@ Specification and design records:
     threshold 8, runtime programmable;
   - sub-pixel parabola fit on `Ssum[d*−1], Ssum[d*], Ssum[d*+1]`, **Q12.4**
     (16-bit, 1/16-pixel) with exact integer rounding;
-  - bidirectional in-row nearest-valid hole filling (linear interpolation mode
-    and a max search distance are programmable);
+  - hole filling: **two synchronous 3×3 distance-weighted interpolation passes**
+    (orthogonal weight 2, diagonal weight 1, kernel `[[1,2,1],[2,0,2],[1,2,1]]`)
+    followed by an in-row bidirectional nearest/linear fallback for residual
+    holes (fallback mode and max search distance are programmable);
   - optional 3×3 median filter over valid filled neighbours (off by default).
 - **AXI4-Full slave (64-bit data)** — 16 MB input/output streaming windows,
   INCR bursts up to 256 beats, W-before-AW support, full backpressure, strict
@@ -240,20 +242,36 @@ At `d* = 0` or `d* = D−1`, or when `den = 0`, `delta = 0`. With
 
 ### 5. Hole filling
 
-`invalid = !valid_raw`; each row is processed independently:
+With `HOLE_FILL_EN = 1`:
 
-1. valid pixel → `disp_final = disp_sub`, `valid_filled = 1`;
-2. invalid pixel → find the nearest valid pixel on the left (`d_L`) and right
-   (`d_R`); if `FILL_MAX_DIST > 0`, candidates farther than that are ignored;
-3. neither side → `valid_filled = 0`, `disp_final = 0`;
-4. one side → take that side;
-5. both sides:
-   - `FILL_MODE = 0` nearest: take the closer side, tie → left;
-   - `FILL_MODE = 1` linear: `floor((v_L*d_R + v_R*d_L + (d_L+d_R)/2) / (d_L+d_R))`
-     (Q12.4, round half up).
+1. Start with `cur_val = disp_sub`, `cur_valid = valid_raw`.
+2. Run **two globally synchronous 3×3 distance-weighted interpolation passes**.
+   In each pass every invalid pixel uses only the previous pass state (not values
+   just filled in the same pass). For an invalid pixel, among the 8 neighbours
+   with `cur_valid = 1` (outside-frame neighbours ignored), assign weight 2 to
+   orthogonal neighbours and weight 1 to diagonal neighbours
+   (`[[1,2,1],[2,0,2],[1,2,1]]`, centre excluded). With
+   `num = Σ w_i*cur_val_i` and `den = Σ w_i`:
+
+   ```text
+   den > 0: next_val = floor((2*num + den) / (2*den))   (round half up, Q12.4)
+            next_valid = 1
+   den = 0: next_val = 0, next_valid = 0
+   ```
+
+   Valid pixels keep their value in every pass.
+3. Residual holes still invalid after the two passes fall back to in-row
+   bidirectional nearest/linear filling, using the pass-2 `cur_valid/cur_val`
+   as the validity definition: `d_L`/`d_R` nearest valid on left/right,
+   `FILL_MAX_DIST` limit if nonzero; none → `valid_filled=0, disp_final=0`;
+   one side → that side; both sides → nearest (`FILL_MODE=0`, tie → left) or
+   linear `floor((v_L*d_R + v_R*d_L + (d_L+d_R)/2) / (d_L+d_R))`
+   (`FILL_MODE=1`).
 
 With `HOLE_FILL_EN = 0`, `valid_filled = valid_raw` and `disp_final =
-valid_raw ? disp_sub : 0`.
+valid_raw ? disp_sub : 0`. In the default real-image runs the two 3×3 passes
+fill 150,572 / 137,788 pixels (D=32 / D=128); only 1,361 / 1,377 pixels
+(0.4430 % / 0.4482 %) remain for the row fallback.
 
 ### 6. Optional 3×3 median (`MEDIAN_EN`, default 0)
 
@@ -283,7 +301,7 @@ count → `(a+b+1) >> 1` (round half up). Adds about two rows of buffering/laten
 | `SUB_FRAC_BITS` | 4 | sub-pixel fractional bits (Q12.4) |
 | `CONF_THRESH` | 8 | confidence threshold (CSR) |
 | `SUBPIXEL_EN` / `HOLE_FILL_EN` / `MEDIAN_EN` | 1 / 1 / 0 | backend enables (CSR `BACKEND_CFG`) |
-| `FILL_MODE` / `FILL_MAX_DIST` | 0 / 0 | nearest / whole-row search |
+| `FILL_MODE` / `FILL_MAX_DIST` | 0 / 0 | residual-hole row fallback: nearest (0) / linear (1); search distance 0 = whole row |
 
 ---
 
@@ -407,7 +425,8 @@ completing the frame. `tb_sgm_new_4_img` (legacy wrapper) now reports
 Golden-model statistics for the real image (default config): `disp_int` range
 0..31, mean 18.4785; confidence mean 11.0572; low-confidence (<8) 151,933 /
 307,200 = 49.46 %; `valid_raw` 155,267 (50.54 %); filled pixels 151,933
-(49.46 %); `valid_filled` 307,200 (100 %); `disp_final` mean 18.6722 px.
+(49.46 %); `valid_filled` 307,200 (100 %); `disp_final` mean 18.6962 px
+(two 3×3 passes fill 150,572 pixels; 1,361 residual pixels use row fallback).
 The small 32×12 vector has 255/384 low-confidence pixels and exercises hole
 filling and threshold filtering; `D = 64` and `D = 128` small-frame runs are also
 bit-exact. The default threshold 8 is intentionally conservative and can be
@@ -425,9 +444,10 @@ into separate `img_d128_*` files, so the default D=32 vectors are untouched.
 | packed 64-bit word mismatch | **0 / 307,200** |
 | `disp_int` / `confidence` / `valid_raw` / `valid_filled` | 0 / 0 / 0 / 0 |
 | `disp_sub` / `disp_final` Q12.4 | MAE 0 LSB, max 0 LSB (bit-exact) |
-| frame cycles (`START` write → golden compare) | 1,232,241 (4.0112 cycles/pixel) |
-| AXI protocol/backpressure scenario | 222 checks, 0 failures (AW stall 1,201,086; W stall 915,548; AR stall 1,230,292) |
+| frame cycles (`START` write → golden compare) | 1,236,080 (4.0237 cycles/pixel) |
+| AXI protocol/backpressure scenario | 222 checks, 0 failures (AW stall 1,201,086; W stall 915,548; AR stall 1,234,131) |
 | golden `disp_int` | range 0..127, mean 24.3587, only 12 pixels at d=127 (0.00391%) |
+| golden `disp_final` | mean 24.3710 px; 1,377 residual pixels (0.4482%) use row fallback |
 
 The full release report, including golden statistics, hashes and comparison with
 D=32, is in [`docs/RELEASE_REPORT_D128.md`](docs/RELEASE_REPORT_D128.md); the log
@@ -459,15 +479,16 @@ is `Simulation/axi/logs/run_axi_d128.log`.
 `Bench/datapath/run_all.sh` runs 37 tests: census comparison on small and full
 images, default small/full, three random input-bubble/output-backpressure stress
 levels, abort/restart, mid-frame CSR change, all backend switch combinations
-(no backend, sub-pixel off, fill off, linear fill, median, threshold 0/20,
+(no backend, sub-pixel off, fill off, linear fallback, median, threshold 0/20,
 `FILL_MAX_DIST=2`, linear+median), heavy backpressure with median/linear/fill
 distance, `D=64` and `D=128` parameterizations, legacy wrapper checks and
 lint/Icarus compile checks. All 37 pass with 0 pixel mismatches.
 
-Measured throughput: full frame `start → last_out` = 1,232,007 cycles
-(4.0104 cycles/pixel), steady state 3.9938 cycles/pixel (target ≤ 4). The
-small frame's steady state is 3.7572 cycles/pixel; overall (including startup
-and drain) 4.4349 cycles/pixel.
+Measured throughput after the 3×3 fill update: full frame `start → last_out` =
+1,235,846 cycles (4.0229 cycles/pixel), steady state 3.9875 cycles/pixel. The
+small frame's steady state is 3.5065 cycles/pixel; overall (including the new
+pipeline's startup/drain) 4.9323 cycles/pixel, while the full-image overall is
+4.0229 cycles/pixel.
 
 ### Legacy regressions
 

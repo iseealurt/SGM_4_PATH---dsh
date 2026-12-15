@@ -233,23 +233,24 @@ Test scenarios:
 * Stub suite: PASS, 359 checks, 0 failures, 9838 cycles.
 * Real datapath small: `pixels=384 exact_word_mismatch=0`;
   `disp_int/confidence/valid_raw/valid_filled` mismatches 0;
-  `disp_sub MAE=0 max=0`; `disp_final MAE=0 max=0`; PASS (277 checks, 6579
-  cycles, includes the DONE/BUSY timing test).
-  `small_sequential`: identical 0-mismatch result; PASS.
+  `disp_sub MAE=0 max=0`; `disp_final MAE=0 max=0`; PASS (277 checks, 7071
+  cycles, includes the DONE/BUSY timing test; frame 1,959 cycles, 5.1016
+  cycles/pixel, new 3x3 fill pipeline adds startup/drain latency).
+  `small_sequential`: identical 0-mismatch result; frame 1,929 cycles; PASS.
 * Real datapath img: `pixels=307200 exact_word_mismatch=0`;
   `disp_int/confidence/valid_raw/valid_filled` mismatches 0;
   `disp_sub MAE=0 max=0`; `disp_final MAE=0 max=0` (0/307,200 mismatches,
-  including the frame-end pixel); PASS (222 checks, 1,233,400 cycles;
-  frame 1,232,241 cycles = 4.0112 cycles/pixel).
+  including the frame-end pixel); PASS (222 checks, 1,237,239 cycles;
+  frame 1,236,080 cycles = 4.0237 cycles/pixel).
 * Real datapath img128 (`bash run_axi.sh img128`, log
   `Simulation/axi/logs/run_axi_d128.log`): `pixels=307200
   exact_word_mismatch=0`; all fields 0 mismatches; `disp_sub` / `disp_final`
-  MAE=0 max=0 LSB; frame 1,232,241 cycles = 4.0112 cycles/pixel; PASS
-  (222 checks, 1,233,400 cycles).  Release report:
+  MAE=0 max=0 LSB; frame 1,236,080 cycles = 4.0237 cycles/pixel; PASS
+  (222 checks, 1,237,239 cycles).  Release report:
   `docs/RELEASE_REPORT_D128.md`.
 * Icarus 4-state smoke with real datapath: 13 checks, 0 errors, 0 X events; PASS.
 * Coverage counters from the log show heavy backpressure was exercised:
-  img run `aw_stall=1,201,086`, `w_stall=915,548`, `ar_stall=1,230,292`
+  img run `aw_stall=1,201,086`, `w_stall=915,548`, `ar_stall=1,234,131`
   (pipelined AW/W/AR stalled by the DUT); stub run `r_stall=2,945`,
   `b_stall=27` (master RREADY/BREADY stalls while RVALID/BVALID held).
 * Whole `all` run (lint + stub + small + img + Icarus): ~25 s wall clock.

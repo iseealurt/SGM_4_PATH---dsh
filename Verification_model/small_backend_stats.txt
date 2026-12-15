@@ -1,6 +1,6 @@
 dataset=small
 size=32x12 pixels=384 disparity_levels=32
-config=CONF_THRESH=8 BACKEND_CFG=4'b0011 (SUBPIX=1 HOLE_FILL=1 MEDIAN=0 FILL_MODE=0) FILL_MAX_DIST=0 SUB_FRAC_BITS=4
+config=CONF_THRESH=8 BACKEND_CFG=4'b0011 (SUBPIX=1 HOLE_FILL=1 MEDIAN=0 FILL_MODE=0) FILL_MAX_DIST=0 SUB_FRAC_BITS=4 FILL_PASSES=2
 disp_int: min=0 max=16 mean=2.9661 nonzero=220
 disp_int_hist: d0=164 d1=53 d2=47 d3=14 d4=18 d5=13 d6=3 d7=9 d8=6 d9=4 d10=9 d11=9 d12=11 d13=11 d14=12 d15=0 d16=1 d17=0 d18=0 d19=0 d20=0 d21=0 d22=0 d23=0 d24=0 d25=0 d26=0 d27=0 d28=0 d29=0 d30=0 d31=0
 confidence: min=0 max=198 mean=12.7682
@@ -8,7 +8,11 @@ low_confidence (<8): count=255 ratio=66.4062%
 valid_raw: count=129 ratio=33.5938%
 valid_filled: count=384 ratio=100.0000%
 filled_pixels (raw invalid -> filled valid): count=255 ratio=66.4062%
+valid_after_3x3_passes: count=380 ratio=98.9583%
+filled_by_3x3_passes: count=251 ratio=65.3646%
+residual_invalid_after_3x3_passes: count=4 ratio=1.0417%
+filled_by_row_fallback: count=4 ratio=1.0417%
 unfilled_invalid (valid_filled=0): count=0 ratio=0.0000%
 disp_sub (Q12.4): min=0 max=254 mean_int=47.3125 mean_px=2.9570
-disp_final (Q12.4): min=0 max=254 mean_int=43.6849 mean_px=2.7303
-filled_pixels disp_final mean_px=2.4625
+disp_final (Q12.4): min=0 max=254 mean_int=63.6172 mean_px=3.9761
+filled_pixels disp_final mean_px=4.3385

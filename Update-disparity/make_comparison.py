@@ -59,7 +59,7 @@ panels = [
         subtitle=f"均值 {old32.mean():.4f} px；饱和于 d=31：{old32_sat} 像素（{100*old32_sat/old32.size:.3f}%）"),
     dict(
         img=new32, vmin=0, vmax=31,
-        title="新版本（优化后） | D = 32\n置信度筛选 + Q12.4 亚像素 + 空洞填充",
+        title="新版本（优化后） | D = 32\n置信度 + Q12.4 亚像素 + 2轮3×3加权插值 + 行内回退",
         subtitle=(f"disp_final 均值 {new32.mean():.4f} px；有效像素 100%；"
                   f"相对旧 WTA 改变 {100*chg32/old32.size:.1f}% 像素")),
     dict(
@@ -68,7 +68,7 @@ panels = [
         subtitle=f"均值 {old128.mean():.4f} px；饱和于 d=127：{old128_sat} 像素（{100*old128_sat/old128.size:.4f}%）"),
     dict(
         img=new128, vmin=0, vmax=127,
-        title="新版本（优化后） | D = 128\n置信度筛选 + Q12.4 亚像素 + 空洞填充",
+        title="新版本（优化后） | D = 128\n置信度 + Q12.4 亚像素 + 2轮3×3加权插值 + 行内回退",
         subtitle=(f"disp_final 均值 {new128.mean():.4f} px；有效像素 100%；"
                   f"相对旧 WTA 改变 {100*chg128/old128.size:.1f}% 像素")),
 ]
@@ -99,7 +99,8 @@ fig.suptitle(
 fig.text(
     0.5, 0.015,
     "旧版本 = 未加后端的原始整数 WTA（MATLAB 黄金，等价于旧 RTL；旧 RTL 仅帧末像素有 1 处历史瑕疵）；"
-    "新版本 = 置信度筛选 + Q12.4 抛物线亚像素 + 行内双向空洞填充（RTL 与 MATLAB 0/307,200 失配）。",
+    "新版本 = 置信度筛选 + Q12.4 抛物线亚像素 + 2 轮 3×3 距离加权插值（正交2/对角1）+ 残留空洞行内回退"
+    "（RTL 与 MATLAB 0/307,200 失配）。",
     ha="center", va="bottom", fontsize=9.8, color="#444444")
 
 fig.subplots_adjust(left=0.04, right=0.97, top=0.90, bottom=0.08, wspace=0.12, hspace=0.32)

@@ -5,8 +5,9 @@ Implements docs/SPEC_backend_axi_sv.md section 2 directly in Python (integer
 arithmetic only):
   raw gray pair -> 5x5 census (strict >, outer 2 rows/cols = 0) -> Hamming cost
   with left mask -> 4-path SGM (P1=3, P2=24, INVALID=48) -> WTA -> backend
-  (winner-margin confidence, Q12.4 parabola, in-row hole filling nearest/linear,
-  optional 3x3 median) -> 64-bit packed word.
+  (winner-margin confidence, Q12.4 parabola, 2-pass 3x3 distance-weighted hole
+  filling + in-row nearest/linear fallback for the remaining holes, optional
+  3x3 median) -> 64-bit packed word.
 
 Used to cross-check the MATLAB golden vectors and to generate expected outputs
 for non-default backend configuration tests (config switch coverage).
@@ -208,7 +209,7 @@ def backend(Ssum, disp, W, H, D, conf_thresh, cfg, fill_max_dist):
                 v = (D - 1) * Q
             dsub[r][c] = v
 
-    # hole filling
+    # hole filling (SPEC 2.5)
     dfinal = [[0] * W for _ in range(H)]
     vfill = [[0] * W for _ in range(H)]
     if not fill_en:
@@ -218,6 +219,42 @@ def backend(Ssum, disp, W, H, D, conf_thresh, cfg, fill_max_dist):
                     dfinal[r][c] = dsub[r][c]
                     vfill[r][c] = 1
     else:
+        # Steps 1-2: FILL_PASSES=2 synchronous 3x3 distance-weighted passes.
+        # Orthogonal neighbours weight 2, diagonal neighbours weight 1.
+        # Every pixel of a pass reads only the previous pass' cur_val/cur_valid.
+        cur_val = [row[:] for row in dsub]
+        cur_valid = [row[:] for row in vraw]
+        for _pass in range(2):
+            nxt_val = [[0] * W for _ in range(H)]
+            nxt_valid = [[0] * W for _ in range(H)]
+            for r in range(H):
+                for c in range(W):
+                    if cur_valid[r][c]:
+                        nxt_val[r][c] = cur_val[r][c]
+                        nxt_valid[r][c] = 1
+                        continue
+                    num = 0
+                    den = 0
+                    for dr, dc, w in ((-1, 0, 2), (1, 0, 2),
+                                      (0, -1, 2), (0, 1, 2),
+                                      (-1, -1, 1), (-1, 1, 1),
+                                      (1, -1, 1), (1, 1, 1)):
+                        rr = r + dr
+                        cc = c + dc
+                        if 0 <= rr < H and 0 <= cc < W and cur_valid[rr][cc]:
+                            num += w * cur_val[rr][cc]
+                            den += w
+                    if den > 0:
+                        # round half up: floor((2*num + den) / (2*den))
+                        nxt_val[r][c] = (2 * num + den) // (2 * den)
+                        nxt_valid[r][c] = 1
+                    else:
+                        nxt_val[r][c] = 0
+                        nxt_valid[r][c] = 0
+            cur_val = nxt_val
+            cur_valid = nxt_valid
+
+        # Step 3: in-row fallback for holes still invalid after 2 passes.
         for r in range(H):
             # left distances / values
             dL = [None] * W
@@ -226,8 +263,8 @@ def backend(Ssum, disp, W, H, D, conf_thresh, cfg, fill_max_dist):
             for c in range(W):
                 if last >= 0:
                     dL[c] = c - last
-                    vL[c] = dsub[r][last]
-                if vraw[r][c]:
+                    vL[c] = cur_val[r][last]
+                if cur_valid[r][c]:
                     last = c
             dR = [None] * W
             vR = [0] * W
@@ -235,12 +272,12 @@ def backend(Ssum, disp, W, H, D, conf_thresh, cfg, fill_max_dist):
             for c in range(W - 1, -1, -1):
                 if last >= 0:
                     dR[c] = last - c
-                    vR[c] = dsub[r][last]
-                if vraw[r][c]:
+                    vR[c] = cur_val[r][last]
+                if cur_valid[r][c]:
                     last = c
             for c in range(W):
-                if vraw[r][c]:
-                    dfinal[r][c] = dsub[r][c]
+                if cur_valid[r][c]:
+                    dfinal[r][c] = cur_val[r][c]
                     vfill[r][c] = 1
                     continue
                 a = dL[c]
@@ -254,20 +291,15 @@ def backend(Ssum, disp, W, H, D, conf_thresh, cfg, fill_max_dist):
                     dfinal[r][c] = 0
                     vfill[r][c] = 0
                 elif b is None or (a is not None and a <= b):
-                    if linear and a is not None and b is not None:
-                        den = a + b
-                        num = vL[c] * b + vR[c] * a + (den // 2)
-                        dfinal[r][c] = num // den
-                    else:
-                        dfinal[r][c] = vL[c]
+                    dfinal[r][c] = vL[c]
                     vfill[r][c] = 1
                 else:
-                    if linear and a is not None:
-                        den = a + b
-                        num = vL[c] * b + vR[c] * a + (den // 2)
-                        dfinal[r][c] = num // den
-                    else:
-                        dfinal[r][c] = vR[c]
+                    dfinal[r][c] = vR[c]
+                    vfill[r][c] = 1
+                if linear and a is not None and b is not None:
+                    den = a + b
+                    num = vL[c] * b + vR[c] * a + (den // 2)
+                    dfinal[r][c] = num // den
                     vfill[r][c] = 1
 
     if median_en:

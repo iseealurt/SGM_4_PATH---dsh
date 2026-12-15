@@ -1,45 +1,53 @@
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:111:17: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'din' generates 5 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:149:17: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'din' generates 5 bits.
                                                                        : ... note: In instance 'sgm_datapath.u_backend'
-  111 |         d_int_i = din;
+  149 |         d_int_i = din;
       |                 ^
                       ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.020
                       ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:132:31: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'second_q' generates 9 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:170:31: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'second_q' generates 9 bits.
                                                                        : ... note: In instance 'sgm_datapath.u_backend'
-  132 |             diff_i = second_q - best_q;
+  170 |             diff_i = second_q - best_q;
       |                               ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:132:31: Operator SUB expects 32 bits on the RHS, but RHS's VARREF 'best_q' generates 9 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:170:31: Operator SUB expects 32 bits on the RHS, but RHS's VARREF 'best_q' generates 9 bits.
                                                                        : ... note: In instance 'sgm_datapath.u_backend'
-  132 |             diff_i = second_q - best_q;
+  170 |             diff_i = second_q - best_q;
       |                               ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:143:13: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'best_q' generates 9 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:181:13: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'best_q' generates 9 bits.
                                                                        : ... note: In instance 'sgm_datapath.u_backend'
-  143 |         c0i = best_q;
+  181 |         c0i = best_q;
       |             ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:147:17: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 9 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:185:17: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 9 bits.
                                                                        : ... note: In instance 'sgm_datapath.u_backend'
-  147 |             cmi = in_ssum[(d_int_i-1)*SUM_WIDTH +: SUM_WIDTH];
+  185 |             cmi = in_ssum[(d_int_i-1)*SUM_WIDTH +: SUM_WIDTH];
       |                 ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:149:17: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 9 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:187:17: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 9 bits.
                                                                        : ... note: In instance 'sgm_datapath.u_backend'
-  149 |             cpi = in_ssum[(d_int_i+1)*SUM_WIDTH +: SUM_WIDTH];
+  187 |             cpi = in_ssum[(d_int_i+1)*SUM_WIDTH +: SUM_WIDTH];
       |                 ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:272:14: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'bwd_left_val' generates 16 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:321:24: Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's DIVS generates 32 bits.
+                                                                      : ... note: In instance 'sgm_datapath.u_backend'
+  321 |             r1_val_out = (2*r1_num_i + r1_den_i) / (2*r1_den_i);
+      |                        ^
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:379:24: Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's DIVS generates 32 bits.
+                                                                      : ... note: In instance 'sgm_datapath.u_backend'
+  379 |             r2_val_out = (2*r2_num_i + r2_den_i) / (2*r2_den_i);
+      |                        ^
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:435:19: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'bwd_lval' generates 16 bits.
                                                                        : ... note: In instance 'sgm_datapath.u_backend'
-  272 |         lv_i = bwd_left_val;
-      |              ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:273:14: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'bwd_right_val' generates 16 bits.
+  435 |         bwd_lv_i  = bwd_lval;
+      |                   ^
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:436:19: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'bwd_rval' generates 16 bits.
                                                                        : ... note: In instance 'sgm_datapath.u_backend'
-  273 |         rv_i = bwd_right_val;
-      |              ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:274:14: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'bwd_dL' generates 12 bits.
+  436 |         bwd_rv_i  = bwd_rval;
+      |                   ^
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:437:19: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'bwd_dL' generates 12 bits.
                                                                        : ... note: In instance 'sgm_datapath.u_backend'
-  274 |         dl_i = bwd_dL;
-      |              ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:275:14: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'bwd_dR' generates 12 bits.
+  437 |         bwd_dl_i  = bwd_dL;
+      |                   ^
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:438:19: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'bwd_dR' generates 12 bits.
                                                                        : ... note: In instance 'sgm_datapath.u_backend'
-  275 |         dr_i = bwd_dR;
-      |              ^
+  438 |         bwd_dr_i  = bwd_dR;
+      |                   ^
 %Warning-SYMRSVDWORD: /root/work/sgm_dp_build/RTL/sgm_datapath.sv:38:25: Symbol matches C++ common word: 'abort'
    38 |     input  logic        abort,
       |                         ^~~~~

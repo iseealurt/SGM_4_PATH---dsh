@@ -1,10 +1,16 @@
 //============================================================================
 // sgm_backend.sv
-// Backend for the SGM 4-path pipeline:
+// Backend for the SGM 4-path pipeline (SPEC v0.3, section 2):
 //   * winner-margin confidence (second = min_{d != d*} Ssum[d])
 //   * sub-pixel parabola fit, Q12.4, exact integer rounding (SPEC 2.4)
-//   * in-row bidirectional nearest-valid hole filling (nearest / linear,
-//     FILL_MAX_DIST, tie -> left) (SPEC 2.5)
+//   * hole filling (SPEC 2.5):
+//       - 2 synchronous 3x3 distance-weighted interpolation passes
+//         (orthogonal weight 2, diagonal weight 1, centre excluded, only
+//          previous-pass valid values, round half up:
+//          floor((2*num+den)/(2*den)))
+//       - in-row bidirectional nearest/linear fallback for the residual
+//         holes still invalid after the 2 passes (FILL_MODE, FILL_MAX_DIST,
+//         tie -> left)
 //   * optional 3x3 median of valid_filled neighbours (SPEC 2.6)
 //
 // Input  : from sgm_core, one pixel per accepted beat: d* (in_disp) and the
@@ -13,21 +19,35 @@
 //          {disp_final[15:0], 6'b0, valid_filled, valid_raw,
 //           confidence[7:0], disp_sub[15:0], disp_int[15:0]}
 //
-// Architecture (row-streaming, behavioural line buffers, no vendor IP):
+// Architecture (row-streaming, behavioural line buffers, no vendor IP, no
+// frame buffer):
 //   1. Input writer computes confidence / valid_raw / disp_sub and stores the
-//      41-bit pre-field vector into a 2-bank line buffer (pre_buf).
-//   2. Fill engine (per row): forward scan records left nearest valid value
-//      and distance; backward scan computes right nearest and the filled
-//      result into out_buf; emit phase outputs (or writes into the median
-//      ring buffer).  Three passes per row (~3W cycles) keep up with the
-//      4-cycle-per-pixel core input.
-//   3. Optional median engine: 4-slot ring of filled rows, 3x3 median of
-//      valid_filled neighbours, 1 pixel/cycle, adds ~2 rows latency.
+//      41-bit pre-field vector into a 4-row raw ring (pre_buf).
+//   2. Fill engine, one row k per iteration (~3W cycles when raw data is
+//      available, well within the 4-cycle/pixel core rate):
+//        S_INIT : 3x3 weighted pass 1 for row 0          -> r1_buf[0]
+//        S_R1   : 3x3 weighted pass 1 for row k+1        -> r1_buf[(k+1)%3]
+//        S_R2   : 3x3 weighted pass 2 for row k          -> r2_buf, and the
+//                 forward left-nearest scan for row k   -> left_buf
+//        S_BWD  : backward right-nearest scan + fallback -> fill_ring[k%4]
+//      A pass only reads the previous pass' buffers, so each pass is
+//      globally synchronous: a pixel filled in pass 1 is never used by
+//      another pixel of pass 1 (it is only visible to pass 2 through
+//      r1_buf).  FALLBACK uses the pass-2 valid/value (r2_buf) as its
+//      definition; FILL_MODE only affects this residual fallback.
+//   3. Output engine (per row, in raster order):
+//        - MEDIAN_EN=0: direct read of fill_ring[emit_row%4][emit_col].
+//        - MEDIAN_EN=1: 3x3 median of valid_filled neighbours reading
+//          fill_ring rows (4-slot ring), ~2 rows latency.
+//      The fill engine may overwrite a fill_ring slot only after the output
+//      engine has finished the row that was in that slot (ring safety
+//      condition), otherwise it stalls.
 //
 // Backpressure: output is a valid/ready stream.  If out_ready is low the
-// emitting engine freezes; flow control on the line buffers then stalls the
-// input writer (in_ready low), so no pixel is lost or duplicated.  A slot is
-// never overwritten while still needed by the median engine.
+// emitter freezes; the fill engine then stalls when fill_ring is full, and
+// the raw writer stalls via in_ready, so no pixel is lost or duplicated and
+// out_data/out_valid stay stable during a stall.  abort / frame_start clear
+// all pointers and state.
 //============================================================================
 module sgm_backend #(
     parameter int IMG_WIDTH             = 640,
@@ -63,6 +83,13 @@ module sgm_backend #(
 
     localparam int CLAMP_Q = (1 << (SUB_FRAC_BITS - 1));
 
+    // raw ring: 4 rows (row k-1..k+2 accessible while row k is processed)
+    // r1 ring : 3 rows (rows k-1,k,k+1 for pass 2)
+    // fill ring: 4 rows for the optional median / direct emitter
+    localparam int RAW_DEPTH = 4;
+    localparam int R1_DEPTH  = 3;
+    localparam int FILL_DEPTH = 4;
+
     logic cfg_subpix, cfg_fill, cfg_median, cfg_linear;
     assign cfg_subpix = backend_cfg[0];
     assign cfg_fill   = backend_cfg[1];
@@ -75,25 +102,36 @@ module sgm_backend #(
     logic                    backend_active;
     int                      wr_row, wr_col, rows_written;
 
-    logic [PRE_W-1:0]        pre_buf [0:1][0:IMG_WIDTH-1];
+    // raw pre-field ring buffer: {valid_raw, conf, disp_sub, disp_int}
+    logic [PRE_W-1:0]        pre_buf [0:RAW_DEPTH-1][0:IMG_WIDTH-1];
 
-    // fill engine
-    localparam logic [1:0] E_IDLE = 2'd0;
-    localparam logic [1:0] E_FWD  = 2'd1;
-    localparam logic [1:0] E_BWD  = 2'd2;
-    localparam logic [1:0] E_EMIT = 2'd3;
-    logic [1:0]              e_state;
-    int                      eng_row, fwd_col, bwd_col, emit_col;
+    // fill engine state
+    localparam logic [2:0] E_IDLE = 3'd0;
+    localparam logic [2:0] E_INIT = 3'd1;
+    localparam logic [2:0] E_R1   = 3'd2;
+    localparam logic [2:0] E_R2   = 3'd3;
+    localparam logic [2:0] E_BWD  = 3'd4;
+    logic [2:0]              e_state;
+    int                      eng_row, ecol, filled_rows;
+
+    // pass-1 ring: {valid, val[15:0], pre[40:0]}
+    logic [OUT_BUF_W-1:0]    r1_buf [0:R1_DEPTH-1][0:IMG_WIDTH-1];
+    // pass-2 row (same layout) and forward left-nearest entries
+    logic [OUT_BUF_W-1:0]    r2_buf [0:IMG_WIDTH-1];
+    logic [27:0]             left_buf [0:IMG_WIDTH-1];
+    // filled rows ring: {disp_final[15:0], valid_filled, pre[40:0]}
+    logic [OUT_BUF_W-1:0]    fill_ring [0:FILL_DEPTH-1][0:IMG_WIDTH-1];
+
+    // fill engine scan state
     logic                    has_left, has_right;
     logic [15:0]             left_val, right_val;
     logic [11:0]             left_dist_prev, right_dist_prev;
-    logic [27:0]             left_buf [0:IMG_WIDTH-1];
-    logic [OUT_BUF_W-1:0]    out_buf  [0:IMG_WIDTH-1];
 
-    // median engine
+    // direct emitter (MEDIAN_EN=0)
+    int                      emit_row, emit_col;
+    // median engine (MEDIAN_EN=1)
     logic                    med_run;
-    int                      med_row, med_col, med_rows_written;
-    logic [OUT_BUF_W-1:0]    med_buf [0:3][0:IMG_WIDTH-1];
+    int                      med_row, med_col;
 
     // input pre-computation
     logic [PRE_W-1:0]        in_pre;
@@ -185,13 +223,13 @@ module sgm_backend #(
     end
 
     // ------------------------------------------------------------------
-    // Input writer: accept core pixels into the 2-bank line buffer.
-    // Row k may be written while the fill engine still processes row k-1;
-    // row k uses the bank of row k%2, so the engine must have finished
-    // row k-2 (eng_row >= k-1), i.e. wr_row <= eng_row + 1.
+    // Input writer: accept core pixels into the 4-row raw ring.
+    // The fill engine (iteration k) needs raw rows k, k+1, k+2 for pass 1
+    // of row k+1; row k+3 (next slot) may be written concurrently.  Writing
+    // row k+4 would overwrite raw row k, so wr_row <= eng_row + 3.
     // ------------------------------------------------------------------
     assign in_ready = backend_active && (wr_row < IMG_HEIGHT) &&
-                      (wr_row <= (eng_row + 1)) && !abort;
+                      (wr_row <= (eng_row + 3)) && !abort;
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -210,7 +248,7 @@ module sgm_backend #(
             wr_col         <= 0;
             rows_written   <= 0;
         end else if (in_valid && in_ready) begin
-            pre_buf[wr_row % 2][wr_col] <= in_pre;
+            pre_buf[wr_row % RAW_DEPTH][wr_col] <= in_pre;
             if (wr_col == IMG_WIDTH - 1) begin
                 wr_col       <= 0;
                 wr_row       <= wr_row + 1;
@@ -222,96 +260,231 @@ module sgm_backend #(
     end
 
     // ------------------------------------------------------------------
-    // Fill engine combinational helpers
+    // Pass 1 (3x3 distance-weighted interpolation) combinational.
+    // Row j = 0 during E_INIT, j = eng_row+1 during E_R1.  Reads only the
+    // raw ring (original disp_sub / valid_raw), so each pass is synchronous.
     // ------------------------------------------------------------------
-    logic [PRE_W-1:0]     fwd_pre, bwd_pre;
-    logic                 fwd_valid_cur, bwd_valid_cur;
-    logic [15:0]          fwd_sub_cur, bwd_sub_cur;
-    logic [11:0]          fwd_dL, bwd_dL, bwd_dR;
-    logic [27:0]          fwd_left_entry, bwd_left_entry;
-    logic [15:0]          bwd_left_val, bwd_right_val;
-    logic                 bwd_left_avail, bwd_right_avail;
-    logic [15:0]          bwd_df;
-    logic                 bwd_vf;
-    int                   lv_i, rv_i, dl_i, dr_i, lin_num_i, lin_den_i, lin_q_i;
+    int   r1_j, r1_need, r1_dri, r1_dci, r1_rri, r1_cci;
+    int   r1_num_i, r1_den_i, r1_w_i;
+    logic r1_rows_ok;
+    logic [PRE_W-1:0] r1_center_pre, r1_nb_pre;
+    logic [15:0] r1_val_out;
+    logic        r1_v_out;
+    logic [OUT_BUF_W-1:0] r1_entry;
 
     always_comb begin
-        fwd_pre = pre_buf[eng_row % 2][fwd_col];
-        fwd_valid_cur = fwd_pre[40];
-        fwd_sub_cur   = fwd_pre[31:16];
-        if (has_left)
-            fwd_dL = left_dist_prev + 12'd1;
+        if (e_state == E_INIT)
+            r1_j = 0;
         else
-            fwd_dL = 12'hFFF;
-        fwd_left_entry = {left_val, fwd_dL};
+            r1_j = eng_row + 1;
+
+        // need raw rows 0..min(j+1, H-1) complete
+        if ((r1_j + 2) < IMG_HEIGHT)
+            r1_need = r1_j + 2;
+        else
+            r1_need = IMG_HEIGHT;
+        r1_rows_ok = (rows_written >= r1_need);
+
+        r1_center_pre = pre_buf[r1_j % RAW_DEPTH][ecol];
+        r1_num_i = 0;
+        r1_den_i = 0;
+        r1_w_i = 0;
+        r1_v_out = 1'b0;
+        r1_val_out = 16'd0;
+        r1_entry = '0;
+        r1_nb_pre = '0;
+        r1_rri = 0;
+        r1_cci = 0;
+        for (r1_dri = -1; r1_dri <= 1; r1_dri = r1_dri + 1) begin
+            for (r1_dci = -1; r1_dci <= 1; r1_dci = r1_dci + 1) begin
+                if (!((r1_dri == 0) && (r1_dci == 0))) begin
+                    r1_rri = r1_j + r1_dri;
+                    r1_cci = ecol + r1_dci;
+                    if ((r1_rri >= 0) && (r1_rri < IMG_HEIGHT) &&
+                        (r1_cci >= 0) && (r1_cci < IMG_WIDTH)) begin
+                        r1_nb_pre = pre_buf[r1_rri % RAW_DEPTH][r1_cci];
+                        if (r1_nb_pre[40]) begin
+                            r1_w_i = ((r1_dri == 0) || (r1_dci == 0)) ? 2 : 1;
+                            r1_num_i = r1_num_i + r1_w_i * r1_nb_pre[31:16];
+                            r1_den_i = r1_den_i + r1_w_i;
+                        end
+                    end
+                end
+            end
+        end
+
+        if (r1_center_pre[40]) begin
+            r1_v_out   = 1'b1;
+            r1_val_out = r1_center_pre[31:16];
+        end else if (r1_den_i > 0) begin
+            r1_v_out   = 1'b1;
+            r1_val_out = (2*r1_num_i + r1_den_i) / (2*r1_den_i);
+        end else begin
+            r1_v_out   = 1'b0;
+            r1_val_out = 16'd0;
+        end
+        r1_entry = {r1_v_out, r1_val_out, r1_center_pre};
     end
 
+    // ------------------------------------------------------------------
+    // Pass 2 (3x3 distance-weighted interpolation) + forward left scan.
+    // Reads r1_buf rows k-1,k,k+1 only.  Produces r2_buf[ecol] and the
+    // left-nearest entry of the pass-2 valid mask for the residual fallback.
+    // ------------------------------------------------------------------
+    int   r2_dri, r2_dci, r2_rri, r2_cci;
+    int   r2_num_i, r2_den_i, r2_w_i;
+    logic [OUT_BUF_W-1:0] r2_center, r2_nb;
+    logic [15:0] r2_val_out;
+    logic        r2_v_out;
+    logic [OUT_BUF_W-1:0] r2_entry;
+    logic [11:0] r2_left_dL;
+    logic [27:0] r2_left_entry;
+
     always_comb begin
-        bwd_pre = pre_buf[eng_row % 2][bwd_col];
-        bwd_left_entry = left_buf[bwd_col];
-        bwd_valid_cur  = bwd_pre[40];
-        bwd_sub_cur    = bwd_pre[31:16];
-        bwd_dL         = bwd_left_entry[11:0];
-        bwd_left_val   = bwd_left_entry[27:12];
-        bwd_right_val  = right_val;
+        r2_center = r1_buf[eng_row % R1_DEPTH][ecol];
+        r2_num_i = 0;
+        r2_den_i = 0;
+        r2_w_i = 0;
+        r2_v_out = 1'b0;
+        r2_val_out = 16'd0;
+        r2_entry = '0;
+        r2_left_dL = 12'hFFF;
+        r2_left_entry = '0;
+        r2_nb = '0;
+        r2_rri = 0;
+        r2_cci = 0;
+        for (r2_dri = -1; r2_dri <= 1; r2_dri = r2_dri + 1) begin
+            for (r2_dci = -1; r2_dci <= 1; r2_dci = r2_dci + 1) begin
+                if (!((r2_dri == 0) && (r2_dci == 0))) begin
+                    r2_rri = eng_row + r2_dri;
+                    r2_cci = ecol + r2_dci;
+                    if ((r2_rri >= 0) && (r2_rri < IMG_HEIGHT) &&
+                        (r2_cci >= 0) && (r2_cci < IMG_WIDTH)) begin
+                        r2_nb = r1_buf[r2_rri % R1_DEPTH][r2_cci];
+                        if (r2_nb[57]) begin
+                            r2_w_i = ((r2_dri == 0) || (r2_dci == 0)) ? 2 : 1;
+                            r2_num_i = r2_num_i + r2_w_i * r2_nb[56:41];
+                            r2_den_i = r2_den_i + r2_w_i;
+                        end
+                    end
+                end
+            end
+        end
+
+        if (r2_center[57]) begin
+            r2_v_out   = 1'b1;
+            r2_val_out = r2_center[56:41];
+        end else if (r2_den_i > 0) begin
+            r2_v_out   = 1'b1;
+            r2_val_out = (2*r2_num_i + r2_den_i) / (2*r2_den_i);
+        end else begin
+            r2_v_out   = 1'b0;
+            r2_val_out = 16'd0;
+        end
+        r2_entry = {r2_v_out, r2_val_out, r2_center[40:0]};
+
+        if (has_left)
+            r2_left_dL = left_dist_prev + 12'd1;
+        else
+            r2_left_dL = 12'hFFF;
+        r2_left_entry = {left_val, r2_left_dL};
+    end
+
+    // ------------------------------------------------------------------
+    // Backward right scan + residual in-row fallback (SPEC 2.5 step 3).
+    // Operates on the pass-2 valid/value (r2_buf).  HOLE_FILL_EN=0 keeps
+    // valid_filled=valid_raw, disp_final=valid_raw?disp_sub:0.
+    // ------------------------------------------------------------------
+    logic [OUT_BUF_W-1:0] bwd_entry;
+    logic [27:0]          bwd_left;
+    logic [PRE_W-1:0]     bwd_pre;
+    logic                 bwd_r2v;
+    logic [15:0]          bwd_r2val, bwd_lval, bwd_rval;
+    logic [11:0]          bwd_dL, bwd_dR;
+    logic                 bwd_lavail, bwd_ravail;
+    logic [15:0]          bwd_df;
+    logic                 bwd_vf;
+    logic [OUT_BUF_W-1:0] bwd_fill_entry;
+    int                   bwd_lv_i, bwd_rv_i, bwd_dl_i, bwd_dr_i;
+    int                   bwd_num_i, bwd_den_i, bwd_q_i;
+
+    always_comb begin
+        bwd_entry = r2_buf[ecol];
+        bwd_pre   = bwd_entry[40:0];
+        bwd_r2v   = bwd_entry[57];
+        bwd_r2val = bwd_entry[56:41];
+        bwd_left  = left_buf[ecol];
+        bwd_lval  = bwd_left[27:12];
+        bwd_dL    = bwd_left[11:0];
+        bwd_rval  = right_val;
         if (has_right)
             bwd_dR = right_dist_prev + 12'd1;
         else
             bwd_dR = 12'hFFF;
 
-        bwd_left_avail  = (bwd_dL != 12'hFFF) &&
-                          ((fill_max_dist == 12'd0) || (bwd_dL <= fill_max_dist));
-        bwd_right_avail = has_right &&
-                          ((fill_max_dist == 12'd0) || (bwd_dR <= fill_max_dist));
+        bwd_lavail = (bwd_dL != 12'hFFF) &&
+                     ((fill_max_dist == 12'd0) || (bwd_dL <= fill_max_dist));
+        bwd_ravail = has_right &&
+                     ((fill_max_dist == 12'd0) || (bwd_dR <= fill_max_dist));
 
-        bwd_vf = 1'b0;
-        bwd_df = 16'd0;
-        lin_num_i = 0;
-        lin_den_i = 0;
-        lin_q_i   = 0;
-        lv_i = bwd_left_val;
-        rv_i = bwd_right_val;
-        dl_i = bwd_dL;
-        dr_i = bwd_dR;
+        bwd_vf    = 1'b0;
+        bwd_df    = 16'd0;
+        bwd_num_i = 0;
+        bwd_den_i = 0;
+        bwd_q_i   = 0;
+        bwd_lv_i  = bwd_lval;
+        bwd_rv_i  = bwd_rval;
+        bwd_dl_i  = bwd_dL;
+        bwd_dr_i  = bwd_dR;
 
-        if (bwd_valid_cur) begin
+        if (!cfg_fill) begin
+            // HOLE_FILL_EN=0: skip all filling (SPEC 2.5)
+            bwd_vf = bwd_pre[40];
+            bwd_df = bwd_pre[40] ? bwd_pre[31:16] : 16'd0;
+        end else if (bwd_r2v) begin
+            // pass-2 valid pixels keep their pass-2 value
             bwd_vf = 1'b1;
-            bwd_df = bwd_sub_cur;
-        end else if (!cfg_fill) begin
+            bwd_df = bwd_r2val;
+        end else if (!bwd_lavail && !bwd_ravail) begin
             bwd_vf = 1'b0;
             bwd_df = 16'd0;
-        end else if (!bwd_left_avail && !bwd_right_avail) begin
-            bwd_vf = 1'b0;
-            bwd_df = 16'd0;
-        end else if (bwd_left_avail && !bwd_right_avail) begin
+        end else if (bwd_lavail && !bwd_ravail) begin
             bwd_vf = 1'b1;
-            bwd_df = bwd_left_val;
-        end else if (!bwd_left_avail && bwd_right_avail) begin
+            bwd_df = bwd_lval;
+        end else if (!bwd_lavail && bwd_ravail) begin
             bwd_vf = 1'b1;
-            bwd_df = bwd_right_val;
+            bwd_df = bwd_rval;
         end else if (!cfg_linear) begin
             // nearest neighbour, tie goes to the left side
             bwd_vf = 1'b1;
             if (bwd_dL <= bwd_dR)
-                bwd_df = bwd_left_val;
+                bwd_df = bwd_lval;
             else
-                bwd_df = bwd_right_val;
+                bwd_df = bwd_rval;
         end else begin
-            // linear interpolation (Q12.4, integer rounding)
-            lin_num_i = lv_i * dr_i + rv_i * dl_i + ((dl_i + dr_i) >> 1);
-            lin_den_i = dl_i + dr_i;
-            lin_q_i   = lin_num_i / lin_den_i;
-            bwd_vf = 1'b1;
-            bwd_df = lin_q_i[15:0];
+            // linear interpolation (Q12.4, integer rounding, SPEC 2.5)
+            bwd_num_i = bwd_lv_i * bwd_dr_i + bwd_rv_i * bwd_dl_i +
+                        ((bwd_dl_i + bwd_dr_i) >> 1);
+            bwd_den_i = bwd_dl_i + bwd_dr_i;
+            bwd_q_i   = bwd_num_i / bwd_den_i;
+            bwd_vf    = 1'b1;
+            bwd_df    = bwd_q_i[15:0];
         end
+        bwd_fill_entry = {bwd_df, bwd_vf, bwd_pre};
     end
 
-    // median slot safety: slot for row eng_row is (eng_row % 4); the row it
-    // overwrites (eng_row-4) is no longer used once the median engine has
-    // completed output rows through eng_row-3, i.e. med_row >= eng_row-2.
-    logic med_slot_ok;
+    // fill_ring slot safety: the slot of row eng_row previously held row
+    // eng_row-4.  The consumer (median row or direct emit row) needs rows
+    // cons_row-1 .. cons_row+1, so row eng_row-4 is free once
+    // cons_row >= eng_row-2 (leaves one row of slack).
+    int   cons_row;
+    logic fill_slot_ok;
     always_comb begin
-        med_slot_ok = (eng_row < 4) || (med_row >= (eng_row - 2));
+        if (cfg_median)
+            cons_row = med_row;
+        else
+            cons_row = emit_row;
+        fill_slot_ok = (eng_row < FILL_DEPTH) || (cons_row >= (eng_row - 2));
     end
 
     // ------------------------------------------------------------------
@@ -321,111 +494,129 @@ module sgm_backend #(
         if (!rst_n) begin
             e_state         <= E_IDLE;
             eng_row         <= 0;
-            fwd_col         <= 0;
-            bwd_col         <= 0;
-            emit_col        <= 0;
+            ecol            <= 0;
+            filled_rows     <= 0;
             has_left        <= 1'b0;
             has_right       <= 1'b0;
             left_val        <= 16'd0;
             right_val       <= 16'd0;
             left_dist_prev  <= 12'd0;
             right_dist_prev <= 12'd0;
-            med_rows_written <= 0;
         end else if (abort) begin
             e_state         <= E_IDLE;
             eng_row         <= 0;
-            fwd_col         <= 0;
-            bwd_col         <= 0;
-            emit_col        <= 0;
+            ecol            <= 0;
+            filled_rows     <= 0;
             has_left        <= 1'b0;
             has_right       <= 1'b0;
             left_val        <= 16'd0;
             right_val       <= 16'd0;
             left_dist_prev  <= 12'd0;
             right_dist_prev <= 12'd0;
-            med_rows_written <= 0;
         end else if (frame_start) begin
-            e_state         <= E_IDLE;
+            e_state         <= E_INIT;
             eng_row         <= 0;
-            fwd_col         <= 0;
-            bwd_col         <= 0;
-            emit_col        <= 0;
+            ecol            <= 0;
+            filled_rows     <= 0;
             has_left        <= 1'b0;
             has_right       <= 1'b0;
             left_val        <= 16'd0;
             right_val       <= 16'd0;
             left_dist_prev  <= 12'd0;
             right_dist_prev <= 12'd0;
-            med_rows_written <= 0;
         end else begin
             case (e_state)
                 E_IDLE: begin
-                    if ((eng_row < rows_written) && (eng_row < IMG_HEIGHT)) begin
-                        e_state        <= E_FWD;
-                        fwd_col        <= 0;
-                        has_left       <= 1'b0;
-                        left_val       <= 16'd0;
-                        left_dist_prev <= 12'd0;
+                    // frame finished; emitters drain remaining rows
+                end
+                E_INIT: begin
+                    // pass 1 for row 0 -> r1_buf[0]
+                    if (r1_rows_ok) begin
+                        r1_buf[0][ecol] <= r1_entry;
+                        if (ecol == IMG_WIDTH - 1) begin
+                            eng_row <= 0;
+                            ecol    <= 0;
+                            if (IMG_HEIGHT > 1) begin
+                                e_state <= E_R1;
+                            end else begin
+                                e_state        <= E_R2;
+                                has_left       <= 1'b0;
+                                left_val       <= 16'd0;
+                                left_dist_prev <= 12'd0;
+                            end
+                        end else begin
+                            ecol <= ecol + 1;
+                        end
                     end
                 end
-                E_FWD: begin
-                    left_buf[fwd_col] <= fwd_left_entry;
-                    if (fwd_valid_cur) begin
+                E_R1: begin
+                    // pass 1 for row eng_row+1 -> r1_buf[(eng_row+1)%3]
+                    if (r1_rows_ok) begin
+                        r1_buf[(eng_row + 1) % R1_DEPTH][ecol] <= r1_entry;
+                        if (ecol == IMG_WIDTH - 1) begin
+                            e_state        <= E_R2;
+                            ecol           <= 0;
+                            has_left       <= 1'b0;
+                            left_val       <= 16'd0;
+                            left_dist_prev <= 12'd0;
+                        end else begin
+                            ecol <= ecol + 1;
+                        end
+                    end
+                end
+                E_R2: begin
+                    // pass 2 for row eng_row -> r2_buf + forward left scan
+                    r2_buf[ecol]   <= r2_entry;
+                    left_buf[ecol] <= r2_left_entry;
+                    if (r2_v_out) begin
                         has_left       <= 1'b1;
-                        left_val       <= fwd_sub_cur;
+                        left_val       <= r2_val_out;
                         left_dist_prev <= 12'd0;
                     end else if (has_left) begin
                         left_dist_prev <= left_dist_prev + 12'd1;
                     end
-                    if (fwd_col == IMG_WIDTH - 1) begin
+                    if (ecol == IMG_WIDTH - 1) begin
                         e_state         <= E_BWD;
-                        bwd_col         <= IMG_WIDTH - 1;
+                        ecol            <= IMG_WIDTH - 1;
                         has_right       <= 1'b0;
                         right_val       <= 16'd0;
                         right_dist_prev <= 12'd0;
                     end else begin
-                        fwd_col <= fwd_col + 1;
+                        ecol <= ecol + 1;
                     end
                 end
                 E_BWD: begin
-                    out_buf[bwd_col] <= {bwd_df, bwd_vf, bwd_pre};
-                    if (bwd_valid_cur) begin
-                        has_right       <= 1'b1;
-                        right_val       <= bwd_sub_cur;
-                        right_dist_prev <= 12'd0;
-                    end else if (has_right) begin
-                        right_dist_prev <= right_dist_prev + 12'd1;
-                    end
-                    if (bwd_col == 0) begin
-                        e_state  <= E_EMIT;
-                        emit_col <= 0;
-                    end else begin
-                        bwd_col <= bwd_col - 1;
-                    end
-                end
-                E_EMIT: begin
-                    if (cfg_median) begin
-                        if (med_slot_ok) begin
-                            med_buf[eng_row % 4][emit_col] <= out_buf[emit_col];
-                            if (emit_col == IMG_WIDTH - 1) begin
-                                e_state          <= E_IDLE;
-                                eng_row          <= eng_row + 1;
-                                med_rows_written <= med_rows_written + 1;
-                                emit_col         <= 0;
-                            end else begin
-                                emit_col <= emit_col + 1;
-                            end
+                    // backward right scan + fallback for row eng_row
+                    if (fill_slot_ok) begin
+                        fill_ring[eng_row % FILL_DEPTH][ecol] <= bwd_fill_entry;
+                        if (bwd_r2v) begin
+                            has_right       <= 1'b1;
+                            right_val       <= bwd_r2val;
+                            right_dist_prev <= 12'd0;
+                        end else if (has_right) begin
+                            right_dist_prev <= right_dist_prev + 12'd1;
                         end
-                    end else begin
-                        if (out_valid && out_ready) begin
-                            if (emit_col == IMG_WIDTH - 1) begin
-                                e_state          <= E_IDLE;
-                                eng_row          <= eng_row + 1;
-                                med_rows_written <= med_rows_written + 1;
-                                emit_col         <= 0;
+                        if (ecol == 0) begin
+                            filled_rows <= eng_row + 1;
+                            if ((eng_row + 1) >= IMG_HEIGHT) begin
+                                e_state <= E_IDLE;
+                                eng_row <= IMG_HEIGHT;
+                                ecol    <= 0;
                             end else begin
-                                emit_col <= emit_col + 1;
+                                eng_row <= eng_row + 1;
+                                if ((eng_row + 2) < IMG_HEIGHT) begin
+                                    e_state <= E_R1;
+                                    ecol    <= 0;
+                                end else begin
+                                    e_state        <= E_R2;
+                                    ecol           <= 0;
+                                    has_left       <= 1'b0;
+                                    left_val       <= 16'd0;
+                                    left_dist_prev <= 12'd0;
+                                end
                             end
+                        end else begin
+                            ecol <= ecol - 1;
                         end
                     end
                 end
@@ -435,17 +626,50 @@ module sgm_backend #(
     end
 
     // ------------------------------------------------------------------
-    // Median engine
+    // Direct output emitter (MEDIAN_EN=0): reads fill_ring in raster order.
     // ------------------------------------------------------------------
-    int     need_row_i;
-    logic   med_start_ok;
+    logic direct_valid;
+    logic [OUT_BUF_W-1:0] direct_entry;
+    always_comb begin
+        direct_valid = (emit_row < IMG_HEIGHT) && (filled_rows > emit_row);
+        direct_entry = fill_ring[emit_row % FILL_DEPTH][emit_col];
+    end
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            emit_row <= 0;
+            emit_col <= 0;
+        end else if (abort) begin
+            emit_row <= 0;
+            emit_col <= 0;
+        end else if (frame_start) begin
+            emit_row <= 0;
+            emit_col <= 0;
+        end else if (!cfg_median) begin
+            if (direct_valid && out_ready) begin
+                if (emit_col == IMG_WIDTH - 1) begin
+                    emit_col <= 0;
+                    emit_row <= emit_row + 1;
+                end else begin
+                    emit_col <= emit_col + 1;
+                end
+            end
+        end
+    end
+
+    // ------------------------------------------------------------------
+    // Median engine (MEDIAN_EN=1): 3x3 median of valid_filled neighbours
+    // read from the fill_ring rows (4-slot ring), ~2 rows latency.
+    // ------------------------------------------------------------------
+    int   need_row_i;
+    logic med_start_ok;
     always_comb begin
         if ((med_row + 1) < IMG_HEIGHT)
             need_row_i = med_row + 1;
         else
             need_row_i = IMG_HEIGHT - 1;
         med_start_ok = cfg_median && (med_row < IMG_HEIGHT) &&
-                       (med_rows_written > need_row_i);
+                       (filled_rows > need_row_i);
     end
 
     logic [63:0] med_word;
@@ -473,7 +697,7 @@ module sgm_backend #(
                 mcc = med_col + mdc;
                 if ((mrr >= 0) && (mrr < IMG_HEIGHT) &&
                     (mcc >= 0) && (mcc < IMG_WIDTH)) begin
-                    mentry = med_buf[mrr % 4][mcc];
+                    mentry = fill_ring[mrr % FILL_DEPTH][mcc];
                     if (mentry[41]) begin
                         mvals[mn] = mentry[57:42];
                         mn = mn + 1;
@@ -504,7 +728,7 @@ module sgm_backend #(
             med_avg = {1'b0, msorted[(mn/2)-1]} + {1'b0, msorted[mn/2]} + 17'd1;
             med_df = med_avg[16:1];
         end
-        mentry = med_buf[med_row % 4][med_col];
+        mentry = fill_ring[med_row % FILL_DEPTH][med_col];
         med_word = {med_df, 6'b0, med_vf, mentry[40:0]};
     end
 
@@ -549,8 +773,8 @@ module sgm_backend #(
             out_valid = med_run;
             out_data  = med_word;
         end else begin
-            out_valid = (e_state == E_EMIT);
-            out_data  = {out_buf[emit_col][57:42], 6'b0, out_buf[emit_col][41:0]};
+            out_valid = direct_valid;
+            out_data  = {direct_entry[57:42], 6'b0, direct_entry[41:0]};
         end
     end
 

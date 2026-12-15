@@ -1,5 +1,5 @@
 function R = sgm_backend_ref(Ssum, cfg)
-% SGM_BACKEND_REF  Integer-exact backend reference (SPEC_backend_axi_sv 2.3-2.6).
+% SGM_BACKEND_REF  Integer-exact backend reference (SPEC_backend_axi_sv v0.3 2.3-2.6).
 %   R = SGM_BACKEND_REF(Ssum, cfg)
 %   Ssum : H x W x D aggregate SGM cost (uint32 or exact-integer double)
 %   cfg  : struct with fields
@@ -7,12 +7,29 @@ function R = sgm_backend_ref(Ssum, cfg)
 %            conf_thresh     CONF_THRESH, 8-bit, default 8
 %            backend_cfg     BACKEND_CFG 4-bit, default 4'b0011
 %                            [0] SUBPIXEL_EN [1] HOLE_FILL_EN
-%                            [2] MEDIAN_EN    [3] FILL_MODE (0 nearest,1 linear)
+%                            [2] MEDIAN_EN    [3] FILL_MODE (0 nearest,1 linear;
+%                            residual row fallback only, after the 3x3 passes)
 %            fill_max_dist   FILL_MAX_DIST, 0 = whole row (default 0)
 %            sub_frac_bits   SUB_FRAC_BITS, default 4
+%            fill_passes     FILL_PASSES, number of global synchronous 3x3
+%                            distance-weighted fill rounds (default 2)
 %   Returns struct R with H x W fields:
 %     disp_int uint16, confidence uint8, valid_raw logical,
-%     disp_sub uint16, disp_final uint16, valid_filled logical
+%     disp_sub uint16, disp_final uint16, valid_filled logical,
+%     valid_after_passes logical (after the 3x3 rounds, before row fallback)
+%
+%   HOLE_FILL_EN=1 algorithm (SPEC 2.5):
+%     1) cur_val=disp_sub, cur_valid=valid_raw.
+%     2) FILL_PASSES (=2) global synchronous 3x3 rounds.  Pixels with
+%        cur_valid=1 keep cur_val.  Otherwise, 8 neighbours with
+%        cur_valid=1 are summed with weights orthogonal=2, diagonal=1
+%        (kernel [1 2 1;2 0 2;1 2 1], centre excluded, out-of-frame
+%        ignored).  den>0: next_val=floor((2*num+den)/(2*den)),
+%        next_valid=1; den=0: next_val=0, next_valid=0.  All pixels in a
+%        round use the previous round's cur state (no in-round chaining).
+%     3) Row fallback for pixels still invalid after the rounds: nearest
+%        valid in the row (left/right), FILL_MAX_DIST limit, FILL_MODE=0
+%        nearest (tie -> left), FILL_MODE=1 linear rounded half up.
 %
 % All arithmetic is integer (int64) - no floating point is used for any
 % value, so the result is bit-exact against the RTL integer rules.
@@ -30,6 +47,8 @@ fill_max_dist = 0;
 if isfield(cfg,'fill_max_dist'), fill_max_dist = cfg.fill_max_dist; end
 sub_frac_bits = 4;
 if isfield(cfg,'sub_frac_bits'), sub_frac_bits = cfg.sub_frac_bits; end
+fill_passes = 2;
+if isfield(cfg,'fill_passes') && ~isempty(cfg.fill_passes), fill_passes = cfg.fill_passes; end
 
 subpixel_en = bitand(backend_cfg, 1) ~= 0;
 hole_en     = bitand(backend_cfg, 2) ~= 0;
@@ -95,13 +114,55 @@ disp_sub = min(max(disp_sub, 0), (D-1)*Q);
 % ------------------------------ hole filling ----------------------------
 disp_final = zeros(H, W, 'int64');
 valid_filled = false(H, W);
+valid_after_passes = logical(valid_raw);
 if ~hole_en
     disp_final(valid_raw) = disp_sub(valid_raw);
     valid_filled = valid_raw;
 else
+    % -------- steps 1-2: FILL_PASSES global 3x3 weighted rounds --------
+    % Kernel weights: orthogonal = 2, diagonal = 1, centre excluded.
+    offs = [-1 -1 1; -1 0 2; -1 1 1; 0 -1 2; 0 1 2; ...
+             1 -1 1;  1 0 2; 1  1 1];
+    cur_val = disp_sub;
+    cur_valid = valid_raw;
+    for pass = 1:fill_passes
+        num = zeros(H, W, 'int64');
+        den = zeros(H, W, 'int64');
+        for k = 1:size(offs,1)
+            dr = offs(k,1);  dc = offs(k,2);  w = offs(k,3);
+            if dr < 0
+                rd = 2:H;  rs = 1:H-1;
+            elseif dr > 0
+                rd = 1:H-1;  rs = 2:H;
+            else
+                rd = 1:H;  rs = 1:H;
+            end
+            if dc < 0
+                cd = 2:W;  cs = 1:W-1;
+            elseif dc > 0
+                cd = 1:W-1;  cs = 2:W;
+            else
+                cd = 1:W;  cs = 1:W;
+            end
+            vm = int64(cur_valid(rs, cs));
+            num(rd, cd) = num(rd, cd) + int64(w) * cur_val(rs, cs) .* vm;
+            den(rd, cd) = den(rd, cd) + int64(w) * vm;
+        end
+        next_val = zeros(H, W, 'int64');
+        next_valid = cur_valid;
+        has = den > 0;
+        next_val(has) = idivide(2*num(has) + den(has), 2*den(has), 'floor');
+        next_val(cur_valid) = cur_val(cur_valid);
+        next_valid(has) = true;
+        cur_val = next_val;
+        cur_valid = next_valid;
+    end
+    valid_after_passes = logical(cur_valid);
+
+    % -------- step 3: row-wise fallback for residual holes ---------------
     for r = 1:H
-        rowValid = valid_raw(r, :);
-        rowSub = disp_sub(r, :);
+        rowValid = cur_valid(r, :);
+        rowSub = cur_val(r, :);
         % nearest valid strictly to the left / right (row local scan)
         dL = inf(1, W);  vL = zeros(1, W, 'int64');
         dR = inf(1, W);  vR = zeros(1, W, 'int64');
@@ -205,7 +266,8 @@ R.disp_final   = uint16(disp_final);
 R.valid_filled = logical(valid_filled);
 R.cfg          = struct('D', D, 'conf_thresh', conf_thresh, ...
     'backend_cfg', backend_cfg, 'fill_max_dist', fill_max_dist, ...
-    'sub_frac_bits', sub_frac_bits, ...
+    'sub_frac_bits', sub_frac_bits, 'fill_passes', fill_passes, ...
     'subpixel_en', subpixel_en, 'hole_fill_en', hole_en, ...
     'median_en', median_en, 'fill_mode', fill_mode);
+R.valid_after_passes = valid_after_passes;
 end
