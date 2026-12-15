@@ -36,7 +36,7 @@ rm -f "$LOGS"/*.log
 # ---------------------------------------------------------------------------
 # stage sources (our files only) and needed vectors into the scratch dir
 # ---------------------------------------------------------------------------
-for f in sgm_pkg.sv sdp_ram.sv census_5x5_stream.sv sgm_core.sv sgm_backend.sv sgm_datapath.sv sgm_new_4.sv; do
+for f in sgm_pkg.sv sdp_ram.sv census_5x5_stream.sv census_5x5_stream_fpga.sv sgm_core.sv sgm_backend.sv sgm_backend_fpga.sv sgm_pango_ram_sim.sv sgm_datapath.sv sgm_new_4.sv; do
     cp "$SRC/RTL/$f" "$BUILD/RTL/$f"
 done
 cp "$HERE/sim_datapath.cpp" "$HERE/sim_new4.cpp" "$HERE/sim_census.cpp" "$HERE/ref_model.py" "$BUILD/Bench/datapath/"
@@ -86,8 +86,9 @@ build_dp() {
             --exe --build -j 4 \
             "$ROOT/Bench/datapath/sim_datapath.cpp" \
             "$ROOT/RTL/sdp_ram.sv" "$ROOT/RTL/sgm_core.sv" \
-            "$ROOT/RTL/census_5x5_stream.sv" "$ROOT/RTL/sgm_backend.sv" \
-            "$ROOT/RTL/sgm_datapath.sv" > "$LOGS/build_dp_$name.log" 2>&1; then
+            "$ROOT/RTL/census_5x5_stream.sv" "$ROOT/RTL/census_5x5_stream_fpga.sv" \
+            "$ROOT/RTL/sgm_backend.sv" "$ROOT/RTL/sgm_backend_fpga.sv" \
+            "$ROOT/RTL/sgm_pango_ram_sim.sv" "$ROOT/RTL/sgm_datapath.sv" > "$LOGS/build_dp_$name.log" 2>&1; then
             return 0
         fi
     done
@@ -282,7 +283,8 @@ grep -v "sorry: constant selects" "$LOGS/icarus_compile.log" > "$LOGS/tmp.log" 2
 mv "$LOGS/tmp.log" "$LOGS/icarus_compile.log"
 if iverilog -g2012 -o "$ROOT/icarus_dp.vvp" \
     "$ROOT/RTL/sdp_ram.sv" "$ROOT/RTL/sgm_core.sv" "$ROOT/RTL/census_5x5_stream.sv" \
-    "$ROOT/RTL/sgm_backend.sv" "$ROOT/RTL/sgm_datapath.sv" > "$LOGS/icarus_dp_compile.log" 2>&1; then
+    "$ROOT/RTL/census_5x5_stream_fpga.sv" "$ROOT/RTL/sgm_backend_fpga.sv" \
+    "$ROOT/RTL/sgm_pango_ram_sim.sv" "$ROOT/RTL/sgm_backend.sv" "$ROOT/RTL/sgm_datapath.sv" > "$LOGS/icarus_dp_compile.log" 2>&1; then
     PASS=$((PASS + 1)); echo "PASS  icarus_datapath_compile" >> "$LOGS/summary.log"
 else
     FAIL=$((FAIL + 1)); echo "FAIL  icarus_datapath_compile" >> "$LOGS/summary.log"
@@ -304,8 +306,8 @@ grep -E "mismatching|pixels captured|RESULT" "$LOGS/icarus_algo.log" | sed 's/^/
 echo "=== Verilator lint ==="
 verilator --lint-only -Wall -Wno-fatal -Wno-DECLFILENAME \
     --top-module sgm_datapath RTL/sgm_pkg.sv RTL/sdp_ram.sv \
-    RTL/census_5x5_stream.sv RTL/sgm_core.sv RTL/sgm_backend.sv \
-    RTL/sgm_datapath.sv > "$LOGS/lint_datapath.log" 2>&1 || true
+    RTL/census_5x5_stream.sv RTL/census_5x5_stream_fpga.sv RTL/sgm_core.sv RTL/sgm_backend.sv \
+    RTL/sgm_backend_fpga.sv RTL/sgm_pango_ram_sim.sv RTL/sgm_datapath.sv > "$LOGS/lint_datapath.log" 2>&1 || true
 verilator --lint-only -Wall -Wno-fatal -Wno-DECLFILENAME \
     --top-module sgm_new_4 RTL/sgm_pkg.sv RTL/sdp_ram.sv \
     RTL/sgm_core.sv RTL/sgm_new_4.sv > "$LOGS/lint_wrapper.log" 2>&1 || true

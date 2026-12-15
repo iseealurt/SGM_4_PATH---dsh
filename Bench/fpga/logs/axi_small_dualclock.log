@@ -1,0 +1,25 @@
+== SGM AXI regression ==  mode=small  root=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh
+== work dir: /tmp/sgm_axi.3uRhD8
+-- building small (W=32 H=12 real) --
+   built /tmp/sgm_axi.3uRhD8/obj_small/Vsgm_top
+-- running small (32x12) real-datapath regression --
+[TEST] AXI4-Lite CSR: reset defaults / RW / WSTRB / RO / errors / AW-W order
+[TEST] START / BUSY / START-while-busy / ABORT / SOFT_RESET
+[TEST] AXI4-Full illegal AW / AR responses, W-before-AW, WLAST errors
+[TEST] WSTRB error during active frame -> SLVERR + ERR_PROTOCOL, then ABORT
+[TEST] DONE/BUSY/FRAME_COUNT timing at the final R-channel handshake
+[TEST] golden frame 'small' pix=/tmp/sgm_axi.3uRhD8/data/small_pix.hex exp=/tmp/sgm_axi.3uRhD8/data/small_exp_out.hex
+[small] pixels=384 exact_word_mismatch=0
+[small] mismatches: disp_int=0 confidence=0 valid_raw=0 valid_filled=0 reserved_nonzero=0
+[small] disp_sub  : MAE=0.000000 LSB max=0 LSB (>2 count=0) RMS=0.000000
+[small] disp_final: MAE=0.000000 LSB max=0 LSB (>1 count=0, ratio=0.0000%) RMS=0.000000
+[small] frame cycles (START write -> golden compare): 24706 (64.3385 cycles/pixel)
+[TEST] golden frame 'small_sequential' pix=/tmp/sgm_axi.3uRhD8/data/small_pix.hex exp=/tmp/sgm_axi.3uRhD8/data/small_exp_out.hex
+[small_sequential] pixels=384 exact_word_mismatch=0
+[small_sequential] mismatches: disp_int=0 confidence=0 valid_raw=0 valid_filled=0 reserved_nonzero=0
+[small_sequential] disp_sub  : MAE=0.000000 LSB max=0 LSB (>2 count=0) RMS=0.000000
+[small_sequential] disp_final: MAE=0.000000 LSB max=0 LSB (>1 count=0, ratio=0.0000%) RMS=0.000000
+[small_sequential] frame cycles (START write -> golden compare): 24709 (64.3464 cycles/pixel)
+Scenario summary: cycles=75394 checks=276 failures=0
+Coverage: aw_stall=1012 w_stall=0 ar_stall=46414 r_stall=672 b_stall=9 axil_b_stall=0 axil_r_stall=0 aw_total=45 w_total=1192 b_total=45 r_total=1190
+RESULT: PASS

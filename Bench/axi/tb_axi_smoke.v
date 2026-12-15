@@ -14,8 +14,10 @@ module tb_axi_smoke;
   localparam int H = 12;
 
   logic aclk = 0;
+  logic sgm_clk = 0;
   logic aresetn = 0;
   always #5 aclk = ~aclk;
+  always #30 sgm_clk = ~sgm_clk;
 
   // AXI4-Full
   logic [3:0]  awid = 0, arid = 0;
@@ -52,7 +54,7 @@ module tb_axi_smoke;
     .AXI_ADDR_WIDTH(32), .AXI_DATA_WIDTH(64), .AXI_ID_WIDTH(4),
     .AXIL_ADDR_WIDTH(8), .CONF_THRESH_DEFAULT(8)
   ) dut (
-    .aclk(aclk), .aresetn(aresetn),
+    .aclk(aclk), .aresetn(aresetn), .sgm_clk(sgm_clk),
     .s_axi_awid(awid), .s_axi_awaddr(awaddr), .s_axi_awlen(awlen),
     .s_axi_awsize(awsize), .s_axi_awburst(awburst), .s_axi_awlock(awlock),
     .s_axi_awcache(awcache), .s_axi_awprot(awprot), .s_axi_awqos(awqos),

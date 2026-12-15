@@ -45,6 +45,7 @@
 // ============================================================================
 static Vsgm_top* dut = nullptr;
 static uint64_t g_cycle = 0;
+static int g_sgm_clk_div = 0;
 static uint64_t g_max_cycles = 40000000ULL;
 static int g_fail = 0;
 static long g_checks = 0;
@@ -656,6 +657,13 @@ static void do_cycle() {
     dut->aclk = 0;
     dut->eval();
     g_cycle++;
+    // Independent SGM core clock: one full sgm_clk period every 6 aclk cycles.
+    g_sgm_clk_div++;
+    if (g_sgm_clk_div >= 6) {
+        g_sgm_clk_div = 0;
+        dut->sgm_clk = !dut->sgm_clk;
+        dut->eval();
+    }
 }
 
 static void run_scheduler() {
@@ -1963,6 +1971,7 @@ static void controller_task() {
 // ============================================================================
 static void init_dut_inputs() {
     dut->aclk = 0;
+    dut->sgm_clk = 0;
     dut->aresetn = 0;
     // AXI4-Full
     dut->s_axi_awid = 0; dut->s_axi_awaddr = 0; dut->s_axi_awlen = 0;
@@ -1987,10 +1996,15 @@ static void init_dut_inputs() {
 static void reset_dut(int cycles) {
     dut->aresetn = 0;
     dut->aclk = 0;
+    dut->sgm_clk = 0;
     dut->eval();
     for (int i = 0; i < cycles; i++) {
         dut->aclk = 1; dut->eval();
         dut->aclk = 0; dut->eval();
+        if ((i % 3) == 2) {
+            dut->sgm_clk = !dut->sgm_clk;
+            dut->eval();
+        }
     }
     dut->aresetn = 1;
     dut->eval();

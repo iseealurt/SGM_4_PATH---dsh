@@ -83,10 +83,10 @@ module sgm_core #(
 );
 
     localparam int TOTAL = IMG_WIDTH * IMG_HEIGHT;
-    localparam logic [LR_WIDTH-1:0]   INVALID_LR   = LR_WIDTH'(SGM_INVALID_COST);
-    localparam logic [LR_WIDTH-1:0]   P1_LR        = LR_WIDTH'(SGM_P1);
-    localparam logic [LR_WIDTH-1:0]   P2_LR        = LR_WIDTH'(SGM_P2);
-    localparam logic [COST_WIDTH-1:0] INVALID_COST = COST_WIDTH'(SGM_INVALID_COST);
+    localparam logic [LR_WIDTH-1:0]   INVALID_LR   = SGM_INVALID_COST;
+    localparam logic [LR_WIDTH-1:0]   P1_LR        = SGM_P1;
+    localparam logic [LR_WIDTH-1:0]   P2_LR        = SGM_P2;
+    localparam logic [COST_WIDTH-1:0] INVALID_COST = SGM_INVALID_COST;
 
     localparam logic [1:0] S_WAIT = 2'd0;
     localparam logic [1:0] S_READ = 2'd1;
@@ -208,8 +208,8 @@ module sgm_core #(
 
     always_comb begin
         // write bank = current row parity; read bank = previous row parity
-        rd_off_int = ((p_row % 2) != 0) ? 0 : IMG_WIDTH;
-        wr_off_int = ((p_row % 2) != 0) ? IMG_WIDTH : 0;
+        rd_off_int = (p_row[0] != 1'b0) ? 0 : IMG_WIDTH;
+        wr_off_int = (p_row[0] != 1'b0) ? IMG_WIDTH : 0;
 
         if (p_col > 0)
             rd_addr1_int = rd_off_int + p_col - 1;

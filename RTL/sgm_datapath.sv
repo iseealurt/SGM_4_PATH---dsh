@@ -27,6 +27,8 @@ module sgm_datapath #(
     parameter int SGM_P2                = 24,
     parameter int SGM_INVALID_COST      = 48,
     parameter int SUB_FRAC_BITS         = 4,
+    parameter int USE_FPGA_BACKEND      = 0,
+    parameter int USE_FPGA_CENSUS       = 0,
     localparam int D                    = (1 << MAX_MATCH_DEPTH_WIDTH),
     localparam int LR_MAX_VAL           = SGM_P2 * 2,
     localparam int LR_WIDTH             = $clog2(LR_MAX_VAL) + 1,
@@ -86,22 +88,43 @@ module sgm_datapath #(
         in_ready        = active && (in_count < TOTAL) && census_in_ready && !abort;
     end
 
-    census_5x5_stream #(
-        .IMG_WIDTH  (IMG_WIDTH ),
-        .IMG_HEIGHT (IMG_HEIGHT)
-    ) u_census (
-        .clk          (clk),
-        .rst_n        (rst_n),
-        .frame_start  (frame_start_pulse),
-        .abort        (abort),
-        .in_valid     (census_in_valid),
-        .in_ready     (census_in_ready),
-        .in_data      (in_data),
-        .out_valid    (census_out_valid),
-        .out_ready    (census_out_ready),
-        .out_l_census (census_l),
-        .out_r_census (census_r)
-    );
+    generate
+        if (USE_FPGA_CENSUS) begin : g_fpga_census
+            census_5x5_stream_fpga #(
+                .IMG_WIDTH  (IMG_WIDTH ),
+                .IMG_HEIGHT (IMG_HEIGHT)
+            ) u_census (
+                .clk          (clk),
+                .rst_n        (rst_n),
+                .frame_start  (frame_start_pulse),
+                .abort        (abort),
+                .in_valid     (census_in_valid),
+                .in_ready     (census_in_ready),
+                .in_data      (in_data),
+                .out_valid    (census_out_valid),
+                .out_ready    (census_out_ready),
+                .out_l_census (census_l),
+                .out_r_census (census_r)
+            );
+        end else begin : g_be_census
+            census_5x5_stream #(
+                .IMG_WIDTH  (IMG_WIDTH ),
+                .IMG_HEIGHT (IMG_HEIGHT)
+            ) u_census (
+                .clk          (clk),
+                .rst_n        (rst_n),
+                .frame_start  (frame_start_pulse),
+                .abort        (abort),
+                .in_valid     (census_in_valid),
+                .in_ready     (census_in_ready),
+                .in_data      (in_data),
+                .out_valid    (census_out_valid),
+                .out_ready    (census_out_ready),
+                .out_l_census (census_l),
+                .out_r_census (census_r)
+            );
+        end
+    endgenerate
 
     // ------------------------------------------------------------------
     // SGM core
@@ -147,28 +170,55 @@ module sgm_datapath #(
 
     assign core_out_ready = be_in_ready;
 
-    sgm_backend #(
-        .IMG_WIDTH             (IMG_WIDTH            ),
-        .IMG_HEIGHT            (IMG_HEIGHT           ),
-        .MAX_MATCH_DEPTH_WIDTH (MAX_MATCH_DEPTH_WIDTH),
-        .SGM_P2                (SGM_P2               ),
-        .SUB_FRAC_BITS         (SUB_FRAC_BITS        )
-    ) u_backend (
-        .clk           (clk),
-        .rst_n         (rst_n),
-        .frame_start   (frame_start_pulse),
-        .abort         (abort),
-        .conf_thresh   (conf_thresh_r),
-        .backend_cfg   (cfg_r),
-        .fill_max_dist (fmd_r),
-        .in_valid      (core_out_valid),
-        .in_ready      (be_in_ready),
-        .in_disp       (core_disp),
-        .in_ssum       (core_ssum),
-        .out_valid     (be_out_valid),
-        .out_ready     (be_out_ready),
-        .out_data      (be_out_data)
-    );
+    generate
+        if (USE_FPGA_BACKEND) begin : g_fpga_backend
+            sgm_backend_fpga #(
+                .IMG_WIDTH             (IMG_WIDTH            ),
+                .IMG_HEIGHT            (IMG_HEIGHT           ),
+                .MAX_MATCH_DEPTH_WIDTH (MAX_MATCH_DEPTH_WIDTH),
+                .SGM_P2                (SGM_P2               ),
+                .SUB_FRAC_BITS         (SUB_FRAC_BITS        )
+            ) u_backend (
+                .clk           (clk),
+                .rst_n         (rst_n),
+                .frame_start   (frame_start_pulse),
+                .abort         (abort),
+                .conf_thresh   (conf_thresh_r),
+                .backend_cfg   (cfg_r),
+                .fill_max_dist (fmd_r),
+                .in_valid      (core_out_valid),
+                .in_ready      (be_in_ready),
+                .in_disp       (core_disp),
+                .in_ssum       (core_ssum),
+                .out_valid     (be_out_valid),
+                .out_ready     (be_out_ready),
+                .out_data      (be_out_data)
+            );
+        end else begin : g_be_backend
+            sgm_backend #(
+                .IMG_WIDTH             (IMG_WIDTH            ),
+                .IMG_HEIGHT            (IMG_HEIGHT           ),
+                .MAX_MATCH_DEPTH_WIDTH (MAX_MATCH_DEPTH_WIDTH),
+                .SGM_P2                (SGM_P2               ),
+                .SUB_FRAC_BITS         (SUB_FRAC_BITS        )
+            ) u_backend (
+                .clk           (clk),
+                .rst_n         (rst_n),
+                .frame_start   (frame_start_pulse),
+                .abort         (abort),
+                .conf_thresh   (conf_thresh_r),
+                .backend_cfg   (cfg_r),
+                .fill_max_dist (fmd_r),
+                .in_valid      (core_out_valid),
+                .in_ready      (be_in_ready),
+                .in_disp       (core_disp),
+                .in_ssum       (core_ssum),
+                .out_valid     (be_out_valid),
+                .out_ready     (be_out_ready),
+                .out_data      (be_out_data)
+            );
+        end
+    endgenerate
 
     // ------------------------------------------------------------------
     // Output FIFO (32 x 64-bit)

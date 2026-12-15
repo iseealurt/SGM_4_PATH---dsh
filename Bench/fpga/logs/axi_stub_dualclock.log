@@ -1,0 +1,17 @@
+== SGM AXI regression ==  mode=stub  root=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh
+== work dir: /tmp/sgm_axi.kARXyt
+-- building stub (W=32 H=12 stub) --
+   built /tmp/sgm_axi.kARXyt/obj_stub/Vsgm_top
+-- running stub suite --
+[TEST] AXI4-Lite CSR: reset defaults / RW / WSTRB / RO / errors / AW-W order
+[TEST] START / BUSY / START-while-busy / ABORT / SOFT_RESET
+[TEST] AXI4-Full illegal AW / AR responses, W-before-AW, WLAST errors
+[TEST] WSTRB error during active frame -> SLVERR + ERR_PROTOCOL, then ABORT
+[TEST] DONE/BUSY/FRAME_COUNT timing at the final R-channel handshake
+[TEST] stub data frames: W-before-AW / random bursts / backpressure / config sampling
+[TEST] input overflow and output underflow (partial burst + no-budget read)
+[TEST] SOFT_RESET while a write burst is in flight (B error termination, flush, recovery)
+[TEST] ABORT while a read burst is in flight (RLAST termination, flush, recovery)
+Scenario summary: cycles=113762 checks=361 failures=0
+Coverage: aw_stall=3075 w_stall=0 ar_stall=85479 r_stall=2931 b_stall=16 axil_b_stall=0 axil_r_stall=1 aw_total=122 w_total=3604 b_total=122 r_total=3178
+RESULT: PASS

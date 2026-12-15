@@ -41,12 +41,15 @@ cp "$ROOT/RTL/sgm_fifo_axi.sv"   "$WORK/rtl/"
 cp "$ROOT/RTL/sgm_axil_slave.sv" "$WORK/rtl/"
 cp "$ROOT/RTL/sgm_axi_slave.sv"  "$WORK/rtl/"
 cp "$ROOT/RTL/sgm_top.sv"        "$WORK/rtl/"
+cp "$ROOT/RTL/sgm_datapath_dualclk.sv" "$WORK/rtl/"
+cp "$ROOT/RTL/sgm_async_fifo.sv" "$WORK/rtl/"
+cp "$ROOT/RTL/sgm_pango_ram_2clk_sim.sv" "$WORK/rtl/"
 cp "$ROOT/Bench/axi/sgm_datapath_stub.sv" "$WORK/bench/"
 cp "$ROOT/Bench/axi/axi_bfm.cpp" "$WORK/bench/"
 
 # real datapath sources (owned by rtl-datapath)
 REAL_RTL_FILES=()
-for f in sgm_pkg.sv census_5x5_stream.sv sgm_core.sv sgm_backend.sv sgm_datapath.sv sdp_ram.sv; do
+for f in sgm_pkg.sv census_5x5_stream.sv census_5x5_stream_fpga.sv sgm_core.sv sgm_backend.sv sgm_backend_fpga.sv sgm_pango_ram_sim.sv sgm_datapath.sv sdp_ram.sv; do
     if [ -f "$ROOT/RTL/$f" ]; then
         cp "$ROOT/RTL/$f" "$WORK/rtl/"
         REAL_RTL_FILES+=("$WORK/rtl/$f")
@@ -54,7 +57,9 @@ for f in sgm_pkg.sv census_5x5_stream.sv sgm_core.sv sgm_backend.sv sgm_datapath
 done
 
 AXI_RTL=("$WORK/rtl/sgm_fifo_axi.sv" "$WORK/rtl/sgm_axil_slave.sv"
-         "$WORK/rtl/sgm_axi_slave.sv" "$WORK/rtl/sgm_top.sv")
+         "$WORK/rtl/sgm_axi_slave.sv" "$WORK/rtl/sgm_top.sv"
+         "$WORK/rtl/sgm_datapath_dualclk.sv" "$WORK/rtl/sgm_async_fifo.sv"
+         "$WORK/rtl/sgm_pango_ram_2clk_sim.sv")
 
 lint_axi() {
     echo "-- Verilator lint (AXI/top + stub, -Wall) --"

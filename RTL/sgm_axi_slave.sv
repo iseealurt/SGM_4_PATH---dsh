@@ -206,7 +206,7 @@ module sgm_axi_slave #(
   logic [3:0]  aw_err_code;
   logic        aw_take;
 
-  assign aw_addr     = 32'(s_axi_awaddr);
+    assign aw_addr     = s_axi_awaddr;
   assign aw_len_p1   = {25'b0, s_axi_awlen} + 33'd1;
   assign aw_bytes    = aw_len_p1 << 3;
   assign aw_end      = {1'b0, aw_addr} + aw_bytes;
@@ -516,7 +516,7 @@ module sgm_axi_slave #(
   logic        ar_protocol_evt;
   logic        ar_take;
 
-  assign ar_addr      = 32'(s_axi_araddr);
+    assign ar_addr      = s_axi_araddr;
   assign ar_len_p1    = {25'b0, s_axi_arlen} + 33'd1;
   assign ar_bytes     = ar_len_p1 << 3;
   assign ar_end       = {1'b0, ar_addr} + ar_bytes;

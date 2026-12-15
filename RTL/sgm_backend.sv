@@ -113,6 +113,7 @@ module sgm_backend #(
     localparam logic [2:0] E_BWD  = 3'd4;
     logic [2:0]              e_state;
     int                      eng_row, ecol, filled_rows;
+    logic [1:0]              eng_slot3;   // eng_row mod 3 (r1_buf ring slot)
 
     // pass-1 ring: {valid, val[15:0], pre[40:0]}
     logic [OUT_BUF_W-1:0]    r1_buf [0:R1_DEPTH-1][0:IMG_WIDTH-1];
@@ -143,6 +144,42 @@ module sgm_backend #(
     int                      sd, d_int_i;
     int                      c0i, cmi, cpi, den_i, num_i, abs_i, t_i, q_i;
     int                      delta_i, base_i, sub_i, diff_i, bitq;
+
+    // ------------------------------------------------------------------
+    // Synthesizable helpers (no '/' or '%' operators: ADS cannot map them)
+    // ------------------------------------------------------------------
+    function automatic [1:0] m3_inc;
+        input [1:0] x;
+        begin
+            m3_inc = (x == 2'd2) ? 2'd0 : (x + 2'd1);
+        end
+    endfunction
+    function automatic [1:0] m3_dec;
+        input [1:0] x;
+        begin
+            m3_dec = (x == 2'd0) ? 2'd2 : (x - 2'd1);
+        end
+    endfunction
+    // Unsigned restoring divider: floor(num / den), 24-bit / 12-bit.
+    function automatic [23:0] div_u24;
+        input [23:0] num;
+        input [11:0] den;
+        reg [24:0] rem;
+        reg [23:0] q;
+        integer k;
+        begin
+            rem = 25'd0;
+            q = 24'd0;
+            for (k = 23; k >= 0; k = k - 1) begin
+                rem = {rem[23:0], num[k]};
+                if (rem >= {13'd0, den}) begin
+                    rem = rem - {13'd0, den};
+                    q[k] = 1'b1;
+                end
+            end
+            div_u24 = q;
+        end
+    endfunction
 
     always_comb begin
         din = in_disp[MAX_MATCH_DEPTH_WIDTH-1:0];
@@ -248,7 +285,7 @@ module sgm_backend #(
             wr_col         <= 0;
             rows_written   <= 0;
         end else if (in_valid && in_ready) begin
-            pre_buf[wr_row % RAW_DEPTH][wr_col] <= in_pre;
+            pre_buf[wr_row[1:0]][wr_col] <= in_pre;
             if (wr_col == IMG_WIDTH - 1) begin
                 wr_col       <= 0;
                 wr_row       <= wr_row + 1;
@@ -285,7 +322,7 @@ module sgm_backend #(
             r1_need = IMG_HEIGHT;
         r1_rows_ok = (rows_written >= r1_need);
 
-        r1_center_pre = pre_buf[r1_j % RAW_DEPTH][ecol];
+        r1_center_pre = pre_buf[r1_j[1:0]][ecol];
         r1_num_i = 0;
         r1_den_i = 0;
         r1_w_i = 0;
@@ -302,7 +339,7 @@ module sgm_backend #(
                     r1_cci = ecol + r1_dci;
                     if ((r1_rri >= 0) && (r1_rri < IMG_HEIGHT) &&
                         (r1_cci >= 0) && (r1_cci < IMG_WIDTH)) begin
-                        r1_nb_pre = pre_buf[r1_rri % RAW_DEPTH][r1_cci];
+                        r1_nb_pre = pre_buf[r1_rri[1:0]][r1_cci];
                         if (r1_nb_pre[40]) begin
                             r1_w_i = ((r1_dri == 0) || (r1_dci == 0)) ? 2 : 1;
                             r1_num_i = r1_num_i + r1_w_i * r1_nb_pre[31:16];
@@ -318,7 +355,7 @@ module sgm_backend #(
             r1_val_out = r1_center_pre[31:16];
         end else if (r1_den_i > 0) begin
             r1_v_out   = 1'b1;
-            r1_val_out = (2*r1_num_i + r1_den_i) / (2*r1_den_i);
+            r1_val_out = div_u24((2*r1_num_i + r1_den_i), (2*r1_den_i));
         end else begin
             r1_v_out   = 1'b0;
             r1_val_out = 16'd0;
@@ -341,7 +378,7 @@ module sgm_backend #(
     logic [27:0] r2_left_entry;
 
     always_comb begin
-        r2_center = r1_buf[eng_row % R1_DEPTH][ecol];
+        r2_center = r1_buf[eng_slot3][ecol];
         r2_num_i = 0;
         r2_den_i = 0;
         r2_w_i = 0;
@@ -360,7 +397,12 @@ module sgm_backend #(
                     r2_cci = ecol + r2_dci;
                     if ((r2_rri >= 0) && (r2_rri < IMG_HEIGHT) &&
                         (r2_cci >= 0) && (r2_cci < IMG_WIDTH)) begin
-                        r2_nb = r1_buf[r2_rri % R1_DEPTH][r2_cci];
+                        if (r2_dri == -1)
+                            r2_nb = r1_buf[m3_dec(eng_slot3)][r2_cci];
+                        else if (r2_dri == 0)
+                            r2_nb = r1_buf[eng_slot3][r2_cci];
+                        else
+                            r2_nb = r1_buf[m3_inc(eng_slot3)][r2_cci];
                         if (r2_nb[57]) begin
                             r2_w_i = ((r2_dri == 0) || (r2_dci == 0)) ? 2 : 1;
                             r2_num_i = r2_num_i + r2_w_i * r2_nb[56:41];
@@ -376,7 +418,7 @@ module sgm_backend #(
             r2_val_out = r2_center[56:41];
         end else if (r2_den_i > 0) begin
             r2_v_out   = 1'b1;
-            r2_val_out = (2*r2_num_i + r2_den_i) / (2*r2_den_i);
+            r2_val_out = div_u24((2*r2_num_i + r2_den_i), (2*r2_den_i));
         end else begin
             r2_v_out   = 1'b0;
             r2_val_out = 16'd0;
@@ -466,7 +508,7 @@ module sgm_backend #(
             bwd_num_i = bwd_lv_i * bwd_dr_i + bwd_rv_i * bwd_dl_i +
                         ((bwd_dl_i + bwd_dr_i) >> 1);
             bwd_den_i = bwd_dl_i + bwd_dr_i;
-            bwd_q_i   = bwd_num_i / bwd_den_i;
+            bwd_q_i   = div_u24(bwd_num_i, bwd_den_i);
             bwd_vf    = 1'b1;
             bwd_df    = bwd_q_i[15:0];
         end
@@ -494,6 +536,7 @@ module sgm_backend #(
         if (!rst_n) begin
             e_state         <= E_IDLE;
             eng_row         <= 0;
+            eng_slot3       <= 2'd0;
             ecol            <= 0;
             filled_rows     <= 0;
             has_left        <= 1'b0;
@@ -505,6 +548,7 @@ module sgm_backend #(
         end else if (abort) begin
             e_state         <= E_IDLE;
             eng_row         <= 0;
+            eng_slot3       <= 2'd0;
             ecol            <= 0;
             filled_rows     <= 0;
             has_left        <= 1'b0;
@@ -516,6 +560,7 @@ module sgm_backend #(
         end else if (frame_start) begin
             e_state         <= E_INIT;
             eng_row         <= 0;
+            eng_slot3       <= 2'd0;
             ecol            <= 0;
             filled_rows     <= 0;
             has_left        <= 1'b0;
@@ -552,7 +597,7 @@ module sgm_backend #(
                 E_R1: begin
                     // pass 1 for row eng_row+1 -> r1_buf[(eng_row+1)%3]
                     if (r1_rows_ok) begin
-                        r1_buf[(eng_row + 1) % R1_DEPTH][ecol] <= r1_entry;
+                        r1_buf[m3_inc(eng_slot3)][ecol] <= r1_entry;
                         if (ecol == IMG_WIDTH - 1) begin
                             e_state        <= E_R2;
                             ecol           <= 0;
@@ -588,7 +633,7 @@ module sgm_backend #(
                 E_BWD: begin
                     // backward right scan + fallback for row eng_row
                     if (fill_slot_ok) begin
-                        fill_ring[eng_row % FILL_DEPTH][ecol] <= bwd_fill_entry;
+                        fill_ring[eng_row[1:0]][ecol] <= bwd_fill_entry;
                         if (bwd_r2v) begin
                             has_right       <= 1'b1;
                             right_val       <= bwd_r2val;
@@ -604,6 +649,7 @@ module sgm_backend #(
                                 ecol    <= 0;
                             end else begin
                                 eng_row <= eng_row + 1;
+                                eng_slot3 <= m3_inc(eng_slot3);
                                 if ((eng_row + 2) < IMG_HEIGHT) begin
                                     e_state <= E_R1;
                                     ecol    <= 0;
@@ -632,7 +678,7 @@ module sgm_backend #(
     logic [OUT_BUF_W-1:0] direct_entry;
     always_comb begin
         direct_valid = (emit_row < IMG_HEIGHT) && (filled_rows > emit_row);
-        direct_entry = fill_ring[emit_row % FILL_DEPTH][emit_col];
+        direct_entry = fill_ring[emit_row[1:0]][emit_col];
     end
 
     always_ff @(posedge clk or negedge rst_n) begin
@@ -697,7 +743,7 @@ module sgm_backend #(
                 mcc = med_col + mdc;
                 if ((mrr >= 0) && (mrr < IMG_HEIGHT) &&
                     (mcc >= 0) && (mcc < IMG_WIDTH)) begin
-                    mentry = fill_ring[mrr % FILL_DEPTH][mcc];
+                    mentry = fill_ring[mrr[1:0]][mcc];
                     if (mentry[41]) begin
                         mvals[mn] = mentry[57:42];
                         mn = mn + 1;
@@ -720,15 +766,15 @@ module sgm_backend #(
         if (mn == 0) begin
             med_vf = 1'b0;
             med_df = 16'd0;
-        end else if ((mn % 2) == 1) begin
+        end else if (mn[0] == 1'b1) begin
             med_vf = 1'b1;
-            med_df = msorted[mn / 2];
+            med_df = msorted[mn >> 1];
         end else begin
             med_vf = 1'b1;
-            med_avg = {1'b0, msorted[(mn/2)-1]} + {1'b0, msorted[mn/2]} + 17'd1;
+            med_avg = {1'b0, msorted[(mn >> 1) - 1]} + {1'b0, msorted[mn >> 1]} + 17'd1;
             med_df = med_avg[16:1];
         end
-        mentry = fill_ring[med_row % FILL_DEPTH][med_col];
+        mentry = fill_ring[med_row[1:0]][med_col];
         med_word = {med_df, 6'b0, med_vf, mentry[40:0]};
     end
 

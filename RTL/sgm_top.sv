@@ -47,6 +47,7 @@ module sgm_top #(
 ) (
   input  logic                      aclk,
   input  logic                      aresetn,
+  input  logic                      sgm_clk,
   // --------------------------------------------------------------------
   // AXI4-Full slave (s_axi_*)
   // --------------------------------------------------------------------
@@ -114,7 +115,7 @@ module sgm_top #(
 );
   // ---- constants -----------------------------------------------------------
   localparam int TOTAL_PIX = IMG_WIDTH * IMG_HEIGHT;
-  localparam logic [19:0] TOTAL_PIX_20 = 20'(TOTAL_PIX);
+    localparam logic [19:0] TOTAL_PIX_20 = TOTAL_PIX;
   localparam int SUB_FRAC_BITS = 4;
 
   // AXI error code for START-while-busy (ERR_INFO[31:28])
@@ -384,17 +385,19 @@ module sgm_top #(
   // --------------------------------------------------------------------------
   // Algorithm datapath (valid/ready stream; see docs/INTERFACES.md section 2)
   // --------------------------------------------------------------------------
-  sgm_datapath #(
+  sgm_datapath_dualclk #(
     .IMG_WIDTH             (IMG_WIDTH),
     .IMG_HEIGHT            (IMG_HEIGHT),
     .MAX_MATCH_DEPTH_WIDTH (MAX_MATCH_DEPTH_WIDTH),
     .SGM_P1                (SGM_P1),
     .SGM_P2                (SGM_P2),
     .SGM_INVALID_COST      (SGM_INVALID_COST),
-    .SUB_FRAC_BITS         (SUB_FRAC_BITS)
+    .SUB_FRAC_BITS         (SUB_FRAC_BITS),
+    .CONF_THRESH_DEFAULT   (CONF_THRESH_DEFAULT)
   ) u_datapath (
-    .clk            (aclk),
-    .rst_n          (aresetn),
+    .aclk           (aclk),
+    .aresetn        (aresetn),
+    .sgm_clk        (sgm_clk),
     .start          (dp_start),
     .abort          (dp_abort),
     .conf_thresh    (conf_thresh),

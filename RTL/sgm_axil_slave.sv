@@ -91,12 +91,12 @@ module sgm_axil_slave #(
   localparam logic [1:0] RESP_OKAY   = 2'b00;
   localparam logic [1:0] RESP_SLVERR = 2'b10;
 
-  localparam logic [15:0] CAP_WIDTH  = 16'(IMG_WIDTH);
-  localparam logic [15:0] CAP_HEIGHT = 16'(IMG_HEIGHT);
-  localparam logic [7:0]  CAP_DEPTH  = 8'(MAX_MATCH_DEPTH_WIDTH);
-  localparam logic [7:0]  CAP_FRAC   = 8'(SUB_FRAC_BITS);
-  localparam logic [7:0]  CAP_BYTES  = 8'(AXI_DATA_WIDTH / 8);
-  localparam logic [7:0]  CAP_IDW    = 8'(AXI_ID_WIDTH);
+  localparam logic [15:0] CAP_WIDTH  = IMG_WIDTH;
+  localparam logic [15:0] CAP_HEIGHT = IMG_HEIGHT;
+  localparam logic [7:0]  CAP_DEPTH  = MAX_MATCH_DEPTH_WIDTH;
+  localparam logic [7:0]  CAP_FRAC   = SUB_FRAC_BITS;
+  localparam logic [7:0]  CAP_BYTES  = AXI_DATA_WIDTH / 8;
+  localparam logic [7:0]  CAP_IDW    = AXI_ID_WIDTH;
   localparam logic [7:0]  VERSION    = 8'h01;
 
   // ---- internal state ------------------------------------------------------
@@ -132,7 +132,7 @@ module sgm_axil_slave #(
 
   assign commit     = !s_axil_bvalid && (aw_held || aw_hs) && (w_held || w_hs);
   assign wr_addr_ok = (wr_addr[1:0] == 2'b00) &&
-                      (wr_addr <= AXIL_ADDR_WIDTH'(CSR_LAST_MAPPED));
+        (wr_addr <= CSR_LAST_MAPPED);
 
   assign st_set = {err_frame_abort_set, err_underflow_set, err_overflow_set,
                    err_protocol_set, done_set};
@@ -158,7 +158,7 @@ module sgm_axil_slave #(
       ctrl_start     <= 1'b0;
       ctrl_soft_reset <= 1'b0;
       ctrl_abort     <= 1'b0;
-      conf_thresh    <= 8'(CONF_THRESH_DEFAULT);
+        conf_thresh    <= CONF_THRESH_DEFAULT;
       backend_cfg    <= 4'h3;
       fill_max_dist  <= 12'h000;
       frame_count    <= 32'h0;
@@ -236,7 +236,7 @@ module sgm_axil_slave #(
   assign s_axil_arready = !s_axil_rvalid;
   assign ar_hs          = s_axil_arvalid && s_axil_arready;
   assign ar_addr_ok     = (s_axil_araddr[1:0] == 2'b00) &&
-                          (s_axil_araddr <= AXIL_ADDR_WIDTH'(CSR_LAST_MAPPED));
+        (s_axil_araddr <= CSR_LAST_MAPPED);
 
   always_ff @(posedge aclk or negedge aresetn) begin
     if (!aresetn) begin
