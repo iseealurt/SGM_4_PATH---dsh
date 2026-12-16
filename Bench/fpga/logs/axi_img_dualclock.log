@@ -1,18 +1,18 @@
 == SGM AXI regression ==  mode=img  root=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh
-== work dir: /tmp/sgm_axi.pEAhXw
+== work dir: /tmp/sgm_axi.fm0arI
 -- building img (W=640 H=480 real) --
-   built /tmp/sgm_axi.pEAhXw/obj_img/Vsgm_top
+   built /tmp/sgm_axi.fm0arI/obj_img/Vsgm_top
 -- running img (640x480) real-datapath regression --
 [TEST] AXI4-Lite CSR: reset defaults / RW / WSTRB / RO / errors / AW-W order
 [TEST] START / BUSY / START-while-busy / ABORT / SOFT_RESET
 [TEST] AXI4-Full illegal AW / AR responses, W-before-AW, WLAST errors
 [TEST] WSTRB error during active frame -> SLVERR + ERR_PROTOCOL, then ABORT
-[TEST] golden frame 'img' pix=/tmp/sgm_axi.pEAhXw/data/img_pix.hex exp=/tmp/sgm_axi.pEAhXw/data/img_exp_out.hex
+[TEST] golden frame 'img' pix=/tmp/sgm_axi.fm0arI/data/img_pix.hex exp=/tmp/sgm_axi.fm0arI/data/img_exp_out.hex
 [img] pixels=307200 exact_word_mismatch=0
 [img] mismatches: disp_int=0 confidence=0 valid_raw=0 valid_filled=0 reserved_nonzero=0
 [img] disp_sub  : MAE=0.000000 LSB max=0 LSB (>2 count=0) RMS=0.000000
 [img] disp_final: MAE=0.000000 LSB max=0 LSB (>1 count=0, ratio=0.0000%) RMS=0.000000
-[img] frame cycles (START write -> golden compare): 14883783 (48.4498 cycles/pixel)
-Scenario summary: cycles=14884942 checks=222 failures=0
-Coverage: aw_stall=14688043 w_stall=14393586 ar_stall=14881517 r_stall=21 b_stall=0 axil_b_stall=2 axil_r_stall=3 aw_total=1876 w_total=307240 b_total=1876 r_total=307238
+[img] frame cycles (START write -> golden compare): 22245183 (72.4127 cycles/pixel)
+Scenario summary: cycles=22246342 checks=222 failures=0
+Coverage: aw_stall=21988027 w_stall=21693570 ar_stall=22242917 r_stall=21 b_stall=0 axil_b_stall=2 axil_r_stall=3 aw_total=1876 w_total=307240 b_total=1876 r_total=307238
 RESULT: PASS

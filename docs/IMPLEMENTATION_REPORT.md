@@ -4,6 +4,14 @@
 规格：[`docs/SPEC_backend_axi_sv.md`](SPEC_backend_axi_sv.md)（v0.2，用户已确认）
 接口契约：[`docs/INTERFACES.md`](INTERFACES.md)（v1.0，冻结）
 
+> **2026-12-16 更新（30 fps 性能收敛）**：`sgm_core.sv` 现为六状态平衡树流水线
+> （6 拍/像素，行缓冲字携带 `pmin`），`sgm_backend_fpga.sv` 改为 P1/P2+前向扫描/BW
+> 三遍行扫描 + 并发发射器，PG2L50H 部署在 100 MHz AXI / 62.5 MHz SGM 下闭合，
+> 完整 640×480 D=32 数据通路实测 1,853,408 拍 = 29.65 ms = 33.72 fps（端到端 AXI-Lite
+> 流式 33.54 fps）。 本报告中原有“4 拍/像素”“1,235,846 拍 / 4.0229 拍/像素”等吞吐
+> 描述是优化前基线的历史记录；最新数字、资源与时序见
+> [`docs/PERFORMANCE_30FPS.md`](PERFORMANCE_30FPS.md) 与 [`pango/README.md`](../pango/README.md)。
+
 ## 1. 结论摘要
 
 | 目标 | 结果 |
@@ -28,7 +36,7 @@
 | `sgm_fifo_axi.sv` | AXI 前端同步 FWFT FIFO |
 | `sgm_datapath.sv` | 流式数据通路封装（冻结端口）：start/abort/busy/done、in_valid/ready、out_valid/ready、32 深输出 FIFO |
 | `census_5x5_stream.sv` | 双相机 8-bit 灰度 → 5×5 census，valid/ready，帧尾完整输出 W×H 对 |
-| `sgm_core.sv` | 四路径 SGM + WTA（SV 重写）：3 块独立双端口行缓冲 RAM、4 拍/像素、valid/ready+`ce`；输出 `d*` 与完整 `Ssum` 向量；修复帧末像素 |
+| `sgm_core.sv` | 四路径 SGM + WTA（SV 重写）：3 块独立双端口行缓冲 RAM，六状态平衡树流水线（6 拍/像素）、valid/ready+`ce`；输出 `d*` 与完整 `Ssum` 向量；修复帧末像素 |
 | `sgm_backend.sv` | winner margin 置信度、Q12.4 抛物线亚像素、2 轮 3×3 距离加权插值 + 残留空洞行内最近/线性回退、可选 3×3 中值、64-bit 打包 |
 | `sgm_new_4.sv` | 旧端口兼容包装（整数视差、旧 FIFO 握手、旧层级信号名），内部实例化 `sgm_core` |
 | `sgm_new_3.sv`, `sgm_new_5.sv` | 兼容包装（SV 迁移） |
@@ -163,9 +171,9 @@ AXI 前端另有 256 拍 W 前端 FIFO、256 拍输入像素 FIFO、128 拍输�
 - 参考模型自检（`Bench/datapath/check_ref_vs_golden.sh`，日志 `logs/ref_golden_check.log`）：
   `ref_model.py` 对 MATLAB 新 golden 的 small、img D=32、img_d128 D=128 全部 6 个 stage
   与 64-bit 打包字逐行 MATCH（0 失配）。
-- 吞吐：小图稳态 3.5065 拍/像素、整体 4.9323（新填充流水线启动/排空延迟增加）；
-  实图 `start→last_out`=1,235,846 拍（4.0229 拍/像素），稳态 3.9875 拍/像素，
-  实图整体 4.0229 拍/像素；反压压力下仍 0 失配。
+- 吞吐（30 fps 优化后重测）：小图稳态 5.0104 拍/像素、整体 6.9323；实图
+  `start→last_out`=1,850,246 拍（6.0229 拍/像素），稳态 5.9750 拍/像素；
+  PG2L50H 部署数据通路实图 1,853,408 拍（6.0332 拍/像素）；反压压力下仍 0 失配。
 - 旧包装：`tb_sgm_new_4_algo` 0/384；`tb_sgm_new_4_img` 0/307,200；`tb_sgm_new_4` 12/12 PASS；
   Icarus `-g2012` 编译/小配置通过；Verilator lint 无 error。
 
@@ -199,8 +207,13 @@ AXI 前端另有 256 拍 W 前端 FIFO、256 拍输入像素 FIFO、128 拍输�
 
 1. **后端行缓冲为行为级数组**：新填充 ring（4 行 raw + 3 行 pass1 + pass2 行 + 4 行 fill，
    640 宽约 52.5 KiB）在综合时不一定推断为 BRAM；建议后续改为块 RAM 实现，并评估资源。
-2. **组合路径较大**：core 的 popcount/转移向量、backend 线性填充除法与 9 值中值排序均为单拍组合；
-   功能与 4 拍/像素吞吐满足，但未做 Fmax 优化/综合。未给出资源/频率承诺。
+2. **PG2L50H 30 fps 收敛已完成**：`RTL/sgm_core.sv` 已改为六状态平衡树流水线
+   （6 拍/像素，行缓冲字携带 `pmin`），`RTL/sgm_backend_fpga.sv` 已改为三遍行扫描 +
+   并发发射器与精确流水除法器；部署顶层 PDS 在 100 MHz AXI / 62.5 MHz SGM 下
+   `All Constraints Met`（SGM Fmax 72.07 MHz），完整 640×480 D=32 数据通路实测
+   1,853,408 拍 = 29.65 ms = 33.72 fps，端到端 AXI-Lite 流式 33.54 fps。 详见
+   [`docs/PERFORMANCE_30FPS.md`](PERFORMANCE_30FPS.md) 与 [`pango/README.md`](../pango/README.md)。
+   行为级 `sgm_backend.sv` 的线性填充除法与中值排序仍保持原有组合式实现（非部署路径）。
 3. **默认阈值偏保守**：`CONF_THRESH=8` 在实图上使 49.46% 像素被判定低置信度并填充；可按应用
    调节阈值；置信度分布统计见 `Verification_model/img_backend_stats.txt`。
 4. **AXI4-Full 为流式窗口**：非随机访问存储器；大帧需边写边读；单帧在途。

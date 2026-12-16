@@ -18,12 +18,23 @@
 置信度、亚像素视差、空洞填充结果与 MATLAB 黄金模型 **307,200 / 307,200 个像素全部
 位精确一致（0 失配）**；旧 Verilog-2001 原型在帧末像素 `(r=479,c=639)` 的缺陷已修复。
 
+**30 fps 性能收敛（PG2L50H-FBG484，-5 速度等级）：** SGM 核心与 FPGA 后端已针对吞吐与时序
+重构。默认 640×480、D=32 的完整流式数据通路（FPGA census + FPGA 后端 + core）实测
+**1,853,408 拍 = 6.0332 拍/像素 = 29.65 ms = 33.72 fps**，`sgm_clk` 时序收敛在
+**62.5 MHz**（PDS 报告 **All Constraints Met**，估计 Fmax **72.07 MHz**），AXI 总线保持
+100 MHz 收敛。紧凑部署顶层在流式 AXI-Lite 主机下也完成了端到端实测：
+**29.81 ms / 33.54 fps**（100 MHz AXI / 62.5 MHz SGM）。
+详见 [`docs/PERFORMANCE_30FPS.md`](docs/PERFORMANCE_30FPS.md) 与
+[`pango/README.md`](pango/README.md)。
+
 规格与设计文档：
 
 - [`docs/SPEC_backend_axi_sv.md`](docs/SPEC_backend_axi_sv.md)：已确认的规格（后端算法、
   AXI 协议、SV 迁移、验收标准）；
 - [`docs/INTERFACES.md`](docs/INTERFACES.md)：并行开发使用的冻结接口契约；
 - [`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md)：最终实现与验证报告；
+- [`docs/PERFORMANCE_30FPS.md`](docs/PERFORMANCE_30FPS.md)：PG2L50H 30 fps 吞吐/时序收敛报告
+  （core 与 FPGA 后端优化）；
 - [`docs/RELEASE_REPORT_D128.md`](docs/RELEASE_REPORT_D128.md)：D=128 原图 Verilator
   release 报告；
 - [`Update-disparity/`](Update-disparity/)：旧版本（未优化）与新版本（优化后）视差对比图
@@ -41,7 +52,8 @@
   `bit23 = p11 … bit0 = p55`（不含中心 `p33`）；外两行两列强制置 0；与 MATLAB
   `census_5x5_ref` 逐位一致；帧尾完整输出 W×H 对（最后两行/列边界 0）。
 - **四路径 SGM + WTA** —— 左、左上、上、右上四路径，`P1 = 3`、`P2 = 24`，WTA 平局取
-  较小视差。新 SV core 使用 3 块独立双端口行缓冲 RAM 与 4 拍/像素调度，全流水
+  较小视差。新 SV core 使用 3 块独立双端口行缓冲 RAM 与六状态平衡树流水线
+  （6 拍/像素，行缓冲字内保存 `pmin`），全流水
   valid/ready 反压。
 - **后端（新增）**：
   - 置信度：winner margin `clamp(second_min − best, 0, 255)`，阈值默认 8，
@@ -83,7 +95,7 @@
                 |  | census_5x5_stream（左右相机）                          |   |
                 |  |        | 24-bit census 对 (valid/ready)                 |   |
                 |  |        v                                               |   |
-                |  | sgm_core.sv：四路径 SGM + WTA（4 拍/像素）              |   |
+                |  | sgm_core.sv：四路径 SGM + WTA（6 拍/像素）              |   |
                 |  |        | out_disp (d*) + 完整 Ssum 向量              |   |
                 |  |        v                                               |   |
                 |  | sgm_backend.sv：置信度→亚像素→空洞填充（可选 3×3 中值） |   |
@@ -112,7 +124,7 @@ RTL/                         SystemVerilog 源码（全部可综合，无厂商 
   sgm_fifo_axi.sv            AXI 前端使用的同步 FWFT FIFO
   sgm_datapath.sv            census -> core -> backend 流式封装
   census_5x5_stream.sv       双相机灰度 -> 5×5 census 流
-  sgm_core.sv                四路径 SGM + WTA 核心（valid/ready，4 拍/像素）
+  sgm_core.sv                四路径 SGM + WTA 核心（valid/ready，6 拍/像素）
   sgm_backend.sv             置信度/亚像素/空洞填充/中值/打包
   sgm_pkg.sv                 共享常量与 CSR/状态位定义
   sgm_new_4.sv               旧端口兼容包装（整数视差），内部实例化 sgm_core
@@ -437,9 +449,12 @@ WTA 后才结束帧。旧包装回归 `tb_sgm_new_4_img` 现在报告
 中值/线性/距离限制的强反压压力、`D=64` 与 `D=128` 参数化、旧包装回归以及 lint/
 Icarus 编译检查。37 项全部 PASS，0 像素失配。
 
-实测吞吐（3×3 填充更新后）：实图 `start → last_out` = 1,235,846 拍
-（4.0229 拍/像素），稳态 3.9875 拍/像素；小图稳态 3.5065 拍/像素，整体（含新流水线
-启动/排空）4.9323 拍/像素；实图整体 4.0229 拍/像素。
+实测吞吐（平衡树 core 与流水化后端更新后，行为级数据通路 `USE_FPGA_BACKEND=0`）：
+实图 `start → last_out` = 1,850,246 拍（6.0229 拍/像素），稳态 5.9750 拍/像素；
+小图稳态 5.0104 拍/像素，整体（含启动/排空）6.9323 拍/像素。PG2L50H 部署数据通路
+（FPGA census + FPGA 后端 + 优化 core）实图实测为 1,853,408 拍（6.0332 拍/像素）。
+在时序收敛的 62.5 MHz `sgm_clk` 下，640×480、D=32 为 **29.65 ms / 33.72 fps**，
+详见 [`docs/PERFORMANCE_30FPS.md`](docs/PERFORMANCE_30FPS.md)。
 
 ### 旧回归
 
@@ -503,12 +518,12 @@ python Simulation/compare_result.py --got-output <out.hex> --ref-dir Verificatio
 
 ## 实现说明与已知限制
 
-- **SV core 重写** —— `sgm_core.sv` 用 SystemVerilog 重写（不是机械翻译），保持
-  4 拍/像素调度，使用 3 块独立双端口行缓冲 RAM（上一行/当前行乒乓）与 valid/ready
-  握手；最后一个像素完整走完四路径聚合。旧共享 RAM 分时复用方案不再使用；
-  640×480、D=32 下三块行缓冲 RAM 的总存储为
-  `3 路径 × 2 bank × 640 × 32 × 7 bit = 860,160 bit`（约 47 × 18 Kb BRAM；
-  旧文档按 6 bit 估算的 40 块与实际 RTL 的 7-bit LR 字宽不符）。
+- **SV core 重写** —— `sgm_core.sv` 用 SystemVerilog 重写（不是机械翻译）。时序优化版
+  使用六状态流水线（`WAIT→READ→TR→LR→SUM→WTA`，6 拍/像素）、3 块独立双端口行缓冲 RAM
+  （上一行/当前行乒乓）与 valid/ready 握手；每个存储的 Lr 向量携带自己的 `pmin`
+  （D=32 时行缓冲字宽 231 bit），从而把 32 项最小值归约移出水平反馈环路，其余 32 项
+  归约均为平衡树。最后一个像素完整走完四路径聚合。D=32 时三块行缓冲 RAM 总存储为
+  `3 路径 × 2 bank × 640 × 231 bit = 887,040 bit`。
 - **后端的行缓冲** —— `sgm_backend.sv` 中 pre/fill/median 缓冲目前用行为级数组描述，
   仿真与功能正确，但综合时可能推断为寄存器/分布式 RAM 而非块 RAM；量产实现建议改为
   `sdp_ram` 风格的块 RAM，并按目标频率对宽组合路径（popcount、线性填充除法、中值排序）

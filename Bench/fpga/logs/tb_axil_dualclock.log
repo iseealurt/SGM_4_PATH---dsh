@@ -1,4 +1,4 @@
 CAP0=000c0020
 DONE out_idx=384 errors=0
 PASS
-- Bench/tb_axil_top.sv:147: Verilog $finish
+- tb_axil_top.sv:147: Verilog $finish

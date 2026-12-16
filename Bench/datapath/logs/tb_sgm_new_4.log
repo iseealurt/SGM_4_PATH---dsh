@@ -42,22 +42,22 @@
 [INFO] line FIFO empty=1 期间: cmr1_census=0x000000, cmr2_census=0x000000 (应为 0)
 
 --- 2.3: line FIFO 非空，提供有效 census 数据 ---
-[INFO] line FIFO 非空期间: cmr_census_fifo_rd_en 脉冲数 = 51
-[PASS] line FIFO 非空时 cmr_census_fifo_rd_en 正常产生脉冲: actual=51 > threshold=0
+[INFO] line FIFO 非空期间: cmr_census_fifo_rd_en 脉冲数 = 35
+[PASS] line FIFO 非空时 cmr_census_fifo_rd_en 正常产生脉冲: actual=35 > threshold=0
 
 --- 2.4: 仅 cmr1_line_fifo_empty=1 (左摄像头无数据，右摄像头正常) ---
-[INFO] cmr1 line FIFO empty=1 期间: cmr1_census=0x000000 (应为 0)
+[INFO] cmr1 line FIFO empty=1 期间: cmr1_census=0x7c6f81 (应为 0)
 
 --- 2.5: 仅 cmr2_line_fifo_empty=1 (右摄像头无数据，左摄像头正常) ---
-[INFO] cmr2 line FIFO empty=1 期间: cmr2_census=0x81fc6f (应为 0)
+[INFO] cmr2 line FIFO empty=1 期间: cmr2_census=0xf817c6 (应为 0)
 
 --- 2.6: 两个 line FIFO 同时为空 → 无有效数据流入 ---
-[INFO] 双 FIFO 空期间: cmr1_census=0x000000, cmr2_census=0x81fc6f (应为 0)
+[INFO] 双 FIFO 空期间: cmr1_census=0x7c6f81, cmr2_census=0xf817c6 (应为 0)
 
 --- 2.7: 恢复双路 line FIFO 数据 ---
 
 --- 2.8: line FIFO 恢复后验证数据持续变化 (非卡死) ---
-[PASS] line FIFO 恢复后数据持续变化, toggle_cnt=50
+[PASS] line FIFO 恢复后数据持续变化, toggle_cnt=34
 
 === TEST 2 完成 ===
 
@@ -85,8 +85,8 @@
 
 --- 4.2: 驱动完整一帧 census 数据 ---
 [INFO] 开始监控: 预计总像素数=307200
-[INFO] 进入 FRAME_END @ cycle=1228812
-[INFO] 帧处理完成, 状态机回到 IDLE @ cycle=1228828
+[INFO] 进入 FRAME_END @ cycle=1843212
+[INFO] 帧处理完成, 状态机回到 IDLE @ cycle=1843228
 [INFO] 最终 row_cnt=479 (期望 480), col_cnt=639
 
 --- 4.3: 验证行列计数器 ---

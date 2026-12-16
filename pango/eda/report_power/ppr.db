@@ -12,11 +12,11 @@
         </comment>
         <row>
             <data>Total On Chip Power</data>
-            <data>0.596</data>
+            <data>0.681</data>
         </row>
         <row>
             <data>Static Power</data>
-            <data>0.17</data>
+            <data>0.174</data>
         </row>
         <row>
             <data>External Power</data>
@@ -24,15 +24,15 @@
         </row>
         <row>
             <data>Junction Temperature</data>
-            <data>31.473</data>
+            <data>32.396</data>
         </row>
         <row>
             <data>Thermal Margin</data>
-            <data>68.527</data>
+            <data>67.604</data>
         </row>
         <row>
             <data>Power Margin</data>
-            <data>6.298</data>
+            <data>6.214</data>
         </row>
     </table>
     <table id="report_power_logic_device_summary" title="Logic Device Summary" column_number="3">
@@ -44,27 +44,27 @@
         <row>
             <data>Clock</data>
             <data>&lt; 0.001</data>
-            <data>0.11%</data>
+            <data>0.14%</data>
         </row>
         <row>
             <data>CLM</data>
             <data>0.062</data>
-            <data>10.38%</data>
+            <data>9.15%</data>
         </row>
         <row>
             <data>IO</data>
             <data>0.279</data>
-            <data>46.77%</data>
+            <data>40.93%</data>
         </row>
         <row>
             <data>APM</data>
-            <data>0.001</data>
-            <data>0.19%</data>
+            <data>&lt; 0.001</data>
+            <data>0.08%</data>
         </row>
         <row>
             <data>DRM</data>
-            <data>0.031</data>
-            <data>5.21%</data>
+            <data>0.099</data>
+            <data>14.51%</data>
         </row>
         <row>
             <data>ADC</data>
@@ -88,8 +88,8 @@
         </row>
         <row>
             <data>Net</data>
-            <data>0.053</data>
-            <data>8.82%</data>
+            <data>0.066</data>
+            <data>9.65%</data>
         </row>
     </table>
     <table id="report_power_power_rail_summary" title="Power Rail Summary" column_number="5">
@@ -103,9 +103,9 @@
         <row>
             <data>vcc</data>
             <data>1</data>
-            <data>0.274</data>
+            <data>0.358</data>
             <data>0</data>
-            <data>0.274</data>
+            <data>0.358</data>
         </row>
         <row>
             <data>vcc_drm</data>
@@ -117,9 +117,9 @@
         <row>
             <data>vcca</data>
             <data>1.8</data>
-            <data>0.05</data>
+            <data>0.051</data>
             <data>0</data>
-            <data>0.09</data>
+            <data>0.092</data>
         </row>
         <row>
             <data>vccio33</data>
@@ -199,7 +199,7 @@
             <data>0h:0m:30s</data>
             <data>0h:0m:30s</data>
             <data>0h:0m:33s</data>
-            <data>1,222</data>
+            <data>1,271</data>
             <data>WINDOWS 10 x86_64</data>
             <data>AMD Ryzen 9 5900HX with Radeon Graphics</data>
             <data>31</data>
@@ -267,7 +267,7 @@
                     </row>
                     <row>
                         <data>Junction Temperature</data>
-                        <data>31.473</data>
+                        <data>32.3957</data>
                     </row>
                     <row>
                         <data>Custom Effective Theta JA </data>

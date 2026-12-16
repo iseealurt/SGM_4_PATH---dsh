@@ -20,6 +20,17 @@ hole-filled disparity — is **bit-exact with MATLAB on all 307,200 / 307,200
 pixels (0 mismatches)**, including the frame-end pixel that the old Verilog-2001
 prototype got wrong.
 
+**30 fps performance closure (PG2L50H-FBG484, speed -5):** the SGM core and
+FPGA backend were re-architected for throughput and timing closure.  The
+default 640x480, D=32 full streaming datapath (FPGA census + FPGA backend +
+core) now takes **1,853,408 cycles = 6.0332 cycles/pixel = 29.65 ms = 33.72 fps**
+at a timing-closed **62.5 MHz** `sgm_clk`; PDS reports **All Constraints Met**
+with estimated `sgm_clk` Fmax **72.07 MHz** and the AXI bus still closed at
+100 MHz.  The compact deployment top was also measured end-to-end with a
+streaming AXI-Lite master: **29.81 ms / 33.54 fps** at 100 MHz AXI / 62.5 MHz
+SGM.  Details: [`docs/PERFORMANCE_30FPS.md`](docs/PERFORMANCE_30FPS.md) and
+[`pango/README.md`](pango/README.md).
+
 Specification and design records:
 
 - [`docs/SPEC_backend_axi_sv.md`](docs/SPEC_backend_axi_sv.md) — confirmed
@@ -29,6 +40,8 @@ Specification and design records:
   build the design in parallel;
 - [`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md) — final
   implementation and verification report;
+- [`docs/PERFORMANCE_30FPS.md`](docs/PERFORMANCE_30FPS.md) — PG2L50H 30 fps
+  throughput/timing closure report (core + FPGA backend optimization);
 - [`docs/RELEASE_REPORT_D128.md`](docs/RELEASE_REPORT_D128.md) — D=128 full-image
   raw-bitmap Verilator release report;
 - [`Update-disparity/`](Update-disparity/) — old (unoptimized) vs new (optimized)
@@ -49,7 +62,8 @@ Specification and design records:
   bit-for-bit.
 - **4-path SGM + WTA** — paths left, up-left, up and up-right with `P1 = 3`,
   `P2 = 24`; smallest-disparity tie break. The new SV core uses three independent
-  dual-port row-buffer RAMs and a 4-cycle-per-pixel schedule, and has valid/ready
+  dual-port row-buffer RAMs and a six-state balanced-tree pipeline
+  (6 cycles/pixel; stored `pmin` per row-buffer word), and has valid/ready
   backpressure through every stage.
 - **Backend (new)** —
   - winner-margin confidence: `clamp(second_min − best, 0, 255)`, default
@@ -96,7 +110,7 @@ Specification and design records:
                 |  | census_5x5_stream (left / right cameras)                |   |
                 |  |        | 24-bit census pair (valid/ready)              |   |
                 |  |        v                                                |   |
-                |  | sgm_core.sv : 4-path SGM + WTA (4 cycles/pixel)         |   |
+                |  | sgm_core.sv : 4-path SGM + WTA (6 cycles/pixel)         |   |
                 |  |        | out_disp (d*) + full Ssum vector              |   |
                 |  |        v                                                |   |
                 |  | sgm_backend.sv : confidence -> sub-pixel -> fill        |   |
@@ -128,7 +142,7 @@ RTL/                         SystemVerilog sources (all synthesizable, no vendor
   sgm_fifo_axi.sv            synchronous FWFT FIFO used by the AXI front end
   sgm_datapath.sv            census -> core -> backend streaming wrapper
   census_5x5_stream.sv       dual-camera grayscale -> 5x5 census stream
-  sgm_core.sv                4-path SGM + WTA core (valid/ready, 4 cycles/pixel)
+  sgm_core.sv                4-path SGM + WTA core (valid/ready, 6 cycles/pixel)
   sgm_backend.sv             confidence / sub-pixel / hole fill / median / packing
   sgm_pkg.sv                 shared constants and CSR/status bit definitions
   sgm_new_4.sv               legacy-port wrapper (integer disparity) around sgm_core
@@ -484,11 +498,15 @@ levels, abort/restart, mid-frame CSR change, all backend switch combinations
 distance, `D=64` and `D=128` parameterizations, legacy wrapper checks and
 lint/Icarus compile checks. All 37 pass with 0 pixel mismatches.
 
-Measured throughput after the 3×3 fill update: full frame `start → last_out` =
-1,235,846 cycles (4.0229 cycles/pixel), steady state 3.9875 cycles/pixel. The
-small frame's steady state is 3.5065 cycles/pixel; overall (including the new
-pipeline's startup/drain) 4.9323 cycles/pixel, while the full-image overall is
-4.0229 cycles/pixel.
+Measured throughput after the balanced-tree core and pipelined-backend update
+(behavioural datapath, `USE_FPGA_BACKEND=0`): full frame `start → last_out` =
+1,850,246 cycles (6.0229 cycles/pixel), steady state 5.9750 cycles/pixel. The
+small frame's steady state is 5.0104 cycles/pixel; overall (including startup
+and drain) 6.9323 cycles/pixel.  For the PG2L50H deployment datapath (FPGA
+census + FPGA backend + optimized core) the full-image measurement is
+1,853,408 cycles (6.0332 cycles/pixel).  At the timing-closed 62.5 MHz SGM
+clock this is **29.65 ms / 33.72 fps** for 640x480, D=32; see
+[`docs/PERFORMANCE_30FPS.md`](docs/PERFORMANCE_30FPS.md).
 
 ### Legacy regressions
 
@@ -556,14 +574,14 @@ python Simulation/compare_result.py --got-output <out.hex> --ref-dir Verificatio
 ## Implementation notes and limitations
 
 - **SV core rewrite** — `sgm_core.sv` was rewritten in SystemVerilog rather than
-  mechanically translated. It keeps the 4-cycle-per-pixel schedule, uses three
-  independent dual-port row-buffer RAMs (previous/current row banks) and
-  valid/ready handshakes; the frame-end pixel is processed after its full
-  four-path aggregation. The old shared-RAM time-multiplexing trick is not used
-  by the new core; the three row-buffer RAMs hold
-  `3 paths × 2 banks × 640 × 32 × 7 bit = 860,160 bit` (≈ 47 × 18 Kb BRAM at
-  D=32; the older 6-bit estimate of 40 blocks did not match the 7-bit LR word
-  width used by the RTL).
+  mechanically translated. The timing-optimized version uses a six-state
+  pipeline (`WAIT→READ→TR→LR→SUM→WTA`, 6 cycles/pixel), three independent
+  dual-port row-buffer RAMs (previous/current row banks) and valid/ready
+  handshakes. Each stored Lr vector carries its `pmin` (231-bit row-buffer word
+  for D=32), removing the serial 32-entry minimum from the horizontal feedback
+  loop; all remaining 32-entry reductions are balanced trees. The frame-end
+  pixel is processed after its full four-path aggregation. The three row-buffer
+  RAMs hold `3 paths × 2 banks × 640 × 231 bit = 887,040 bit` at D=32.
 - **Backend line buffers** — `sgm_backend.sv` uses behaviourally described
   array buffers (pre/fill/median rows). They simulate and verify correctly, but
   synthesis may infer registers/distributed RAM rather than block RAM; a

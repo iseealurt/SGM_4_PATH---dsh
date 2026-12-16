@@ -1,9 +1,81 @@
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:106:39: Operator VAR 'INVALID_LR' expects 7 bits on the Initial value, but Initial value's VARREF 'SGM_INVALID_COST' generates 32 bits.
+                                                                   : ... note: In instance 'sgm_new_4.u_core'
+  106 |     localparam logic [LR_WIDTH-1:0]   INVALID_LR   = SGM_INVALID_COST;
+      |                                       ^~~~~~~~~~
+                     ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.020
+                     ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:107:39: Operator VAR 'P1_LR' expects 7 bits on the Initial value, but Initial value's VARREF 'SGM_P1' generates 32 bits.
+                                                                   : ... note: In instance 'sgm_new_4.u_core'
+  107 |     localparam logic [LR_WIDTH-1:0]   P1_LR        = SGM_P1;
+      |                                       ^~~~~
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:108:39: Operator VAR 'P2_LR' expects 7 bits on the Initial value, but Initial value's VARREF 'SGM_P2' generates 32 bits.
+                                                                   : ... note: In instance 'sgm_new_4.u_core'
+  108 |     localparam logic [LR_WIDTH-1:0]   P2_LR        = SGM_P2;
+      |                                       ^~~~~
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:109:39: Operator VAR 'P2_MINUS_P1' expects 7 bits on the Initial value, but Initial value's SUB generates 32 bits.
+                                                                   : ... note: In instance 'sgm_new_4.u_core'
+  109 |     localparam logic [LR_WIDTH-1:0]   P2_MINUS_P1  = SGM_P2 - SGM_P1;
+      |                                       ^~~~~~~~~~~
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:110:39: Operator VAR 'INVALID_COST' expects 7 bits on the Initial value, but Initial value's VARREF 'SGM_INVALID_COST' generates 32 bits.
+                                                                   : ... note: In instance 'sgm_new_4.u_core'
+  110 |     localparam logic [COST_WIDTH-1:0] INVALID_COST = SGM_INVALID_COST;
+      |                                       ^~~~~~~~~~~~
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:111:39: Operator VAR 'LAST_PIX' expects 19 bits on the Initial value, but Initial value's SUB generates 32 bits.
+                                                                   : ... note: In instance 'sgm_new_4.u_core'
+  111 |     localparam logic [CNT_W-1:0]      LAST_PIX     = TOTAL - 1;
+      |                                       ^~~~~~~~
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:112:39: Operator VAR 'LAST_COL' expects 10 bits on the Initial value, but Initial value's SUB generates 32 bits.
+                                                                   : ... note: In instance 'sgm_new_4.u_core'
+  112 |     localparam logic [COL_W-1:0]      LAST_COL     = IMG_WIDTH - 1;
+      |                                       ^~~~~~~~
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:113:39: Operator VAR 'LAST_ROW' expects 9 bits on the Initial value, but Initial value's SUB generates 32 bits.
+                                                                   : ... note: In instance 'sgm_new_4.u_core'
+  113 |     localparam logic [ROW_W-1:0]      LAST_ROW     = IMG_HEIGHT - 1;
+      |                                       ^~~~~~~~
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:462:41: Operator VAR 'I0' expects 5 bits on the Initial value, but Initial value's VARREF 'B' generates 32 bits.
+                                                                   : ... note: In instance 'sgm_new_4.u_core'
+  462 |             localparam logic [IDXW-1:0] I0 = B;
+      |                                         ^~
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:463:41: Operator VAR 'I1' expects 5 bits on the Initial value, but Initial value's ADD generates 32 bits.
+                                                                   : ... note: In instance 'sgm_new_4.u_core'
+  463 |             localparam logic [IDXW-1:0] I1 = B + 1;
+      |                                         ^~
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:464:41: Operator VAR 'I2' expects 5 bits on the Initial value, but Initial value's ADD generates 32 bits.
+                                                                   : ... note: In instance 'sgm_new_4.u_core'
+  464 |             localparam logic [IDXW-1:0] I2 = B + 2;
+      |                                         ^~
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:465:41: Operator VAR 'I3' expects 5 bits on the Initial value, but Initial value's ADD generates 32 bits.
+                                                                   : ... note: In instance 'sgm_new_4.u_core'
+  465 |             localparam logic [IDXW-1:0] I3 = B + 3;
+      |                                         ^~
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:278:39: Operator ADD expects 32 bits on the RHS, but RHS's VARREF 'p_col' generates 10 bits.
+                                                                    : ... note: In instance 'sgm_new_4.u_core'
+  278 |             rd_addr1_int = rd_off_int + p_col - 1;
+      |                                       ^
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:281:35: Operator ADD expects 32 bits on the RHS, but RHS's VARREF 'p_col' generates 10 bits.
+                                                                    : ... note: In instance 'sgm_new_4.u_core'
+  281 |         rd_addr2_int = rd_off_int + p_col;
+      |                                   ^
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:283:39: Operator ADD expects 32 bits on the RHS, but RHS's VARREF 'p_col' generates 10 bits.
+                                                                    : ... note: In instance 'sgm_new_4.u_core'
+  283 |             rd_addr3_int = rd_off_int + p_col + 1;
+      |                                       ^
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:285:39: Operator ADD expects 32 bits on the RHS, but RHS's VARREF 'p_col' generates 10 bits.
+                                                                    : ... note: In instance 'sgm_new_4.u_core'
+  285 |             rd_addr3_int = rd_off_int + p_col;
+      |                                       ^
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:286:34: Operator ADD expects 32 bits on the RHS, but RHS's VARREF 'p_col' generates 10 bits.
+                                                                    : ... note: In instance 'sgm_new_4.u_core'
+  286 |         wr_addr_int = wr_off_int + p_col;
+      |                                  ^
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:551:70: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'pix_cnt' generates 19 bits.
+                                                                    : ... note: In instance 'sgm_new_4.u_core'
+  551 |     assign in_ready  = frame_active && (state == S_WAIT) && (pix_cnt < TOTAL) && !abort;
+      |                                                                      ^
 %Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_new_4.sv:211:42: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'col_cnt' generates 10 bits.
                                                                      : ... note: In instance 'sgm_new_4'
   211 |                     end else if (col_cnt == IMG_WIDTH - 1) begin
       |                                          ^~
-                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.020
-                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
 %Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_new_4.sv:209:34: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'row_cnt' generates 9 bits.
                                                                      : ... note: In instance 'sgm_new_4'
   209 |                     if ((row_cnt == IMG_HEIGHT - 1) && (col_cnt == IMG_WIDTH - 1)) begin
@@ -24,6 +96,33 @@
                                                                      : ... note: In instance 'sgm_new_4'
   283 |                 if (out_col == IMG_WIDTH - 1) begin
       |                             ^~
+%Warning-UNOPTFLAT: /root/work/sgm_dp_build/RTL/sgm_core.sv:495:27: Signal unoptimizable: Circular combinational logic: 'sgm_new_4.u_core.widx_lvl'
+  495 |     logic [IDXW-1:0]      widx_lvl  [0:(WLV+1)*NG-1];
+      |                           ^~~~~~~~
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:495:27:      Example path: sgm_new_4.u_core.widx_lvl
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:516:27:      Example path: ASSIGNW
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:508:46:      Example path: sgm_new_4.u_core.g_wta_lvl[0].g_wta_node[0].im
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:518:50:      Example path: ASSIGNW
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:495:27:      Example path: sgm_new_4.u_core.widx_lvl
+%Warning-UNOPTFLAT: /root/work/sgm_dp_build/RTL/sgm_core.sv:494:27: Signal unoptimizable: Circular combinational logic: 'sgm_new_4.u_core.wcost_lvl'
+  494 |     logic [SUM_WIDTH-1:0] wcost_lvl [0:(WLV+1)*NG-1];
+      |                           ^~~~~~~~~
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:494:27:      Example path: sgm_new_4.u_core.wcost_lvl
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:514:28:      Example path: ASSIGNW
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:509:22:      Example path: sgm_new_4.u_core.g_wta_lvl[0].g_wta_node[0].sel
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:516:27:      Example path: ASSIGNW
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:508:46:      Example path: sgm_new_4.u_core.g_wta_lvl[0].g_wta_node[0].im
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:518:50:      Example path: ASSIGNW
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:495:27:      Example path: sgm_new_4.u_core.widx_lvl
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:516:27:      Example path: ASSIGNW
+%Warning-UNOPTFLAT: /root/work/sgm_dp_build/RTL/sgm_core.sv:496:27: Signal unoptimizable: Circular combinational logic: 'sgm_new_4.u_core.pmin_lvl'
+  496 |     logic [LR_WIDTH-1:0]  pmin_lvl  [0:4*(WLV+1)*NG-1];
+      |                           ^~~~~~~~
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:496:27:      Example path: sgm_new_4.u_core.pmin_lvl
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:535:31:      Example path: ASSIGNW
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:532:49:      Example path: sgm_new_4.u_core.g_pmin_final_path[0].g_pmin_lvl[0].g_pmin_node[0].am
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:536:69:      Example path: ASSIGNW
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:496:27:      Example path: sgm_new_4.u_core.pmin_lvl
 make: Entering directory '/root/work/sgm_dp_build/obj_new4_img'
 g++  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -O3 -DDP_W=640 -DDP_H=480   -Os -c -o sim_new4.o /root/work/sgm_dp_build/Bench/datapath/sim_new4.cpp
 g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -O3 -DDP_W=640 -DDP_H=480   -c -o verilated.o /usr/share/verilator/include/verilated.cpp

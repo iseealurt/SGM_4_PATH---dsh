@@ -5,7 +5,8 @@
 The original `sgm_top` put the AXI4-Full slave, the AXI4-Lite CSR slave, the
 frame controller and the whole SGM data path on one `aclk`.  A long SGM
 combinational path therefore limits the SoC bus clock, even though the SGM
-pixel pipeline only needs about 10 MHz.  As a SoC peripheral the accelerator
+pixel pipeline historically needed only about 10 MHz before the 30 fps
+optimization.  As a SoC peripheral the accelerator
 must not determine the bus clock.  Both the deployment copy (`pango/`) and the
 main `sgm_top` body now have two clock domains.
 
@@ -59,13 +60,14 @@ compact AXI4-Lite controller (`sgm_axil_ctrl`) as the bus-side frontend:
   reset synchronizer and ABORT FIFO flush are implemented directly in
   `sgm_axil_top`.
 
-The PDS constraints (`pango/constraint/sgm_axil_100m.fdc`) declare both clocks
-and mark them asynchronous.  The AXI side is optimized for the PG2L50H
-`ddr3ctrl` IP AXI bus frequency of 100 MHz:
+The final PDS constraints (`pango/constraint/sgm_axil_62m5.fdc`) declare both
+clocks and mark them asynchronous.  The AXI side is optimized for the PG2L50H
+`ddr3ctrl` IP AXI bus frequency of 100 MHz, while the SGM core clock is closed
+at 62.5 MHz for 30 fps operation:
 
 ```
 create_clock aclk    10 ns  (100 MHz AXI bus clock, to ddr3ctrl IP)
-create_clock sgm_clk 100 ns (10 MHz SGM core clock)
+create_clock sgm_clk 16 ns  (62.5 MHz SGM core clock)
 set_clock_groups -asynchronous -group {aclk} -group {sgm_clk}
 ```
 
@@ -74,10 +76,19 @@ AXI optimization: `sgm_axil_ctrl` has completely registered AXI-Lite channels
 before decode), and the PDS flow uses `dev_map -packing_io` to place the
 registered AXI I/O in I/O cells.  The standalone top uses on-chip AXI
 constraints: 4.0/4.5 ns input delay min/max, 0.0 ns output delay min/max,
-0.5/0.2 ns setup/hold uncertainty.  Final P&R timing at 100 MHz aclk:
-setup WNS +1.184 ns, hold WHS +0.253 ns (slow corner), 0 failing endpoints;
-estimated aclk Fmax 113.43 MHz.  SGM timing was intentionally not tightened:
-sgm_clk remains 10 MHz (WNS +12.180 ns, hold +0.216 ns, 0 failing endpoints).
+  0.5/0.2 ns setup/hold uncertainty.  Final P&R timing at 100 MHz aclk:
+  setup WNS +1.184 ns, hold WHS +0.257 ns (slow corner), 0 failing endpoints;
+  estimated aclk Fmax 113.43 MHz.
+
+The SGM core and FPGA backend were also optimized in this iteration.  With
+the same 0.5/0.2 ns uncertainty on `sgm_clk` at 16 ns (62.5 MHz), final P&R
+timing is setup WNS **+2.124 ns**, hold WHS **+0.241 ns**, estimated Fmax
+**72.0669 MHz**, 0 failing endpoints at both slow and fast corners.  The
+measured 640x480 D=32 full streaming datapath takes 1,853,408 cycles =
+29.65 ms = 33.72 fps at 62.5 MHz.  See `docs/PERFORMANCE_30FPS.md` for the
+core/backend architecture and verification details.  The previous 10 MHz SGM
+constraint/flow files (`sgm_axil_100m.fdc`, `flow_100m.tcl`) are kept for
+history.
 
 ## Verification performed
 
@@ -96,7 +107,12 @@ All tests below drive `aclk` and `sgm_clk` with independent periods/phases.
   (`exact_word_mismatch=0`), again with the independent SGM clock.  Log:
   `Bench/fpga/logs/axi_img_dualclock.log`.
 - `Bench/fpga/tb_axil_top.sv` (deployment copy): 384/384 small golden outputs
-  exact, 0 errors, with `aclk` 50 MHz and `sgm_clk` 10 MHz.
+  exact, 0 errors, with `aclk` 100 MHz and `sgm_clk` 62.5 MHz (final clocks).
+- `Bench/fpga/run_fpga_datapath.sh` (FPGA census + FPGA backend + optimized
+  core): small 384/384 exact, full 640x480 307,200/307,200 exact, full frame
+  1,853,408 cycles = 6.0332 cycles/pixel.
+- `Bench/datapath/run_all.sh`: PASS=37 FAIL=0 on the behavioural datapath
+  including all configuration switches, D=64/128, stress and legacy wrappers.
 - The PDS implementation flow for the deployment copy is in
   `pango/eda/`; its timing report lists both clocks as separate
   asynchronous groups and reports zero violations in both domains.

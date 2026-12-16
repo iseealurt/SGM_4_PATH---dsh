@@ -1,7 +1,7 @@
   compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
   disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
   disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
-  cycles: start->last_out=1928  first_out->last_out=1248  steady=3.2585 cyc/pix  total=5.0208 cyc/pix
-  input: W*H accepted at cycle 1355 (3.2526 cyc/pix from start)
+  cycles: start->last_out=2696  first_out->last_out=1760  steady=4.5953 cyc/pix  total=7.0208 cyc/pix
+  input: W*H accepted at cycle 1929 (4.7474 cyc/pix from start)
   abort test: abort asserted at cycle 97, restart completed=yes
-  result: PASS (errors=0, cycles=2040)
+  result: PASS (errors=0, cycles=2808)

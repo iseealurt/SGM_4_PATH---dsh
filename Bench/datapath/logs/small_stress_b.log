@@ -1,6 +1,6 @@
   compare: word_mismatch=0/384  disp_int=0 conf=0 valid_raw=0 valid_filled=0 rsv=0  disp_sub=0  disp_final=0
   disp_sub : mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB
   disp_final: mismatch=0 MAE=0.0000 RMS=0.0000 max=0 LSB  (>1LSB pixels=0)
-  cycles: start->last_out=2640  first_out->last_out=1897  steady=4.9530 cyc/pix  total=6.8750 cyc/pix
-  input: W*H accepted at cycle 1599 (4.1562 cyc/pix from start)
-  result: PASS (errors=0, cycles=2649)
+  cycles: start->last_out=3177  first_out->last_out=2244  steady=5.8590 cyc/pix  total=8.2734 cyc/pix
+  input: W*H accepted at cycle 2106 (5.4766 cyc/pix from start)
+  result: PASS (errors=0, cycles=3186)

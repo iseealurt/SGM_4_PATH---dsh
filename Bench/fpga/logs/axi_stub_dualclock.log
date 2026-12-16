@@ -1,7 +1,7 @@
 == SGM AXI regression ==  mode=stub  root=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh
-== work dir: /tmp/sgm_axi.kARXyt
+== work dir: /tmp/sgm_axi.Cy6wgV
 -- building stub (W=32 H=12 stub) --
-   built /tmp/sgm_axi.kARXyt/obj_stub/Vsgm_top
+   built /tmp/sgm_axi.Cy6wgV/obj_stub/Vsgm_top
 -- running stub suite --
 [TEST] AXI4-Lite CSR: reset defaults / RW / WSTRB / RO / errors / AW-W order
 [TEST] START / BUSY / START-while-busy / ABORT / SOFT_RESET

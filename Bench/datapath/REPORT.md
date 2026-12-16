@@ -4,6 +4,14 @@
 范围：`task-2`（`RTL/sgm_pkg.sv`、`sgm_core.sv`、`sgm_backend.sv`、
 `census_5x5_stream.sv`、`sgm_datapath.sv`、`sgm_new_4.sv`、`sdp_ram.sv`、`Bench/datapath/`）。
 
+> **2026-12-16 更新（30 fps 性能收敛）**：`sgm_core.sv` 已优化为六状态平衡树流水线
+> （6 拍/像素，行缓冲字携带 `pmin`；`RTL/sgm_backend_fpga.sv` 同步优化为三遍行扫描
+> + 并发发射器）。 本报告 3.6 节及下文中的“4 拍/像素”“1,235,846 拍”“3.9875 拍/像素”
+> 是优化前基线的历史记录，已由本次回归日志覆盖更新：优化后实图 `start→last_out` =
+> 1,850,246 拍（6.0229 拍/像素，稳态 5.9750），全 37 项仍 PASS=37 FAIL=0；PG2L50H
+> 部署数据通路实图 1,853,408 拍，62.5 MHz 下 33.72 fps。 最新数据见
+> [`docs/PERFORMANCE_30FPS.md`](../../docs/PERFORMANCE_30FPS.md)。
+
 > 2026-12-15 更新（SPEC v0.3 §2.5）：空洞填充改为 2 轮全局同步 3×3 距离加权插值
 > （正交权重 2、对角权重 1，`floor((2*num+den)/(2*den))`）+ 残留空洞行内最近/线性回退；
 > `FILL_MODE`/`FILL_MAX_DIST` 只作用于残留回退；可选 3×3 中值仍在填充之后。
@@ -15,7 +23,7 @@
 |---|---|
 | `RTL/sgm_pkg.sv` | 按 `docs/INTERFACES.md` §1 的常量/CSR 偏移/位定义（另加 CTRL 位与默认配置常量） |
 | `RTL/census_5x5_stream.sv` | 双相机 8-bit 灰度 → 5×5 census，valid/ready，5 行环形行缓冲，帧尾完整输出 W*H 对 |
-| `RTL/sgm_core.sv` | 4 路径 SGM + WTA（由 `sgm_new_4.v` 重写），valid/ready + `ce`，4 拍/像素，输出 `d*` 与完整 `Ssum` 向量 |
+| `RTL/sgm_core.sv` | 4 路径 SGM + WTA（由 `sgm_new_4.v` 重写），valid/ready + `ce`，六状态平衡树流水线（6 拍/像素），输出 `d*` 与完整 `Ssum` 向量 |
 | `RTL/sgm_backend.sv` | winner margin 置信度、Q12.4 亚像素、2 轮 3×3 距离加权空洞填充 + 残留行内最近/线性回退、可选 3×3 中值，64-bit 打包 |
 | `RTL/sgm_datapath.sv` | 冻结端口（INTERFACES §2），集成 census→core→backend + 32 深输出 FIFO，start/abort/done/busy，配置采样 |
 | `RTL/sgm_new_4.sv` | 旧端口兼容包装（旧 FIFO 握手、旧内部信号名 `curr_state/row_cnt/col_cnt`），内部例化 `sgm_core` |
@@ -188,17 +196,18 @@ wsl.exe -d Ubuntu -- bash "/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Bench/datapath/run_a
 | 测试 | 结果 |
 |---|---|
 | 默认配置 vs MATLAB `img_exp_out.hex` | **0/307200 字失配**；disp_int/conf/valid_raw/valid_filled/rsv=0；disp_sub/disp_final 0 失配，MAE=RMS=max=0 LSB |
-| 吞吐（默认） | start→last_out=1,235,846 拍（4.0229 拍/像素），first_out→last_out=1,224,959 拍（稳态 3.9875 拍/像素），输入 W*H 在 1,223,044 拍接收完（3.9813 拍/像素）；满足每像素 ≥4 拍吞吐；结果周期 1,235,855 |
-| 随机压力（空泡 0.2, bp 0.4 seed=31） | 0/307200，errors=0，周期 1,236,801（稳态 3.9896，整体 4.0260 拍/像素） |
-| 强反压（空泡 0.3, bp 0.85 seed=32） | 0/307200，errors=0，周期 2,058,370（稳态 6.6632，整体 6.7004 拍/像素；无丢拍/重复/死锁，输出稳定检查通过） |
+| 吞吐（默认，30 fps 优化后） | start→last_out=1,850,246 拍（6.0229 拍/像素），first_out→last_out=1,835,519 拍（稳态 5.9750 拍/像素），输入 W*H 在 1,833,602 拍接收完；结果周期 1,850,255 |
+| 随机压力（空泡 0.2, bp 0.4 seed=31） | 0/307200，errors=0，start→last_out=1,850,999 拍（稳态 5.9765，整体 6.0254 拍/像素） |
+| 强反压（空泡 0.3, bp 0.85 seed=32） | 0/307200，errors=0，start→last_out=2,062,641 拍（稳态 6.6646，整体 6.7143 拍/像素；无丢拍/重复/死锁，输出稳定检查通过） |
 
-吞吐/延迟说明：新填充引擎按行迭代（约 3W 拍/行，低于 core 的 4 拍/像素），在实图上完全被
-core 流水隐藏，稳态 3.9875 拍/像素（旧算法 3.9938）；`first_out→last_out` 1,224,959 拍
-（旧 1,226,879）。整体 `start→last_out` 4.0229 拍/像素比旧 4.0104 多约 0.0125 拍/像素
-（约 3,840 拍 ≈ 6 行输入时间），来自新填充流水线的排空延迟（最后输入后有约 20 行输出排空）。
-`run_all.sh` 未放宽任何 `max-cycles`：实测最大用例 `img_stress_heavy` 2,058,370 拍
-（上限 12,000,000），`img_default` 1,235,855（上限 4,000,000），小图最大 4,439
-（上限 2,000,000），余量充足；`sim_datapath.cpp` 无需改动。
+吞吐/延迟说明（30 fps 优化后）：行为级 `sgm_datapath` 的 `sgm_core` 为 6 拍/像素
+平衡树流水线，行为级后端约 3 拍/像素，实图稳态 5.9750 拍/像素、整体（含启动/排空）
+6.0229 拍/像素；`first_out→last_out`=1,835,519 拍。 `run_all.sh` 未放宽 `sim_datapath.cpp`
+的 `max-cycles`：实测 `img_stress_heavy` 2,062,650 拍（上限 12,000,000），
+`img_default` 1,850,255（上限 4,000,000），余量充足。 旧包装回归平台
+`Bench/datapath/sim_new4.cpp` 的等待上限从 `4*PIX_NUM+200000` 调整为
+`8*PIX_NUM+200000`，以适应 6 拍/像素 core 的全图运行时间；这只是测试平台超时参数，
+不影响比对判据，`wrapper_img` 实测 0/307,200 失配、PASS。
 
 ### 3.7 旧回归（`sgm_new_4.sv` 包装）
 | 测试 | 工具 | 结果 |

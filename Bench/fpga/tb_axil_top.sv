@@ -30,8 +30,8 @@ module tb_axil_top;
 
     initial clk = 1'b0;
     initial sgm_clk = 1'b0;
-    always #10 clk = ~clk;          // 50 MHz AXI clock
-    always #50 sgm_clk = ~sgm_clk;  // 10 MHz SGM core clock
+    always #5 clk = ~clk;           // 100 MHz AXI clock
+    always #8 sgm_clk = ~sgm_clk;   // 62.5 MHz SGM core clock
 
     sgm_axil_top #(
         .IMG_WIDTH(W), .IMG_HEIGHT(H), .MAX_MATCH_DEPTH_WIDTH(5),

@@ -3,23 +3,23 @@ project name,sgm_axil_top.pds
 
 Single Seed:
 Seed,State,Convergence,Setup(Slow),Setup(Fast),Hold(Slow),Hold(Fast),Recovery(Slow),Recovery(Fast),Removal(Slow),Removal(Fast),PBM-GP,PBM-PreGP,PBM-PostGP,LP,Total Placement Cpu Time,Detailed routing,Total Routing Cpu Time,Wire Length After Post-GP,Wire Length After LP,Wire Length After DP,Routing Arc Length,Worst Slack After GP Timing,Worst Slack After LP Timing,Worst Slack Before RP,Worst Slack Before DP,Worst Slack After DP,Worst Slack After Placement,Worst Slack After TA By Preroute,TNS After DP,TNS Before Route,Setup(Slow) Total Failing TNS,Setup(Slow) Total Failing Endpoints,Hold(Slow) Total Failing THS,Hold(Slow) Total Failing Endpoints,Power
-single,OK,OK,1.184,3.203,0.216,0.100,3.714,6.029,0.306,0.122,NA,NA,NA,0.53,59.38,89.32,122.51,NA,NA,NA,215783,NA,NA,-383,-383,893,904,NA,0,NA,0.000,0,0.000,0,0.596
+single,OK,OK,1.184,3.703,0.241,0.098,3.995,6.260,0.280,0.110,NA,NA,NA,0.98,52.12,92.55,126.62,NA,NA,NA,207432,NA,NA,-350,173,1009,1009,NA,0,NA,0.000,0,0.000,0,0.681
 Pass Rate/Convergence Rate,100.00%,100.00%
 
 Synthesize:
-control_set,61
+control_set,73
 Synthesize Performance Summary:
 slack category,Synthesize Setup WNS,Synthesize Setup TNS,Synthesize Recovery WNS,Synthesize Recovery TNS
-slack value,1.244,0.000,5.593,0.000
-Synthesize Process Cpu Time,0h:1m:17s
+slack value,1.244,0.000,5.592,0.000
+Synthesize Process Cpu Time,0h:1m:30s
 
 Device Map:
 Device Map Resource Usage Summary:
 Logic Utilization,LUT,FF,DRM,APM,Distributed RAM,HSSTHP,USCM,HCKB,RCKB
-Used,14721,3754,55.5,2,29,NA,2,0,0
+Used,13251,7541,57.5,2,29,NA,2,0,0
 Available,35800,71600,85,120,9500,NA,32,72,20
-Utilization(%),42%,6%,66%,2%,1%,NA,7%,0%,0%
-Device Map Process Cpu Time,0h:0m:18s
+Utilization(%),38%,11%,68%,2%,1%,NA,7%,0%,0%
+Device Map Process Cpu Time,0h:0m:21s
 
 Project Configurations:
 top module,sgm_axil_top

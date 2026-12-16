@@ -11,4 +11,4 @@ VCD info: dumpfile tb_sgm_new_4_algo.vcd opened for output.
   FSM returned to IDLE      : yes
   RESULT: PASS (error <= 5%)
 ============================================================
-/root/work/sgm_dp_build/Bench/tb_sgm_new_4_algo.v:238: $finish called at 15740000 (1ps)
+/root/work/sgm_dp_build/Bench/tb_sgm_new_4_algo.v:238: $finish called at 23420000 (1ps)

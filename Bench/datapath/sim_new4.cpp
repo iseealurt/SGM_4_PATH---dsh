@@ -128,7 +128,9 @@ int main(int argc, char** argv) {
     top->cmr_vsync_fifo_empty = 1;
 
     long timeout_cnt = 0;
-    while (out_index < PIX_NUM && timeout_cnt < 4 * PIX_NUM + 200000) {
+    // The optimised core is 6 cycles/pixel (was 4), so allow enough time for
+    // the legacy wrapper's FIFO and start-up latency.
+    while (out_index < PIX_NUM && timeout_cnt < 8 * PIX_NUM + 200000) {
         cycle();
         timeout_cnt++;
     }
