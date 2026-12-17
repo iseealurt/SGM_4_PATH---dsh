@@ -27,6 +27,16 @@
 详见 [`docs/PERFORMANCE_30FPS.md`](docs/PERFORMANCE_30FPS.md) 与
 [`pango/README.md`](pango/README.md)。
 
+**2026-12-17 优化更新（D=64 部署）：** 根据
+[`docs/DIAGNOSIS_HIGH_CONFIDENCE_ERRORS.md`](docs/DIAGNOSIS_HIGH_CONFIDENCE_ERRORS.md)
+的根因报告，`sgm_core` 行缓冲改为归一化饱和 q 压缩（5 bit/项），使 D=64 可在
+PG2L50H 上实现（PDS 总 DRM 72.5/85）；同时修正左边界/置信度语义、重定时 pmin
+树并流水化控制寄存器读路径。640×480 D=64 全图 FPGA 数据通路与 MATLAB 黄金
+**307,200/307,200 位精确**，吞吐 **1,853,416 拍 = 6.0333 拍/像素 = 33.72 fps**
+（62.5 MHz），AXI-Lite 端到端 **33.54 fps**；Middlebury 2014 真值评估的
+final `|err|>2` 由 37.66% 降至 **11.01%**，高置信错误由 27.93% 降至 **6.89%**。
+详见 [`docs/OPTIMIZATION_2026-12-17_D64.md`](docs/OPTIMIZATION_2026-12-17_D64.md)。
+
 规格与设计文档：
 
 - [`docs/SPEC_backend_axi_sv.md`](docs/SPEC_backend_axi_sv.md)：已确认的规格（后端算法、
@@ -35,6 +45,10 @@
 - [`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md)：最终实现与验证报告；
 - [`docs/PERFORMANCE_30FPS.md`](docs/PERFORMANCE_30FPS.md)：PG2L50H 30 fps 吞吐/时序收敛报告
   （core 与 FPGA 后端优化）；
+- [`docs/OPTIMIZATION_2026-12-17_D64.md`](docs/OPTIMIZATION_2026-12-17_D64.md)：
+  D=64 行缓冲压缩/置信度边界修正/时序收敛实施与验证报告；
+- [`docs/DIAGNOSIS_HIGH_CONFIDENCE_ERRORS.md`](docs/DIAGNOSIS_HIGH_CONFIDENCE_ERRORS.md)：
+  高置信错误视差的 Middlebury 真值根因分析；
 - [`docs/RELEASE_REPORT_D128.md`](docs/RELEASE_REPORT_D128.md)：D=128 原图 Verilator
   release 报告；
 - [`Update-disparity/`](Update-disparity/)：旧版本（未优化）与新版本（优化后）视差对比图

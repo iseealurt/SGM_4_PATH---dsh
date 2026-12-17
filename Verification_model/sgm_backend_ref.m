@@ -70,15 +70,38 @@ if D >= 2
     tmp = S;
     linMin = sub2ind([H W D], repmat((1:H)', 1, W), repmat(1:W, H, 1), dIdx);
     tmp(linMin) = intmax('int64');   % mask d* so second = min_{d != d*}
+    % Left mask makes d > column infeasible; invalid-cost candidates must
+    % not be counted as the runner-up (otherwise border margin is inflated).
+    for dd = 1:D-1
+        tmp(:, 1:min(dd, W), dd+1) = intmax('int64');
+    end
     second = min(tmp, [], 3);
     % second = min_{d != d*} Ssum[d]; if a tie exists second == best.
     confidence = min(max(second - best, 0), 255);
+    confidence(second == intmax('int64')) = 0;
 else
     % D = 1: no other disparity; SPEC 2.3 -> confidence = 0
     confidence = zeros(H, W, 'int64');
 end
 conf_u8 = uint8(confidence);
-valid_raw = confidence >= int64(conf_thresh);
+% Outer 2 rows/cols have zero census; the first D-1 columns cannot observe
+% the full disparity range because the right reference is outside the frame.
+borderValid = false(H, W);
+if isfield(cfg,'left_guard') && ~isempty(cfg.left_guard)
+    left_guard = cfg.left_guard;
+elseif (W >= 2*D)
+    left_guard = min(D - 1, 24);
+else
+    left_guard = 2;
+end
+if (H >= 5) && (W >= 5)
+    c0 = left_guard + 1;     % 0-based col >= left_guard
+    c1 = W - 2;              % 1-based last column before right 2-col border
+    if c0 <= c1
+        borderValid(3:H-2, c0:c1) = true;
+    end
+end
+valid_raw = (confidence >= int64(conf_thresh)) & borderValid;
 
 % ------------------------------ sub-pixel parabola (Q12.4) --------------
 % delta_q = sign(num) * floor((abs(num) + den/2) / den)

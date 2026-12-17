@@ -31,6 +31,17 @@ streaming AXI-Lite master: **29.81 ms / 33.54 fps** at 100 MHz AXI / 62.5 MHz
 SGM.  Details: [`docs/PERFORMANCE_30FPS.md`](docs/PERFORMANCE_30FPS.md) and
 [`pango/README.md`](pango/README.md).
 
+**2026-12-17 optimization update (D=64 deployment):** the row buffers in
+`sgm_core` now store normalised q values saturated at P2 (5 bits/entry), which
+makes D=64 fit on the PG2L50H (PDS total DRM 72.5/85).  The update also fixes
+the left-border/confidence semantics, retimes the pmin tree and pipelines
+non-streaming AXI-Lite control reads.  The 640x480 D=64 FPGA datapath remains
+bit-exact with MATLAB on 307,200/307,200 pixels at **1,853,416 cycles =
+6.0333 cycles/pixel = 33.72 fps** (62.5 MHz); AXI-Lite streaming is **33.54 fps**.
+On the Middlebury 2014 Adirondack ground truth, final `|err|>2 px` drops from
+37.66% to **11.01%** and high-confidence errors from 27.93% to **6.89%**.
+See [`docs/OPTIMIZATION_2026-12-17_D64.md`](docs/OPTIMIZATION_2026-12-17_D64.md).
+
 Specification and design records:
 
 - [`docs/SPEC_backend_axi_sv.md`](docs/SPEC_backend_axi_sv.md) — confirmed
@@ -42,6 +53,10 @@ Specification and design records:
   implementation and verification report;
 - [`docs/PERFORMANCE_30FPS.md`](docs/PERFORMANCE_30FPS.md) — PG2L50H 30 fps
   throughput/timing closure report (core + FPGA backend optimization);
+- [`docs/OPTIMIZATION_2026-12-17_D64.md`](docs/OPTIMIZATION_2026-12-17_D64.md)
+  — D=64 compressed-q deployment, confidence/border fixes and timing closure;
+- [`docs/DIAGNOSIS_HIGH_CONFIDENCE_ERRORS.md`](docs/DIAGNOSIS_HIGH_CONFIDENCE_ERRORS.md)
+  — high-confidence error root-cause analysis with Middlebury GT evidence;
 - [`docs/RELEASE_REPORT_D128.md`](docs/RELEASE_REPORT_D128.md) — D=128 full-image
   raw-bitmap Verilator release report;
 - [`Update-disparity/`](Update-disparity/) — old (unoptimized) vs new (optimized)

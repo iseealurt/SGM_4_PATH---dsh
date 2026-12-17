@@ -414,13 +414,33 @@ function [Ssum, disp] = indep_sgm(C, H, W, D, P1, P2)
         th = st.conf_thresh;
         fmd = st.fill_max_dist;
         S = double(Ssum);
-        % sort-based WTA / second minimum (ties sorted adjacent => second==best)
+        % sort-based WTA; second minimum only over feasible d <= column
         [sv, ord] = sort(S, 3);
         best = sv(:,:,1);
-        second = sv(:,:,2);
         di = ord(:,:,1) - 1;
+        Sf = S;
+        for dd = 1:D-1
+            Sf(:, 1:min(dd,W), dd+1) = inf;
+        end
+        linMin = sub2ind([H W D], repmat((1:H)', 1, W), repmat(1:W, H, 1), ord(:,:,1));
+        Sf(linMin) = inf;
+        second = min(Sf, [], 3);
         co = min(max(second - best, 0), 255);
-        vr = co >= th;
+        co(isinf(second)) = 0;
+        borderValid = false(H, W);
+        if (W >= 2*D)
+            left_guard = min(D - 1, 24);
+        else
+            left_guard = 2;
+        end
+        if (H >= 5) && (W >= 5)
+            c0 = left_guard + 1;
+            c1 = W - 2;
+            if c0 <= c1
+                borderValid(3:H-2, c0:c1) = true;
+            end
+        end
+        vr = (co >= th) & borderValid;
         % scalar Q12.4 parabola in double (all values are small integers)
         sub = zeros(H, W);
         for r = 1:H

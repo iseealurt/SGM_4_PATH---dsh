@@ -1,9 +1,11 @@
 `timescale 1ns/1ps
 // End-to-end AXI4-Lite streaming throughput bench for sgm_axil_top.
 // Drives DATA_IN writes and DATA_OUT_LO/HI reads concurrently at the final
-// 100 MHz AXI / 62.5 MHz SGM clocks (640x480, D=32) and reports the frame
-// time from START to the last output word.
-module tb_axil_stream;
+// 100 MHz AXI / 62.5 MHz SGM clocks (640x480) and reports the frame time
+// from START to the last output word.  DW overrides D=2^DW (default 5 -> 32).
+module tb_axil_stream #(
+    parameter int DW = 5
+);
     localparam int W = 640;
     localparam int H = 480;
     localparam int TOTAL = W * H;
@@ -38,7 +40,7 @@ module tb_axil_stream;
     end
 
     sgm_axil_top #(
-        .IMG_WIDTH(W), .IMG_HEIGHT(H), .MAX_MATCH_DEPTH_WIDTH(5),
+        .IMG_WIDTH(W), .IMG_HEIGHT(H), .MAX_MATCH_DEPTH_WIDTH(DW),
         .SGM_P1(3), .SGM_P2(24), .SGM_INVALID_COST(48),
         .CONF_THRESH_DEFAULT(8), .USE_FPGA_BACKEND(1)
     ) u_dut (

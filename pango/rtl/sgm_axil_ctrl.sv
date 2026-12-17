@@ -88,10 +88,11 @@ module sgm_axil_ctrl #(
     localparam logic [2:0] W_DECODE = 3'd1;
     localparam logic [2:0] W_EXEC   = 3'd2;
     localparam logic [2:0] W_RESP   = 3'd3;
-    localparam logic [1:0] R_IDLE   = 2'd0;
-    localparam logic [1:0] R_DECODE = 2'd1;
-    localparam logic [1:0] R_WAIT   = 2'd2;
-    localparam logic [1:0] R_RESP   = 2'd3;
+    localparam logic [2:0] R_IDLE    = 3'd0;
+    localparam logic [2:0] R_DECODE  = 3'd1;
+    localparam logic [2:0] R_WAIT    = 3'd2;
+    localparam logic [2:0] R_CAPTURE = 3'd3;
+    localparam logic [2:0] R_RESP    = 3'd4;
 
     // ------------------------------------------------------------------
     // Registered AXI-Lite outputs and input capture registers
@@ -111,7 +112,8 @@ module sgm_axil_ctrl #(
     assign s_axil_rresp   = rresp_r;
 
     logic [2:0] wstate;
-    logic [1:0] rstate;
+    logic [2:0] rstate;
+    logic [31:0] rdata_pre_r;
     logic [7:0] awaddr_q, araddr_q;
     logic [31:0] wdata_q;
     logic [3:0] wstrb_q;
@@ -294,6 +296,7 @@ module sgm_axil_ctrl #(
             arready_r       <= 1'b1;
             rvalid_r        <= 1'b0;
             rdata_r         <= 32'd0;
+            rdata_pre_r     <= 32'd0;
             rresp_r         <= RESP_OKAY;
             araddr_q        <= 8'd0;
             rd_hi_req       <= 1'b0;
@@ -314,69 +317,56 @@ module sgm_axil_ctrl #(
 
                 R_DECODE: begin
                     arready_r <= 1'b0;
-                    case (araddr_q)
-                        A_STATUS: begin
+                    // Streaming output registers keep the one-cycle decode
+                    // path so the AXI-Lite streamer maintains 30 fps.
+                    if (araddr_q == A_DOUT_LO) begin
+                        if (word_valid) begin
                             rvalid_r <= 1'b1;
-                            rdata_r  <= {16'd0, dp_err_flags, 5'd0, word_valid, done_sticky, dp_busy};
+                            rdata_r  <= word_data[31:0];
                             rresp_r  <= RESP_OKAY;
+                            rd_lo_seen <= 1'b1;
                             rstate   <= R_RESP;
+                        end else begin
+                            rd_hi_req <= 1'b0;
+                            rstate    <= R_WAIT;
                         end
-                        A_DOUT_LO: begin
-                            if (word_valid) begin
-                                rvalid_r <= 1'b1;
-                                rdata_r  <= word_data[31:0];
-                                rresp_r  <= RESP_OKAY;
-                                rd_lo_seen <= 1'b1;
-                                rstate   <= R_RESP;
-                            end else begin
-                                rd_hi_req <= 1'b0;
-                                rstate    <= R_WAIT;
-                            end
-                        end
-                        A_DOUT_HI: begin
-                            if (word_valid) begin
-                                rvalid_r <= 1'b1;
-                                rdata_r  <= word_data[63:32];
-                                rresp_r  <= RESP_OKAY;
-                                rd_release_word <= 1'b1;
-                                rd_lo_seen <= 1'b0;
-                                rstate   <= R_RESP;
-                            end else begin
-                                rd_hi_req <= 1'b1;
-                                rstate    <= R_WAIT;
-                            end
-                        end
-                        A_CONF: begin
+                    end else if (araddr_q == A_DOUT_HI) begin
+                        if (word_valid) begin
                             rvalid_r <= 1'b1;
-                            rdata_r  <= {8'd0, fill_max_dist, backend_cfg, conf_thresh};
+                            rdata_r  <= word_data[63:32];
                             rresp_r  <= RESP_OKAY;
+                            rd_release_word <= 1'b1;
+                            rd_lo_seen <= 1'b0;
                             rstate   <= R_RESP;
+                        end else begin
+                            rd_hi_req <= 1'b1;
+                            rstate    <= R_WAIT;
                         end
-                        A_CAP0: begin
-                            rvalid_r <= 1'b1;
-                            rdata_r  <= {H16, W16};
-                            rresp_r  <= RESP_OKAY;
-                            rstate   <= R_RESP;
-                        end
-                        A_CAP1: begin
-                            rvalid_r <= 1'b1;
-                            rdata_r  <= {8'd0, D16, 8'd0, 8'h01};
-                            rresp_r  <= RESP_OKAY;
-                            rstate   <= R_RESP;
-                        end
-                        A_VERSION: begin
-                            rvalid_r <= 1'b1;
-                            rdata_r  <= 32'h0001_0000;
-                            rresp_r  <= RESP_OKAY;
-                            rstate   <= R_RESP;
-                        end
-                        default: begin
-                            rvalid_r <= 1'b1;
-                            rdata_r  <= 32'd0;
-                            rresp_r  <= RESP_OKAY;
-                            rstate   <= R_RESP;
-                        end
-                    endcase
+                    end else begin
+                        // Status/configuration reads are not throughput
+                        // critical: register the mux result first, then
+                        // capture it into the I/O register next cycle.  This
+                        // breaks the araddr_q -> rdata_r long route that
+                        // failed 100 MHz at D=64.
+                        case (araddr_q)
+                            A_STATUS: rdata_pre_r <= {16'd0, dp_err_flags, 5'd0, word_valid, done_sticky, dp_busy};
+                            A_CONF:   rdata_pre_r <= {8'd0, fill_max_dist, backend_cfg, conf_thresh};
+                            A_CAP0:   rdata_pre_r <= {H16, W16};
+                            A_CAP1:   rdata_pre_r <= {8'd0, D16, 8'd0, 8'h01};
+                            A_VERSION:rdata_pre_r <= 32'h0001_0000;
+                            default:  rdata_pre_r <= 32'd0;
+                        endcase
+                        rvalid_r <= 1'b0;
+                        rstate   <= R_CAPTURE;
+                    end
+                end
+
+                R_CAPTURE: begin
+                    arready_r <= 1'b0;
+                    rvalid_r  <= 1'b1;
+                    rdata_r   <= rdata_pre_r;
+                    rresp_r   <= RESP_OKAY;
+                    rstate    <= R_RESP;
                 end
 
                 R_WAIT: begin

@@ -8,184 +8,192 @@
                                                                       : ... note: In instance 'sgm_datapath'
   174 |         if (USE_FPGA_BACKEND) begin : g_fpga_backend
       |         ^~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:106:39: Operator VAR 'INVALID_LR' expects 7 bits on the Initial value, but Initial value's VARREF 'SGM_INVALID_COST' generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:118:39: Operator VAR 'INVALID_LR' expects 7 bits on the Initial value, but Initial value's VARREF 'SGM_INVALID_COST' generates 32 bits.
                                                                    : ... note: In instance 'sgm_datapath.u_core'
-  106 |     localparam logic [LR_WIDTH-1:0]   INVALID_LR   = SGM_INVALID_COST;
+  118 |     localparam logic [LR_WIDTH-1:0]   INVALID_LR   = SGM_INVALID_COST;
       |                                       ^~~~~~~~~~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:107:39: Operator VAR 'P1_LR' expects 7 bits on the Initial value, but Initial value's VARREF 'SGM_P1' generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:119:39: Operator VAR 'P1_LR' expects 7 bits on the Initial value, but Initial value's VARREF 'SGM_P1' generates 32 bits.
                                                                    : ... note: In instance 'sgm_datapath.u_core'
-  107 |     localparam logic [LR_WIDTH-1:0]   P1_LR        = SGM_P1;
+  119 |     localparam logic [LR_WIDTH-1:0]   P1_LR        = SGM_P1;
       |                                       ^~~~~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:108:39: Operator VAR 'P2_LR' expects 7 bits on the Initial value, but Initial value's VARREF 'SGM_P2' generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:120:39: Operator VAR 'P2_LR' expects 7 bits on the Initial value, but Initial value's VARREF 'SGM_P2' generates 32 bits.
                                                                    : ... note: In instance 'sgm_datapath.u_core'
-  108 |     localparam logic [LR_WIDTH-1:0]   P2_LR        = SGM_P2;
+  120 |     localparam logic [LR_WIDTH-1:0]   P2_LR        = SGM_P2;
       |                                       ^~~~~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:109:39: Operator VAR 'P2_MINUS_P1' expects 7 bits on the Initial value, but Initial value's SUB generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:121:39: Operator VAR 'P2_MINUS_P1' expects 7 bits on the Initial value, but Initial value's SUB generates 32 bits.
                                                                    : ... note: In instance 'sgm_datapath.u_core'
-  109 |     localparam logic [LR_WIDTH-1:0]   P2_MINUS_P1  = SGM_P2 - SGM_P1;
+  121 |     localparam logic [LR_WIDTH-1:0]   P2_MINUS_P1  = SGM_P2 - SGM_P1;
       |                                       ^~~~~~~~~~~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:110:39: Operator VAR 'INVALID_COST' expects 7 bits on the Initial value, but Initial value's VARREF 'SGM_INVALID_COST' generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:122:39: Operator VAR 'P2_Q' expects 5 bits on the Initial value, but Initial value's VARREF 'SGM_P2' generates 32 bits.
                                                                    : ... note: In instance 'sgm_datapath.u_core'
-  110 |     localparam logic [COST_WIDTH-1:0] INVALID_COST = SGM_INVALID_COST;
+  122 |     localparam logic [Q_WIDTH-1:0]    P2_Q         = SGM_P2;
+      |                                       ^~~~
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:123:39: Operator VAR 'INVALID_COST' expects 7 bits on the Initial value, but Initial value's VARREF 'SGM_INVALID_COST' generates 32 bits.
+                                                                   : ... note: In instance 'sgm_datapath.u_core'
+  123 |     localparam logic [COST_WIDTH-1:0] INVALID_COST = SGM_INVALID_COST;
       |                                       ^~~~~~~~~~~~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:111:39: Operator VAR 'LAST_PIX' expects 9 bits on the Initial value, but Initial value's SUB generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:124:39: Operator VAR 'LAST_PIX' expects 9 bits on the Initial value, but Initial value's SUB generates 32 bits.
                                                                    : ... note: In instance 'sgm_datapath.u_core'
-  111 |     localparam logic [CNT_W-1:0]      LAST_PIX     = TOTAL - 1;
+  124 |     localparam logic [CNT_W-1:0]      LAST_PIX     = TOTAL - 1;
       |                                       ^~~~~~~~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:112:39: Operator VAR 'LAST_COL' expects 5 bits on the Initial value, but Initial value's SUB generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:125:39: Operator VAR 'LAST_COL' expects 5 bits on the Initial value, but Initial value's SUB generates 32 bits.
                                                                    : ... note: In instance 'sgm_datapath.u_core'
-  112 |     localparam logic [COL_W-1:0]      LAST_COL     = IMG_WIDTH - 1;
+  125 |     localparam logic [COL_W-1:0]      LAST_COL     = IMG_WIDTH - 1;
       |                                       ^~~~~~~~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:113:39: Operator VAR 'LAST_ROW' expects 4 bits on the Initial value, but Initial value's SUB generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:126:39: Operator VAR 'LAST_ROW' expects 4 bits on the Initial value, but Initial value's SUB generates 32 bits.
                                                                    : ... note: In instance 'sgm_datapath.u_core'
-  113 |     localparam logic [ROW_W-1:0]      LAST_ROW     = IMG_HEIGHT - 1;
+  126 |     localparam logic [ROW_W-1:0]      LAST_ROW     = IMG_HEIGHT - 1;
       |                                       ^~~~~~~~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:462:41: Operator VAR 'I0' expects 5 bits on the Initial value, but Initial value's VARREF 'B' generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:527:41: Operator VAR 'I0' expects 5 bits on the Initial value, but Initial value's VARREF 'B' generates 32 bits.
                                                                    : ... note: In instance 'sgm_datapath.u_core'
-  462 |             localparam logic [IDXW-1:0] I0 = B;
+  527 |             localparam logic [IDXW-1:0] I0 = B;
       |                                         ^~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:463:41: Operator VAR 'I1' expects 5 bits on the Initial value, but Initial value's ADD generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:528:41: Operator VAR 'I1' expects 5 bits on the Initial value, but Initial value's ADD generates 32 bits.
                                                                    : ... note: In instance 'sgm_datapath.u_core'
-  463 |             localparam logic [IDXW-1:0] I1 = B + 1;
+  528 |             localparam logic [IDXW-1:0] I1 = B + 1;
       |                                         ^~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:464:41: Operator VAR 'I2' expects 5 bits on the Initial value, but Initial value's ADD generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:529:41: Operator VAR 'I2' expects 5 bits on the Initial value, but Initial value's ADD generates 32 bits.
                                                                    : ... note: In instance 'sgm_datapath.u_core'
-  464 |             localparam logic [IDXW-1:0] I2 = B + 2;
+  529 |             localparam logic [IDXW-1:0] I2 = B + 2;
       |                                         ^~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:465:41: Operator VAR 'I3' expects 5 bits on the Initial value, but Initial value's ADD generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_core.sv:530:41: Operator VAR 'I3' expects 5 bits on the Initial value, but Initial value's ADD generates 32 bits.
                                                                    : ... note: In instance 'sgm_datapath.u_core'
-  465 |             localparam logic [IDXW-1:0] I3 = B + 3;
+  530 |             localparam logic [IDXW-1:0] I3 = B + 3;
       |                                         ^~
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:186:17: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'din' generates 5 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:195:17: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'din' generates 5 bits.
                                                                        : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  186 |         d_int_i = din;
+  195 |         d_int_i = din;
       |                 ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:207:31: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'second_q' generates 9 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:218:31: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'second_q' generates 9 bits.
                                                                        : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  207 |             diff_i = second_q - best_q;
+  218 |             diff_i = second_q - best_q;
       |                               ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:207:31: Operator SUB expects 32 bits on the RHS, but RHS's VARREF 'best_q' generates 9 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:218:31: Operator SUB expects 32 bits on the RHS, but RHS's VARREF 'best_q' generates 9 bits.
                                                                        : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  207 |             diff_i = second_q - best_q;
+  218 |             diff_i = second_q - best_q;
       |                               ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:218:13: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'best_q' generates 9 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:229:13: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'best_q' generates 9 bits.
                                                                        : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  218 |         c0i = best_q;
+  229 |         c0i = best_q;
       |             ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:222:17: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 9 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:233:17: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 9 bits.
                                                                        : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  222 |             cmi = in_ssum[(d_int_i-1)*SUM_WIDTH +: SUM_WIDTH];
+  233 |             cmi = in_ssum[(d_int_i-1)*SUM_WIDTH +: SUM_WIDTH];
       |                 ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:224:17: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 9 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:235:17: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 9 bits.
                                                                        : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  224 |             cpi = in_ssum[(d_int_i+1)*SUM_WIDTH +: SUM_WIDTH];
+  235 |             cpi = in_ssum[(d_int_i+1)*SUM_WIDTH +: SUM_WIDTH];
       |                 ^
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:358:26: Operator FUNCREF 'div_u24' expects 24 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:374:26: Operator FUNCREF 'div_u24' expects 24 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
                                                                       : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  358 |             r1_val_out = div_u24((2*r1_num_i + r1_den_i), (2*r1_den_i));
+  374 |             r1_val_out = div_u24((2*r1_num_i + r1_den_i), (2*r1_den_i));
       |                          ^~~~~~~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:358:26: Operator FUNCREF 'div_u24' expects 12 bits on the Function Argument, but Function Argument's MULS generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:374:26: Operator FUNCREF 'div_u24' expects 12 bits on the Function Argument, but Function Argument's MULS generates 32 bits.
                                                                       : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  358 |             r1_val_out = div_u24((2*r1_num_i + r1_den_i), (2*r1_den_i));
+  374 |             r1_val_out = div_u24((2*r1_num_i + r1_den_i), (2*r1_den_i));
       |                          ^~~~~~~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:358:24: Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's FUNCREF 'div_u24' generates 24 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:374:24: Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's FUNCREF 'div_u24' generates 24 bits.
                                                                       : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  358 |             r1_val_out = div_u24((2*r1_num_i + r1_den_i), (2*r1_den_i));
+  374 |             r1_val_out = div_u24((2*r1_num_i + r1_den_i), (2*r1_den_i));
       |                        ^
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:421:26: Operator FUNCREF 'div_u24' expects 24 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:437:26: Operator FUNCREF 'div_u24' expects 24 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
                                                                       : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  421 |             r2_val_out = div_u24((2*r2_num_i + r2_den_i), (2*r2_den_i));
+  437 |             r2_val_out = div_u24((2*r2_num_i + r2_den_i), (2*r2_den_i));
       |                          ^~~~~~~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:421:26: Operator FUNCREF 'div_u24' expects 12 bits on the Function Argument, but Function Argument's MULS generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:437:26: Operator FUNCREF 'div_u24' expects 12 bits on the Function Argument, but Function Argument's MULS generates 32 bits.
                                                                       : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  421 |             r2_val_out = div_u24((2*r2_num_i + r2_den_i), (2*r2_den_i));
+  437 |             r2_val_out = div_u24((2*r2_num_i + r2_den_i), (2*r2_den_i));
       |                          ^~~~~~~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:421:24: Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's FUNCREF 'div_u24' generates 24 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:437:24: Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's FUNCREF 'div_u24' generates 24 bits.
                                                                       : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  421 |             r2_val_out = div_u24((2*r2_num_i + r2_den_i), (2*r2_den_i));
+  437 |             r2_val_out = div_u24((2*r2_num_i + r2_den_i), (2*r2_den_i));
       |                        ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:477:19: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'bwd_lval' generates 16 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:493:19: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'bwd_lval' generates 16 bits.
                                                                        : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  477 |         bwd_lv_i  = bwd_lval;
+  493 |         bwd_lv_i  = bwd_lval;
       |                   ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:478:19: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'bwd_rval' generates 16 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:494:19: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'bwd_rval' generates 16 bits.
                                                                        : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  478 |         bwd_rv_i  = bwd_rval;
+  494 |         bwd_rv_i  = bwd_rval;
       |                   ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:479:19: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'bwd_dL' generates 12 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:495:19: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'bwd_dL' generates 12 bits.
                                                                        : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  479 |         bwd_dl_i  = bwd_dL;
+  495 |         bwd_dl_i  = bwd_dL;
       |                   ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:480:19: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'bwd_dR' generates 12 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:496:19: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'bwd_dR' generates 12 bits.
                                                                        : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  480 |         bwd_dr_i  = bwd_dR;
+  496 |         bwd_dr_i  = bwd_dR;
       |                   ^
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:511:25: Operator FUNCREF 'div_u24' expects 24 bits on the Function Argument, but Function Argument's VARREF 'bwd_num_i' generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:527:25: Operator FUNCREF 'div_u24' expects 24 bits on the Function Argument, but Function Argument's VARREF 'bwd_num_i' generates 32 bits.
                                                                       : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  511 |             bwd_q_i   = div_u24(bwd_num_i, bwd_den_i);
+  527 |             bwd_q_i   = div_u24(bwd_num_i, bwd_den_i);
       |                         ^~~~~~~
-%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:511:25: Operator FUNCREF 'div_u24' expects 12 bits on the Function Argument, but Function Argument's VARREF 'bwd_den_i' generates 32 bits.
+%Warning-WIDTHTRUNC: /root/work/sgm_dp_build/RTL/sgm_backend.sv:527:25: Operator FUNCREF 'div_u24' expects 12 bits on the Function Argument, but Function Argument's VARREF 'bwd_den_i' generates 32 bits.
                                                                       : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  511 |             bwd_q_i   = div_u24(bwd_num_i, bwd_den_i);
+  527 |             bwd_q_i   = div_u24(bwd_num_i, bwd_den_i);
       |                         ^~~~~~~
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:511:23: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's FUNCREF 'div_u24' generates 24 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_backend.sv:527:23: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's FUNCREF 'div_u24' generates 24 bits.
                                                                        : ... note: In instance 'sgm_datapath.g_be_backend.u_backend'
-  511 |             bwd_q_i   = div_u24(bwd_num_i, bwd_den_i);
+  527 |             bwd_q_i   = div_u24(bwd_num_i, bwd_den_i);
       |                       ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:278:39: Operator ADD expects 32 bits on the RHS, but RHS's VARREF 'p_col' generates 5 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:284:22: Operator GT expects 32 bits on the LHS, but LHS's VARREF 'diff' generates 8 bits.
                                                                     : ... note: In instance 'sgm_datapath.u_core'
-  278 |             rd_addr1_int = rd_off_int + p_col - 1;
+  284 |             if (diff > SGM_P2)
+      |                      ^
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:310:39: Operator ADD expects 32 bits on the RHS, but RHS's VARREF 'p_col' generates 5 bits.
+                                                                    : ... note: In instance 'sgm_datapath.u_core'
+  310 |             rd_addr1_int = rd_off_int + p_col - 1;
       |                                       ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:281:35: Operator ADD expects 32 bits on the RHS, but RHS's VARREF 'p_col' generates 5 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:313:35: Operator ADD expects 32 bits on the RHS, but RHS's VARREF 'p_col' generates 5 bits.
                                                                     : ... note: In instance 'sgm_datapath.u_core'
-  281 |         rd_addr2_int = rd_off_int + p_col;
+  313 |         rd_addr2_int = rd_off_int + p_col;
       |                                   ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:283:39: Operator ADD expects 32 bits on the RHS, but RHS's VARREF 'p_col' generates 5 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:315:39: Operator ADD expects 32 bits on the RHS, but RHS's VARREF 'p_col' generates 5 bits.
                                                                     : ... note: In instance 'sgm_datapath.u_core'
-  283 |             rd_addr3_int = rd_off_int + p_col + 1;
+  315 |             rd_addr3_int = rd_off_int + p_col + 1;
       |                                       ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:285:39: Operator ADD expects 32 bits on the RHS, but RHS's VARREF 'p_col' generates 5 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:317:39: Operator ADD expects 32 bits on the RHS, but RHS's VARREF 'p_col' generates 5 bits.
                                                                     : ... note: In instance 'sgm_datapath.u_core'
-  285 |             rd_addr3_int = rd_off_int + p_col;
+  317 |             rd_addr3_int = rd_off_int + p_col;
       |                                       ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:286:34: Operator ADD expects 32 bits on the RHS, but RHS's VARREF 'p_col' generates 5 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:318:34: Operator ADD expects 32 bits on the RHS, but RHS's VARREF 'p_col' generates 5 bits.
                                                                     : ... note: In instance 'sgm_datapath.u_core'
-  286 |         wr_addr_int = wr_off_int + p_col;
+  318 |         wr_addr_int = wr_off_int + p_col;
       |                                  ^
-%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:551:70: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'pix_cnt' generates 9 bits.
+%Warning-WIDTHEXPAND: /root/work/sgm_dp_build/RTL/sgm_core.sv:616:70: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'pix_cnt' generates 9 bits.
                                                                     : ... note: In instance 'sgm_datapath.u_core'
-  551 |     assign in_ready  = frame_active && (state == S_WAIT) && (pix_cnt < TOTAL) && !abort;
+  616 |     assign in_ready  = frame_active && (state == S_WAIT) && (pix_cnt < TOTAL) && !abort;
       |                                                                      ^
 %Warning-SYMRSVDWORD: /root/work/sgm_dp_build/RTL/sgm_datapath.sv:40:25: Symbol matches C++ common word: 'abort'
    40 |     input  logic        abort,
       |                         ^~~~~
-%Warning-UNOPTFLAT: /root/work/sgm_dp_build/RTL/sgm_core.sv:495:27: Signal unoptimizable: Circular combinational logic: 'sgm_datapath.u_core.widx_lvl'
-  495 |     logic [IDXW-1:0]      widx_lvl  [0:(WLV+1)*NG-1];
+%Warning-UNOPTFLAT: /root/work/sgm_dp_build/RTL/sgm_core.sv:560:27: Signal unoptimizable: Circular combinational logic: 'sgm_datapath.u_core.widx_lvl'
+  560 |     logic [IDXW-1:0]      widx_lvl  [0:(WLV+1)*NG-1];
       |                           ^~~~~~~~
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:495:27:      Example path: sgm_datapath.u_core.widx_lvl
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:516:27:      Example path: ASSIGNW
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:508:46:      Example path: sgm_datapath.u_core.g_wta_lvl[0].g_wta_node[0].im
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:518:50:      Example path: ASSIGNW
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:495:27:      Example path: sgm_datapath.u_core.widx_lvl
-%Warning-UNOPTFLAT: /root/work/sgm_dp_build/RTL/sgm_core.sv:494:27: Signal unoptimizable: Circular combinational logic: 'sgm_datapath.u_core.wcost_lvl'
-  494 |     logic [SUM_WIDTH-1:0] wcost_lvl [0:(WLV+1)*NG-1];
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:560:27:      Example path: sgm_datapath.u_core.widx_lvl
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:581:27:      Example path: ASSIGNW
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:573:46:      Example path: sgm_datapath.u_core.g_wta_lvl[0].g_wta_node[0].im
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:583:50:      Example path: ASSIGNW
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:560:27:      Example path: sgm_datapath.u_core.widx_lvl
+%Warning-UNOPTFLAT: /root/work/sgm_dp_build/RTL/sgm_core.sv:559:27: Signal unoptimizable: Circular combinational logic: 'sgm_datapath.u_core.wcost_lvl'
+  559 |     logic [SUM_WIDTH-1:0] wcost_lvl [0:(WLV+1)*NG-1];
       |                           ^~~~~~~~~
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:494:27:      Example path: sgm_datapath.u_core.wcost_lvl
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:514:28:      Example path: ASSIGNW
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:509:22:      Example path: sgm_datapath.u_core.g_wta_lvl[0].g_wta_node[0].sel
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:516:27:      Example path: ASSIGNW
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:508:46:      Example path: sgm_datapath.u_core.g_wta_lvl[0].g_wta_node[0].im
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:518:50:      Example path: ASSIGNW
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:495:27:      Example path: sgm_datapath.u_core.widx_lvl
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:516:27:      Example path: ASSIGNW
-%Warning-UNOPTFLAT: /root/work/sgm_dp_build/RTL/sgm_core.sv:496:27: Signal unoptimizable: Circular combinational logic: 'sgm_datapath.u_core.pmin_lvl'
-  496 |     logic [LR_WIDTH-1:0]  pmin_lvl  [0:4*(WLV+1)*NG-1];
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:559:27:      Example path: sgm_datapath.u_core.wcost_lvl
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:579:28:      Example path: ASSIGNW
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:574:22:      Example path: sgm_datapath.u_core.g_wta_lvl[0].g_wta_node[0].sel
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:581:27:      Example path: ASSIGNW
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:573:46:      Example path: sgm_datapath.u_core.g_wta_lvl[0].g_wta_node[0].im
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:583:50:      Example path: ASSIGNW
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:560:27:      Example path: sgm_datapath.u_core.widx_lvl
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:581:27:      Example path: ASSIGNW
+%Warning-UNOPTFLAT: /root/work/sgm_dp_build/RTL/sgm_core.sv:561:27: Signal unoptimizable: Circular combinational logic: 'sgm_datapath.u_core.pmin_lvl'
+  561 |     logic [LR_WIDTH-1:0]  pmin_lvl  [0:4*(WLVG+1)*NPG-1];
       |                           ^~~~~~~~
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:496:27:      Example path: sgm_datapath.u_core.pmin_lvl
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:535:31:      Example path: ASSIGNW
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:532:49:      Example path: sgm_datapath.u_core.g_pmin_final_path[0].g_pmin_lvl[0].g_pmin_node[0].am
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:536:69:      Example path: ASSIGNW
-                    /root/work/sgm_dp_build/RTL/sgm_core.sv:496:27:      Example path: sgm_datapath.u_core.pmin_lvl
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:561:27:      Example path: sgm_datapath.u_core.pmin_lvl
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:600:31:      Example path: ASSIGNW
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:597:49:      Example path: sgm_datapath.u_core.g_pmin_final_path[0].g_pmin_lvl[0].g_pmin_node[0].am
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:601:72:      Example path: ASSIGNW
+                    /root/work/sgm_dp_build/RTL/sgm_core.sv:561:27:      Example path: sgm_datapath.u_core.pmin_lvl
 make: Entering directory '/root/work/sgm_dp_build/obj_dp_small'
 g++  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -O3 -DDP_W=32 -DDP_H=12   -Os -c -o sim_datapath.o /root/work/sgm_dp_build/Bench/datapath/sim_datapath.cpp
 g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -O3 -DDP_W=32 -DDP_H=12   -c -o verilated.o /usr/share/verilator/include/verilated.cpp

@@ -30,21 +30,24 @@
 //
 //   WAIT : capture census/position, update the left-mask shift register.
 //   READ : 32 x balanced popcount24 + mask mux -> cost_r; issue three RAM
-//          reads of the previous row (Lr vector + its stored pmin).
-//   TR   : select prev vectors + their pmin (pmin is carried beside every
-//          stored Lr vector), subtract q = prev - pmin -> q*_r.
+//          reads of the previous row (normalised, P2-saturated q vector).
+//   TR   : select prev q vectors (zeros at path boundaries) -> q*_r.
 //   LR   : per d, 4-way candidate min (2 comparator levels) + cost add ->
 //          lr*_r.
-//   SUM  : Ssum = (Lr0+Lr1)+(Lr2+Lr3) (2 adder levels), first two levels of
-//          the four pmin min-trees (32 -> 8), and first two levels of the
+//   SUM  : Ssum = (Lr0+Lr1)+(Lr2+Lr3) (2 adder levels), first three levels of
+//          the four pmin min-trees (64 -> 8), and first two levels of the
 //          WTA tree (32 -> 8 group winners, smallest-index tie-break).
-//   WTA  : finish pmin trees (8 -> 1, 3 levels) and WTA tree (8 -> 1, 3
-//          levels), register output / lr0_prev / lr0_pmin, and write
-//          {pmin, Lr1/2/3} into the row-buffer RAMs.
+//   WTA  : finish pmin trees (8 -> 1, 3 levels for D=64) and WTA tree, register
+//          output and the normalised horizontal q vector,
+//          and write the normalised q[1/2/3] into the row-buffer RAMs.
 //
-// The saved pmin removes the 32-way min reduction from the horizontal
-// feedback loop (Lr0 -> next pixel) and from the RAM-read path.  Row-buffer
-// RAM data width is D*LR_WIDTH + LR_WIDTH = 231 bits (D=32).
+// Each stored q[d] = min(Lr[d] - pmin, P2) needs only Q_WIDTH =
+// ceil(log2(P2+1)) bits (5 for P2=24).  Saturating q at P2 is exact: the next
+// recurrence only uses min(q[k], q[k-1]+P1, q[k+1]+P1, P2), and any q > P2
+// cannot win that minimum.  This removes both the pmin field and the unused
+// high bits from the row buffer: 160 bits/path (D=32) instead of 231 bits.
+// It also removes the pmin subtraction from the RAM-read path and from the
+// horizontal feedback path.
 //
 // Backpressure: the core still holds at most one result in out_*_r.  in_ready
 // is high only in WAIT while the frame is active; a stalled output simply
@@ -67,9 +70,12 @@ module sgm_core #(
     localparam int D                    = (1 << MAX_MATCH_DEPTH_WIDTH),
     localparam int LR_MAX_VAL           = SGM_P2 * 2,
     localparam int LR_WIDTH             = $clog2(LR_MAX_VAL) + 1,
+    // Normalised q = min(Lr - pmin, P2) fits in ceil(log2(P2+1)) bits.
+    localparam int Q_WIDTH              = $clog2(SGM_P2 + 1),
     localparam int SUM_WIDTH            = LR_WIDTH + $clog2(4),
     localparam int COST_WIDTH           = $clog2(SGM_INVALID_COST) + 1,
     localparam int PATH_DW              = D * LR_WIDTH,
+    localparam int QPATH_DW             = D * Q_WIDTH,
     localparam int ADDR_WIDTH           = $clog2(2 * IMG_WIDTH),
     localparam int MEM_DEPTH            = 2 * IMG_WIDTH
 )(
@@ -101,12 +107,19 @@ module sgm_core #(
     localparam int NG  = D / 4;                    // groups of 4 Ssum values
     localparam int NP  = D / 2;                    // pairs per Lr vector
     localparam int WLV = MAX_MATCH_DEPTH_WIDTH - 2; // levels for NG -> 1
-    localparam int RAM_DW = PATH_DW + LR_WIDTH;    // {pmin, Lr[0..D-1]}
+    // Retimed pmin tree: SUM now performs three levels (D -> D/8 per path)
+    // and registers NPG = max(NG/2,1) group minima per path; WTA performs
+    // the remaining WLVG = WLV-1 levels.  This shortens the WTA -> norm_q
+    // -> row-RAM write path that limited D=64 at 62.5 MHz.
+    localparam int NPG  = (NG >= 2) ? (NG / 2) : 1;
+    localparam int WLVG = (WLV >= 1) ? (WLV - 1) : 0;
+    localparam int RAM_DW = QPATH_DW;              // P2-saturated q[0..D-1]
 
     localparam logic [LR_WIDTH-1:0]   INVALID_LR   = SGM_INVALID_COST;
     localparam logic [LR_WIDTH-1:0]   P1_LR        = SGM_P1;
     localparam logic [LR_WIDTH-1:0]   P2_LR        = SGM_P2;
     localparam logic [LR_WIDTH-1:0]   P2_MINUS_P1  = SGM_P2 - SGM_P1;
+    localparam logic [Q_WIDTH-1:0]    P2_Q         = SGM_P2;
     localparam logic [COST_WIDTH-1:0] INVALID_COST = SGM_INVALID_COST;
     localparam logic [CNT_W-1:0]      LAST_PIX     = TOTAL - 1;
     localparam logic [COL_W-1:0]      LAST_COL     = IMG_WIDTH - 1;
@@ -217,11 +230,10 @@ module sgm_core #(
     // of pixel k+1 positions earlier.
     logic [D*24-1:0]             r_hist;
 
-    logic [PATH_DW-1:0]          lr0_prev;
-    logic [LR_WIDTH-1:0]         lr0_pmin;
+    logic [QPATH_DW-1:0]         q0_prev;
     logic [PATH_DW-1:0]          q0_r, q1_r, q2_r, q3_r;
     logic [PATH_DW-1:0]          lr0_r, lr1_r, lr2_r, lr3_r;
-    logic [D*LR_WIDTH-1:0]       pmin_part_r;   // (path*NG + group)*LR_WIDTH
+    logic [4*NPG*LR_WIDTH-1:0]   pmin_part_r;   // (path*NPG + group)*LR_WIDTH
     logic [NG*SUM_WIDTH-1:0]     grp_cost_r;
     logic [NG*IDXW-1:0]          grp_idx_r;
     logic [D*SUM_WIDTH-1:0]      ssum_r;
@@ -257,9 +269,29 @@ module sgm_core #(
     end
 
     // ------------------------------------------------------------------
+    // Normalised transition-cost compression:
+    //   q[d] = min(Lr[d] - pmin, P2), Q_WIDTH bits per entry.
+    // Saturating at P2 is bit-exact because the next recurrence only uses
+    // min(q[k], q[k-1]+P1, q[k+1]+P1, P2).
+    // ------------------------------------------------------------------
+    function automatic logic [Q_WIDTH-1:0] norm_q(
+        input logic [LR_WIDTH-1:0] lr_v,
+        input logic [LR_WIDTH-1:0] pmin_v
+    );
+        logic [LR_WIDTH:0] diff;
+        begin
+            diff = {1'b0, lr_v} - {1'b0, pmin_v};
+            if (diff > SGM_P2)
+                norm_q = P2_Q;
+            else
+                norm_q = diff[Q_WIDTH-1:0];
+        end
+    endfunction
+
+    // ------------------------------------------------------------------
     // Row-buffer RAMs: Lr1 (up-left), Lr2 (up), Lr3 (up-right).
     // address = bank*IMG_WIDTH + col, bank = row parity.
-    // Data layout: [PATH_DW-1:0] = Lr vector, [PATH_DW +: LR_WIDTH] = pmin.
+    // Data layout: [D*Q_WIDTH-1:0] = P2-saturated normalised q vector.
     // ------------------------------------------------------------------
     logic [RAM_DW-1:0]     lr1_wr_data, lr2_wr_data, lr3_wr_data;
     logic [RAM_DW-1:0]     ram1_rd_data, ram2_rd_data, ram3_rd_data;
@@ -297,39 +329,30 @@ module sgm_core #(
     end
 
     // ------------------------------------------------------------------
-    // TR stage: select previous vectors and their stored pmin, then
-    // normalize q[d] = prev[d] - pmin (one 7-bit subtract per entry).
+    // TR stage: select previous normalised q vectors (zeros at path
+    // boundaries), widening each Q_WIDTH entry to LR_WIDTH for make_lr.
     // ------------------------------------------------------------------
-    logic [LR_WIDTH-1:0] pmin0_sel, pmin1_sel, pmin2_sel, pmin3_sel;
-    logic [LR_WIDTH-1:0] prev0_v, prev1_v, prev2_v, prev3_v;
     logic [PATH_DW-1:0]  q0_comb, q1_comb, q2_comb, q3_comb;
     integer              qi;
 
     always_comb begin
-        pmin0_sel = (p_col == 0) ? {LR_WIDTH{1'b0}} : lr0_pmin;
-        pmin1_sel = ((p_row == 0) || (p_col == 0)) ? {LR_WIDTH{1'b0}}
-                                                   : ram1_rd_data[PATH_DW +: LR_WIDTH];
-        pmin2_sel = (p_row == 0) ? {LR_WIDTH{1'b0}}
-                                 : ram2_rd_data[PATH_DW +: LR_WIDTH];
-        pmin3_sel = ((p_row == 0) || (p_col == LAST_COL)) ? {LR_WIDTH{1'b0}}
-                                                          : ram3_rd_data[PATH_DW +: LR_WIDTH];
-        prev0_v = {LR_WIDTH{1'b0}};
-        prev1_v = {LR_WIDTH{1'b0}};
-        prev2_v = {LR_WIDTH{1'b0}};
-        prev3_v = {LR_WIDTH{1'b0}};
+        q0_comb = {PATH_DW{1'b0}};
+        q1_comb = {PATH_DW{1'b0}};
+        q2_comb = {PATH_DW{1'b0}};
+        q3_comb = {PATH_DW{1'b0}};
         for (qi = 0; qi < D; qi = qi + 1) begin
             if (p_col != 0)
-                prev0_v = lr0_prev[qi*LR_WIDTH +: LR_WIDTH];
+                q0_comb[qi*LR_WIDTH +: LR_WIDTH] =
+                    {{(LR_WIDTH-Q_WIDTH){1'b0}}, q0_prev[qi*Q_WIDTH +: Q_WIDTH]};
             if ((p_row != 0) && (p_col != 0))
-                prev1_v = ram1_rd_data[qi*LR_WIDTH +: LR_WIDTH];
+                q1_comb[qi*LR_WIDTH +: LR_WIDTH] =
+                    {{(LR_WIDTH-Q_WIDTH){1'b0}}, ram1_rd_data[qi*Q_WIDTH +: Q_WIDTH]};
             if (p_row != 0)
-                prev2_v = ram2_rd_data[qi*LR_WIDTH +: LR_WIDTH];
+                q2_comb[qi*LR_WIDTH +: LR_WIDTH] =
+                    {{(LR_WIDTH-Q_WIDTH){1'b0}}, ram2_rd_data[qi*Q_WIDTH +: Q_WIDTH]};
             if ((p_row != 0) && (p_col != LAST_COL))
-                prev3_v = ram3_rd_data[qi*LR_WIDTH +: LR_WIDTH];
-            q0_comb[qi*LR_WIDTH +: LR_WIDTH] = prev0_v - pmin0_sel;
-            q1_comb[qi*LR_WIDTH +: LR_WIDTH] = prev1_v - pmin1_sel;
-            q2_comb[qi*LR_WIDTH +: LR_WIDTH] = prev2_v - pmin2_sel;
-            q3_comb[qi*LR_WIDTH +: LR_WIDTH] = prev3_v - pmin3_sel;
+                q3_comb[qi*LR_WIDTH +: LR_WIDTH] =
+                    {{(LR_WIDTH-Q_WIDTH){1'b0}}, ram3_rd_data[qi*Q_WIDTH +: Q_WIDTH]};
         end
     end
 
@@ -346,9 +369,29 @@ module sgm_core #(
         lr3_comb = make_lr(q3_r, cost_r);
     end
 
-    assign lr1_wr_data = {pmin_final[1], lr1_r};
-    assign lr2_wr_data = {pmin_final[2], lr2_r};
-    assign lr3_wr_data = {pmin_final[3], lr3_r};
+    logic [QPATH_DW-1:0] q0_next, q1_wr_data, q2_wr_data, q3_wr_data;
+    integer wi;
+
+    always_comb begin
+        q0_next = {QPATH_DW{1'b0}};
+        q1_wr_data = {QPATH_DW{1'b0}};
+        q2_wr_data = {QPATH_DW{1'b0}};
+        q3_wr_data = {QPATH_DW{1'b0}};
+        for (wi = 0; wi < D; wi = wi + 1) begin
+            q0_next[wi*Q_WIDTH +: Q_WIDTH] =
+                norm_q(lr0_r[wi*LR_WIDTH +: LR_WIDTH], pmin_final[0]);
+            q1_wr_data[wi*Q_WIDTH +: Q_WIDTH] =
+                norm_q(lr1_r[wi*LR_WIDTH +: LR_WIDTH], pmin_final[1]);
+            q2_wr_data[wi*Q_WIDTH +: Q_WIDTH] =
+                norm_q(lr2_r[wi*LR_WIDTH +: LR_WIDTH], pmin_final[2]);
+            q3_wr_data[wi*Q_WIDTH +: Q_WIDTH] =
+                norm_q(lr3_r[wi*LR_WIDTH +: LR_WIDTH], pmin_final[3]);
+        end
+    end
+
+    assign lr1_wr_data = q1_wr_data;
+    assign lr2_wr_data = q2_wr_data;
+    assign lr3_wr_data = q3_wr_data;
 
     sdp_ram #(
         .ADDR_WIDTH (ADDR_WIDTH),
@@ -401,6 +444,7 @@ module sgm_core #(
     logic [D*SUM_WIDTH-1:0]  ssum_comb;
     logic [4*NP*LR_WIDTH-1:0] pmin_pair;
     logic [D*LR_WIDTH-1:0]   pmin_part_comb;
+    logic [4*NPG*LR_WIDTH-1:0] pmin_grp_comb;
 
     genvar gi, gp, gj, gg;
     generate
@@ -414,6 +458,27 @@ module sgm_core #(
             assign s01 = e0 + e1;
             assign s23 = e2 + e3;
             assign ssum_comb[gi*SUM_WIDTH +: SUM_WIDTH] = s01 + s23;
+        end
+    endgenerate
+
+    // Third pmin tree level (SUM stage): NG group minima -> NPG per path.
+    // D=4 has NG=1 and bypasses this level.
+    generate
+        if (NG >= 2) begin : g_pmin_extra
+            for (gp = 0; gp < 4; gp = gp + 1) begin : g_pmin_extra_path
+                for (gg = 0; gg < NPG; gg = gg + 1) begin : g_pmin_extra_grp
+                    wire [LR_WIDTH-1:0] a, b;
+                    assign a = pmin_part_comb[(gp*NG + 2*gg)*LR_WIDTH +: LR_WIDTH];
+                    assign b = pmin_part_comb[(gp*NG + 2*gg + 1)*LR_WIDTH +: LR_WIDTH];
+                    assign pmin_grp_comb[(gp*NPG + gg)*LR_WIDTH +: LR_WIDTH] =
+                        (a <= b) ? a : b;
+                end
+            end
+        end else begin : g_pmin_noextra
+            for (gp = 0; gp < 4; gp = gp + 1) begin : g_pmin_noextra_path
+                assign pmin_grp_comb[gp*LR_WIDTH +: LR_WIDTH] =
+                    pmin_part_comb[gp*NG*LR_WIDTH +: LR_WIDTH];
+            end
         end
     endgenerate
 
@@ -483,8 +548,8 @@ module sgm_core #(
     endgenerate
 
     // ------------------------------------------------------------------
-    // WTA stage combinational: finish pmin trees and WTA tree.
-    // Each tree has WLV = log2(NG) levels (3 for D=32).
+    // WTA stage combinational: finish pmin trees (WLVG = WLV-1 remaining
+    // levels, starting from NPG registered minima per path) and WTA tree.
     // ------------------------------------------------------------------
     logic [NG*SUM_WIDTH-1:0] grp_cost_r_w;
     logic [NG*IDXW-1:0]      grp_idx_r_w;
@@ -493,7 +558,7 @@ module sgm_core #(
 
     logic [SUM_WIDTH-1:0] wcost_lvl [0:(WLV+1)*NG-1];
     logic [IDXW-1:0]      widx_lvl  [0:(WLV+1)*NG-1];
-    logic [LR_WIDTH-1:0]  pmin_lvl  [0:4*(WLV+1)*NG-1];
+    logic [LR_WIDTH-1:0]  pmin_lvl  [0:4*(WLVG+1)*NPG-1];
     genvar gl, gn;
 
     generate
@@ -522,21 +587,21 @@ module sgm_core #(
 
     generate
         for (gp = 0; gp < 4; gp = gp + 1) begin : g_pmin_final_path
-            for (gg = 0; gg < NG; gg = gg + 1) begin : g_pmin_init
-                assign pmin_lvl[gp*(WLV+1)*NG + gg] =
-                    pmin_part_r[(gp*NG+gg)*LR_WIDTH +: LR_WIDTH];
+            for (gg = 0; gg < NPG; gg = gg + 1) begin : g_pmin_init
+                assign pmin_lvl[gp*(WLVG+1)*NPG + gg] =
+                    pmin_part_r[(gp*NPG+gg)*LR_WIDTH +: LR_WIDTH];
             end
-            for (gl = 0; gl < WLV; gl = gl + 1) begin : g_pmin_lvl
-                localparam int NN = NG >> (gl + 1);
+            for (gl = 0; gl < WLVG; gl = gl + 1) begin : g_pmin_lvl
+                localparam int NN = NPG >> (gl + 1);
                 for (gn = 0; gn < NN; gn = gn + 1) begin : g_pmin_node
                     wire [LR_WIDTH-1:0] al, ar, am;
-                    assign al = pmin_lvl[gp*(WLV+1)*NG + gl*NG + 2*gn];
-                    assign ar = pmin_lvl[gp*(WLV+1)*NG + gl*NG + 2*gn + 1];
+                    assign al = pmin_lvl[gp*(WLVG+1)*NPG + gl*NPG + 2*gn];
+                    assign ar = pmin_lvl[gp*(WLVG+1)*NPG + gl*NPG + 2*gn + 1];
                     assign am = (al <= ar) ? al : ar;
-                    assign pmin_lvl[gp*(WLV+1)*NG + (gl+1)*NG + gn] = am;
+                    assign pmin_lvl[gp*(WLVG+1)*NPG + (gl+1)*NPG + gn] = am;
                 end
             end
-            assign pmin_final[gp] = pmin_lvl[gp*(WLV+1)*NG + WLV*NG];
+            assign pmin_final[gp] = pmin_lvl[gp*(WLVG+1)*NPG + WLVG*NPG];
         end
     endgenerate
 
@@ -572,8 +637,7 @@ module sgm_core #(
             mask_r         <= '0;
             cost_r         <= '0;
             r_hist         <= '0;
-            lr0_prev       <= '0;
-            lr0_pmin       <= '0;
+            q0_prev        <= '0;
             q0_r           <= '0;
             q1_r           <= '0;
             q2_r           <= '0;
@@ -604,8 +668,7 @@ module sgm_core #(
             mask_r         <= '0;
             cost_r         <= '0;
             r_hist         <= '0;
-            lr0_prev       <= '0;
-            lr0_pmin       <= '0;
+            q0_prev        <= '0;
             q0_r           <= '0;
             q1_r           <= '0;
             q2_r           <= '0;
@@ -636,8 +699,7 @@ module sgm_core #(
             mask_r         <= '0;
             cost_r         <= '0;
             r_hist         <= '0;
-            lr0_prev       <= '0;
-            lr0_pmin       <= '0;
+            q0_prev        <= '0;
             q0_r           <= '0;
             q1_r           <= '0;
             q2_r           <= '0;
@@ -702,7 +764,7 @@ module sgm_core #(
                 end
                 S_SUM: begin
                     ssum_r      <= ssum_comb;
-                    pmin_part_r <= pmin_part_comb;
+                    pmin_part_r <= pmin_grp_comb;
                     grp_cost_r  <= grp_cost_comb;
                     grp_idx_r   <= grp_idx_comb;
                     state       <= S_WTA;
@@ -713,8 +775,7 @@ module sgm_core #(
                         out_disp_r  <= {{(16-IDXW){1'b0}}, best_idx};
                         out_ssum_r  <= ssum_r;
                         out_last_r  <= p_last;
-                        lr0_prev    <= lr0_r;
-                        lr0_pmin    <= pmin_final[0];
+                        q0_prev     <= q0_next;
                         state       <= S_WAIT;
                     end
                 end

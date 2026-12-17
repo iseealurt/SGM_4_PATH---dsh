@@ -21,7 +21,8 @@
 module sgm_axil_top #(
     parameter int IMG_WIDTH             = 640,
     parameter int IMG_HEIGHT            = 480,
-    parameter int MAX_MATCH_DEPTH_WIDTH = 5,
+    // Deployment build: D=64 (covers the ~53.9 px foreground range).
+    parameter int MAX_MATCH_DEPTH_WIDTH = 6,
     parameter int SGM_P1                = 3,
     parameter int SGM_P2                = 24,
     parameter int SGM_INVALID_COST      = 48,

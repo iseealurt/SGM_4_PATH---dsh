@@ -1,1 +1,1 @@
-pixels=384 conf=0 cfg=3 fmd=0 valid_raw=384 valid_filled=384
+pixels=384 conf=0 cfg=3 fmd=0 valid_raw=224 valid_filled=384

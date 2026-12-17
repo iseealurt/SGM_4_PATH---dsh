@@ -168,6 +168,7 @@ def backend(Ssum, disp, W, H, D, conf_thresh, cfg, fill_max_dist):
     linear = bool(cfg & 8)
     Q = 1 << SUB_FRAC_BITS
     clamp_q = Q // 2
+    left_guard = min(D - 1, 24) if (W >= 2 * D) else 2
 
     conf = [[0] * W for _ in range(H)]
     vraw = [[0] * W for _ in range(H)]
@@ -178,16 +179,27 @@ def backend(Ssum, disp, W, H, D, conf_thresh, cfg, fill_max_dist):
             d0 = disp[r][c]
             best = S[d0]
             if D >= 2:
-                second = min(S[d] for d in range(D) if d != d0)
-                margin = second - best
+                # Only candidates d <= column are feasible for the left mask;
+                # invalid-cost candidates must not inflate the margin.
+                feasible = [S[d] for d in range(D) if (d != d0) and (d <= c)]
+                second = min(feasible) if feasible else None
+                if second is None:
+                    conf[r][c] = 0
+                    margin = 0
+                else:
+                    margin = second - best
                 if margin < 0:
                     margin = 0
                 if margin > 255:
                     margin = 255
-                conf[r][c] = margin
+                if second is not None:
+                    conf[r][c] = margin
             else:
                 conf[r][c] = 0
-            vraw[r][c] = 1 if conf[r][c] >= conf_thresh else 0
+            # Outer 2 rows/cols: zero census; first D-1 cols: full disparity
+            # range extends beyond the left edge of the right image.
+            border = (r < 2) or (r >= (H - 2)) or (c < left_guard) or (c >= (W - 2))
+            vraw[r][c] = 1 if (conf[r][c] >= conf_thresh and not border) else 0
             delta = 0
             if subpix_en and 0 < d0 < D - 1:
                 cm = S[d0 - 1]

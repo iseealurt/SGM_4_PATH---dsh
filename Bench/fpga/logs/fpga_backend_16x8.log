@@ -13,4 +13,4 @@ CFG5 PASS
 CFG6 cfg=1011 fmd=5 thr=20 bp=1 mismatches=0 of 128 stable_err=0 throttle_cycles=2024 cycles=2924 dut_window=2921
 CFG6 PASS
 DONE
-- Bench/tb_backend_full.sv:242: Verilog $finish
+- tb_backend_full.sv:242: Verilog $finish

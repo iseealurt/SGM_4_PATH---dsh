@@ -1,5 +1,20 @@
 # PG2L50H-FBG484 deployment — 100 MHz AXI / 62.5 MHz SGM (30 fps)
 
+> **2026-12-17 update — D=64 deployment.** The deployment RTL now uses the
+> compressed normalised-q SGM core and `MAX_MATCH_DEPTH_WIDTH = 6` (D=64),
+> covering the ~53.9 px foreground range of the 640x480 benchmark.  PDS
+> reports **All Constraints Met** with `aclk` 104.1558 MHz estimated
+> (WNS +0.399 ns) and `sgm_clk` 64.7040 MHz estimated (WNS +0.545 ns), total
+> **72.5 / 85 DRM**, 22,828 LUTs and 11,082 FFs.  The 640x480 D=64 datapath
+> is **bit-exact 307,200/307,200** with MATLAB at **1,853,416 cycles =
+> 6.0333 cycles/pixel = 33.72 fps @ 62.5 MHz**; AXI-Lite end-to-end streaming
+> is **33.54 fps**.  On Middlebury 2014 Adirondack GT, final `|err|>2 px`
+> drops from 37.66% (D=32 baseline) to **11.01%**, and high-confidence errors
+> from 27.93% to **6.89%**.  See
+> [`docs/OPTIMIZATION_2026-12-17_D64.md`](../docs/OPTIMIZATION_2026-12-17_D64.md)
+> for the full change/verification record.  The D=32 result below is the
+> previous iteration retained for history.
+
 This directory is the Pango Design Suite 2022.2-SP6.4 deployment copy of the
 project.  The original behavioural project remains in the repository `RTL/`
 directory; both the main `sgm_top` body and this deployment copy separate the
@@ -13,7 +28,7 @@ takes **1,853,408 cycles = 29.65 ms = 33.72 fps** at 62.5 MHz for the default
 640x480, D=32 configuration.  See `docs/PERFORMANCE_30FPS.md` for the complete
 analysis and verification record.
 
-## Final result summary
+## Previous D=32 result summary (retained for history)
 
 | Item | Result |
 |---|---|
@@ -208,7 +223,7 @@ IPs below; generated Verilog, `.idf` and generation logs are under
 | `sgm_sdp_w58` | 58 x 1024 | 2: two-row final filled output ping-pong ring |
 | `sgm_fifo_in` | 16 x 512 (addr width 9) | 1: AXI-to-core input async FIFO memory |
 | `sgm_fifo_out` | 64 x 512 (addr width 9) | 1: core-to-AXI output async FIFO memory |
-| `sgm_rowbuf_ip` | 224 x 2048 | Generated and included as optional row-buffer IP; the final top keeps the `sdp_ram` behavioural row buffer inferred by ADS as DRM36K (now 231 bits wide) |
+| `sgm_rowbuf_ip` | 224 x 2048 | Generated and included as optional row-buffer IP; the final top keeps the `sdp_ram` behavioural row buffer inferred by ADS as DRM36K (D=64 compressed q is 320 bits wide) |
 
 The FPGA-specific source modules are:
 
@@ -232,9 +247,10 @@ The FPGA-specific source modules are:
 
 ## Project and output files
 
-Final PDS project tree (mirrored into `pango/eda/`):
+Final D=64 PDS project tree (mirrored into `pango/eda/`; the updated 2026-12-17
+run replaces the earlier D=32 snapshot in git history):
 
-- `pango/eda/sgm_axil_top.pds` - PDS project (top `sgm_axil_top`, part
+- `pango/eda/flow_d64.pds` - PDS project (top `sgm_axil_top`, part
   PG2L50H-FBG484 speed -5, constraint `sgm_axil_62m5.fdc`);
 - `pango/eda/report_timing/sgm_axil_top.rtr` - final 100 MHz AXI / 62.5 MHz
   SGM dual-clock, zero-violation timing report;
@@ -255,9 +271,10 @@ Sources and scripts in this directory:
 - `pango/ip/` - generated official IP Verilog, `.idf`, templates and logs;
 - `pango/constraint/sgm_axil_62m5.fdc` - final 100 MHz AXI / 62.5 MHz SGM
   constraints;
-- `pango/scripts/flow_30fps.tcl` - final batch flow (compile -> synthesize ->
+- `pango/scripts/flow_d64_30fps.tcl` - final D=64 batch flow (compile -> synthesize ->
   `dev_map -packing_io` -> pnr -> report_timing -> gen_bit_stream ->
   gen_netlist -> report_power);
+- `pango/scripts/flow_30fps.tcl` - previous D=32 batch flow, kept for history;
 - `pango/constraint/sgm_axil_100m.fdc` and `pango/scripts/flow_100m.tcl` -
   previous 10 MHz SGM iteration, kept for history.
 

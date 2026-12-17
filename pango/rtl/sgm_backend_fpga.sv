@@ -71,6 +71,11 @@ module sgm_backend_fpga #(
     output logic [63:0]                 out_data
 );
     localparam int CLAMP_Q = (1 << (SUB_FRAC_BITS - 1));
+    // Left margin containing the zero-census / left-support artifacts
+    // (24 columns on 640-wide deployment; capped at D-1 for D=32).  Narrow
+    // test frames keep the outer-2 border only.
+    localparam int LEFT_GUARD =
+        (IMG_WIDTH >= (2 * D)) ? (((D - 1) < 24) ? (D - 1) : 24) : 2;
     // Exact restoring divider: quotient fits in QW bits for every path.
     //   P1/P2: value <= (D-1)<<SUB_FRAC_BITS < 2^QW
     //   linear: weighted average of two such values + rounding < 2^QW
@@ -141,6 +146,7 @@ module sgm_backend_fpga #(
     logic [9:0] ip_col;
     logic ip_cfg_sub;
     logic [7:0] ip_conf_thr;
+    logic ip_border;
 
     logic pb_vld;
     logic [MAX_MATCH_DEPTH_WIDTH-1:0] pb_din;
@@ -150,6 +156,7 @@ module sgm_backend_fpga #(
     logic [9:0] pb_col;
     logic pb_cfg_sub;
     logic [7:0] pb_conf_thr;
+    logic pb_border;
 
     logic pc_vld;
     logic [MAX_MATCH_DEPTH_WIDTH-1:0] pc_din;
@@ -160,6 +167,7 @@ module sgm_backend_fpga #(
     logic [1:0] pc_bank;
     logic [9:0] pc_col;
     logic [7:0] pc_conf_thr;
+    logic pc_border;
 
     logic pd_vld;
     logic [MAX_MATCH_DEPTH_WIDTH-1:0] pd_din;
@@ -170,6 +178,7 @@ module sgm_backend_fpga #(
     logic [1:0] pd_bank;
     logic [9:0] pd_col;
     logic [7:0] pd_conf_thr;
+    logic pd_border;
 
     logic pe_vld;
     logic [MAX_MATCH_DEPTH_WIDTH-1:0] pe_din;
@@ -180,6 +189,7 @@ module sgm_backend_fpga #(
     logic [1:0] pe_bank;
     logic [9:0] pe_col;
     logic [7:0] pe_conf_thr;
+    logic pe_border;
 
     logic pw_vld;
     logic [40:0] pw_pre;
@@ -194,7 +204,7 @@ module sgm_backend_fpga #(
 
     always_comb begin
         for (ti = 0; ti < D; ti = ti + 1) begin
-            if (ti == ip_disp[MAX_MATCH_DEPTH_WIDTH-1:0])
+            if ((ti == ip_disp[MAX_MATCH_DEPTH_WIDTH-1:0]) || (ti > ip_col))
                 min_tree[D + ti] = {SUM_WIDTH{1'b1}};
             else
                 min_tree[D + ti] = ip_ssum[ti*SUM_WIDTH +: SUM_WIDTH];
@@ -226,7 +236,7 @@ module sgm_backend_fpga #(
             pb_diff_c = pb_second - pb_best;
         else
             pb_diff_c = {SUM_WIDTH{1'b0}};
-        if (D <= 1)
+        if ((D <= 1) || (pb_second == {SUM_WIDTH{1'b1}}))
             pb_conf_c = 8'd0;
         else if (pb_diff_c > 255)
             pb_conf_c = 8'd255;
@@ -296,7 +306,7 @@ module sgm_backend_fpga #(
         if (sub_c > ((D - 1) << SUB_FRAC_BITS))
             sub_c = ((D - 1) << SUB_FRAC_BITS);
         disp_sub_c = sub_c[15:0];
-        raw_valid_c = (pe_conf >= pe_conf_thr);
+        raw_valid_c = (pe_conf >= pe_conf_thr) && !pe_border;
     end
 
     always_ff @(posedge clk or negedge rst_n) begin
@@ -313,6 +323,7 @@ module sgm_backend_fpga #(
             ip_col  <= 10'd0;
             ip_cfg_sub <= 1'b0;
             ip_conf_thr <= 8'd0;
+            ip_border <= 1'b0;
             pb_din  <= '0;
             pb_disp_raw <= 16'd0;
             pb_best <= '0;
@@ -323,6 +334,7 @@ module sgm_backend_fpga #(
             pb_col <= 10'd0;
             pb_cfg_sub <= 1'b0;
             pb_conf_thr <= 8'd0;
+            pb_border <= 1'b0;
             pc_din <= '0;
             pc_den <= '0;
             pc_num <= '0;
@@ -332,6 +344,7 @@ module sgm_backend_fpga #(
             pc_bank <= 2'd0;
             pc_col <= 10'd0;
             pc_conf_thr <= 8'd0;
+            pc_border <= 1'b0;
             pd_din <= '0;
             pd_den <= '0;
             pd_t <= '0;
@@ -342,6 +355,7 @@ module sgm_backend_fpga #(
             pd_bank <= 2'd0;
             pd_col <= 10'd0;
             pd_conf_thr <= 8'd0;
+            pd_border <= 1'b0;
             pe_din <= '0;
             pe_q <= '0;
             pe_sign <= 1'b0;
@@ -351,6 +365,7 @@ module sgm_backend_fpga #(
             pe_bank <= 2'd0;
             pe_col <= 10'd0;
             pe_conf_thr <= 8'd0;
+            pe_border <= 1'b0;
             pw_pre <= 41'd0;
             pw_bank <= 2'd0;
             pw_col <= 10'd0;
@@ -372,6 +387,8 @@ module sgm_backend_fpga #(
                 ip_col  <= wr_col[9:0];
                 ip_cfg_sub <= cfg_subpix;
                 ip_conf_thr <= conf_thresh;
+                ip_border <= (wr_row < 2) || (wr_row >= (IMG_HEIGHT - 2)) ||
+                             (wr_col < LEFT_GUARD) || (wr_col >= (IMG_WIDTH - 2));
             end else begin
                 ip_vld <= 1'b0;
             end
@@ -388,6 +405,7 @@ module sgm_backend_fpga #(
                 pb_col <= ip_col;
                 pb_cfg_sub <= ip_cfg_sub;
                 pb_conf_thr <= ip_conf_thr;
+                pb_border <= ip_border;
             end
             // Stage C1
             pc_vld <= pb_vld;
@@ -401,6 +419,7 @@ module sgm_backend_fpga #(
                 pc_bank <= pb_bank;
                 pc_col <= pb_col;
                 pc_conf_thr <= pb_conf_thr;
+                pc_border <= pb_border;
             end
             // Stage C2
             pd_vld <= pc_vld;
@@ -415,6 +434,7 @@ module sgm_backend_fpga #(
                 pd_bank <= pc_bank;
                 pd_col <= pc_col;
                 pd_conf_thr <= pc_conf_thr;
+                pd_border <= pc_border;
             end
             // Stage D
             pe_vld <= pd_vld;
@@ -428,6 +448,7 @@ module sgm_backend_fpga #(
                 pe_bank <= pd_bank;
                 pe_col <= pd_col;
                 pe_conf_thr <= pd_conf_thr;
+                pe_border <= pd_border;
             end
             // Stage E: final pre-field register (raw RAM write next cycle)
             pw_vld <= pe_vld;

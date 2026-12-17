@@ -1,0 +1,3 @@
+STREAM DONE words=307200 cycles=2981101 fps=33.5447 status=00000002
+PASS
+- tb_axil_stream.sv:133: Verilog $finish

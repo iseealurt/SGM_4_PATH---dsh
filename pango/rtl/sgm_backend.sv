@@ -1,7 +1,9 @@
 //============================================================================
 // sgm_backend.sv
 // Backend for the SGM 4-path pipeline (SPEC v0.3, section 2):
-//   * winner-margin confidence (second = min_{d != d*} Ssum[d])
+//   * winner-margin confidence over feasible candidates only
+//     (second = min_{d != d*, d <= col} Ssum[d]); border pixels where the
+//     left-mask/census support is incomplete are marked valid_raw=0
 //   * sub-pixel parabola fit, Q12.4, exact integer rounding (SPEC 2.4)
 //   * hole filling (SPEC 2.5):
 //       - 2 synchronous 3x3 distance-weighted interpolation passes
@@ -82,6 +84,12 @@ module sgm_backend #(
 );
 
     localparam int CLAMP_Q = (1 << (SUB_FRAC_BITS - 1));
+    // Left margin containing the zero-census / left-support artifacts
+    // (diagnosed on Adirondack: cols 0..23; error rate converges beyond 24).
+    // Cap at D-1 so D=32 still exposes the full 0..31 difference range.
+    // Narrow test frames keep the outer 2-column border only.
+    localparam int LEFT_GUARD =
+        (IMG_WIDTH >= (2 * D)) ? (((D - 1) < 24) ? (D - 1) : 24) : 2;
 
     // raw ring: 4 rows (row k-1..k+2 accessible while row k is processed)
     // r1 ring : 3 rows (rows k-1,k,k+1 for pass 2)
@@ -141,6 +149,7 @@ module sgm_backend #(
     logic [7:0]              conf_c;
     logic                    raw_valid_c;
     logic [SUM_WIDTH-1:0]    best_q, second_q;
+    logic                    border_i;
     int                      sd, d_int_i;
     int                      c0i, cmi, cpi, den_i, num_i, abs_i, t_i, q_i;
     int                      delta_i, base_i, sub_i, diff_i, bitq;
@@ -194,10 +203,12 @@ module sgm_backend #(
 
         best_q = in_ssum[din*SUM_WIDTH +: SUM_WIDTH];
 
-        // second = min_{d != d*} Ssum[d] (ties with the winner count)
+        // second = min_{d != d*, d <= col} Ssum[d] (ties with the winner
+        // count).  Candidates rejected by the left mask must not inflate the
+        // margin, especially at the left border.
         second_q = {SUM_WIDTH{1'b1}};
         for (sd = 0; sd < D; sd = sd + 1) begin
-            if (sd != d_int_i) begin
+            if ((sd != d_int_i) && (sd <= wr_col)) begin
                 if (in_ssum[sd*SUM_WIDTH +: SUM_WIDTH] < second_q)
                     second_q = in_ssum[sd*SUM_WIDTH +: SUM_WIDTH];
             end
@@ -211,7 +222,7 @@ module sgm_backend #(
             conf_c = 8'd255;
         else
             conf_c = diff_i[7:0];
-        if (D <= 1)
+        if ((D <= 1) || (second_q == {SUM_WIDTH{1'b1}}))
             conf_c = 8'd0;
 
         // sub-pixel parabola (SPEC 2.4)
@@ -255,7 +266,12 @@ module sgm_backend #(
             sub_i = (D - 1) << SUB_FRAC_BITS;
         disp_sub_c = sub_i[15:0];
 
-        raw_valid_c = (conf_c >= conf_thresh) ? 1'b1 : 1'b0;
+        // Outer 2 rows/cols have zero census; the first D-1 columns cannot
+        // observe the full disparity range because the right reference lies
+        // outside the frame.  Do not report those pixels as raw-confident.
+        border_i = (wr_row < 2) || (wr_row >= (IMG_HEIGHT - 2)) ||
+                   (wr_col < LEFT_GUARD) || (wr_col >= (IMG_WIDTH - 2));
+        raw_valid_c = (conf_c >= conf_thresh) && !border_i;
         in_pre = {raw_valid_c, conf_c, disp_sub_c, in_disp};
     end
 
