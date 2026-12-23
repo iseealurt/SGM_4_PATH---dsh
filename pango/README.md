@@ -1,24 +1,44 @@
 # PG2L50H-FBG484 deployment — 100 MHz AXI / 62.5 MHz SGM (30 fps)
 
-> **2026-12-17 update — D=64 deployment.** The deployment RTL now uses the
-> compressed normalised-q SGM core and `MAX_MATCH_DEPTH_WIDTH = 6` (D=64),
-> covering the ~53.9 px foreground range of the 640x480 benchmark.  PDS
-> reports **All Constraints Met** with `aclk` 104.1558 MHz estimated
-> (WNS +0.399 ns) and `sgm_clk` 64.7040 MHz estimated (WNS +0.545 ns), total
-> **72.5 / 85 DRM**, 22,828 LUTs and 11,082 FFs.  The 640x480 D=64 datapath
-> is **bit-exact 307,200/307,200** with MATLAB at **1,853,416 cycles =
-> 6.0333 cycles/pixel = 33.72 fps @ 62.5 MHz**; AXI-Lite end-to-end streaming
-> is **33.54 fps**.  On Middlebury 2014 Adirondack GT, final `|err|>2 px`
-> drops from 37.66% (D=32 baseline) to **11.01%**, and high-confidence errors
-> from 27.93% to **6.89%**.  See
-> [`docs/OPTIMIZATION_2026-12-17_D64.md`](../docs/OPTIMIZATION_2026-12-17_D64.md)
-> for the full change/verification record.  The D=32 result below is the
-> previous iteration retained for history.
+> **2026-12-21 update — rebuilt with PDS 2025.2-ads.** The deployment RTL is
+> unchanged from the 2026-12-17 D=64 snapshot (`MAX_MATCH_DEPTH_WIDTH = 6`).
+> Pango Design Suite **2025.2-ads (build 211867)** completed compile →
+> synthesize → device map → PnR → timing → bitstream → post-fit netlist →
+> power.  The final report is **All Constraints Met**, with **0 failing
+> endpoints** in every setup/hold/recovery/removal/pulse-width table:
+> `aclk` **107.5038 MHz** estimated (100 MHz requested, WNS **+0.698 ns**,
+> slow hold WHS **+0.214 ns**); `sgm_clk` **65.4236 MHz** estimated
+> (62.5 MHz requested, WNS **+0.715 ns**, slow hold WHS **+0.207 ns**).
+> Fast-corner setup WNS is +3.613 / +7.959 ns and fast hold WHS is +0.044 ns
+> for both clocks.  PnR reports **23,082 / 35,800 LUTs (64.47%)**,
+> **10,960 / 71,600 FFs (15.31%)**, **72.5 / 85 DRM blocks (85.29%; the
+> 2025.2 grid table shows 73/85 = 86%)**, 29 distributed RAMs, 2 APMs and
+> 92 I/Os.  The bitstream is 2,113,704 bytes (SHA-256 `6EBD665C…CA7E`).
+> The unchanged 640x480 D=64 datapath is **bit-exact 307,200/307,200** with
+> MATLAB at **1,853,416 cycles = 6.0333 cycles/pixel = 33.72 fps @ 62.5 MHz**;
+> AXI-Lite end-to-end streaming is **33.54 fps**.
+>
+> **PDS 2025.2 I/O constraint caveat.** 2025.2 promotes unconstrained ports
+> from warnings to `ConstraintEditor-0099` errors in `gen_bit_stream`; the
+> original flow had no physical pin constraints.  To keep the rebuild
+> reproducible, the I/O locations that 2022.2 had auto-selected in its final
+> PnR report are now frozen explicitly in
+> `pango/constraint/sgm_axil_62m5_pins.fdc` (92 ports, LVCMOS33 / 3.3 V,
+> `aclk`=T5, `sgm_clk`=Y4).  This is a **tool-derived pin lock, not a
+> board-schematic-validated pinout**; the bitstream is not hardware-tested,
+> and PDS warns `Bitstream-2001: SCBV has not been set` because no board
+> configuration voltage was supplied.  Replace the pin file with
+> board-verified constraints before programming.  See
+> [`docs/PDS_2025_2_REBUILD.md`](../docs/PDS_2025_2_REBUILD.md) for the full
+> rebuild record, hashes and comparisons; the earlier D=64 RTL/accuracy/throughput
+> record is [`docs/OPTIMIZATION_2026-12-17_D64.md`](../docs/OPTIMIZATION_2026-12-17_D64.md).
+> The D=32 result below is an even earlier iteration retained for history.
 
-This directory is the Pango Design Suite 2022.2-SP6.4 deployment copy of the
-project.  The original behavioural project remains in the repository `RTL/`
-directory; both the main `sgm_top` body and this deployment copy separate the
-AXI bus clock from the SGM core clock (see `docs/CLOCK_DOMAINS.md`).
+This directory is the Pango Design Suite 2025.2-ads (and historically
+2022.2-SP6.4) deployment copy of the project.  The original behavioural project
+remains in the repository `RTL/` directory; both the main `sgm_top` body and
+this deployment copy separate the AXI bus clock from the SGM core clock (see
+`docs/CLOCK_DOMAINS.md`).
 
 The previous iteration closed `aclk` at 100 MHz but left `sgm_clk` at 10 MHz
 (estimated Fmax 11.39 MHz), which limited the 640x480 frame rate to about
@@ -55,7 +75,9 @@ analysis and verification record.
 | APM | 2 / 120 = 1.67 % |
 | IO | 92 / 250 = 36.8 % |
 
-Primary PDS timing report: `pango/eda/report_timing/sgm_axil_top.rtr`.
+Historical D=32 PDS 2022.2 timing report path was
+`pango/eda/report_timing/sgm_axil_top.rtr` (superseded by the 2025.2 tree below;
+the old snapshot remains in git history).
 
 ```
 Design Summary : All Constraints Met.
@@ -247,39 +269,57 @@ The FPGA-specific source modules are:
 
 ## Project and output files
 
-Final D=64 PDS project tree (mirrored into `pango/eda/`; the updated 2026-12-17
-run replaces the earlier D=32 snapshot in git history):
+Final D=64 PDS 2025.2 project tree (mirrored into `pango/eda/`; the
+2026-12-21 run replaces the earlier 2022.2 snapshots in git history).  PDS
+2025.2 uses a task subdirectory per flow stage under `prj_tasks/`:
 
-- `pango/eda/flow_d64.pds` - PDS project (top `sgm_axil_top`, part
-  PG2L50H-FBG484 speed -5, constraint `sgm_axil_62m5.fdc`);
-- `pango/eda/report_timing/sgm_axil_top.rtr` - final 100 MHz AXI / 62.5 MHz
-  SGM dual-clock, zero-violation timing report;
-- `pango/eda/report_timing/rtr.db` - timing report database;
-- `pango/eda/generate_bitstream/sgm_axil_top.sbit` - configuration bitstream;
-- `pango/eda/generate_bitstream/sgm_axil_top.smsk` - masks;
-- `pango/eda/generate_netlist/sgm_axil_top_sim.v` - post-implementation
-  simulation netlist;
-- `pango/eda/generate_netlist/sgm_axil_top_sta.sdf` - SDF timing data;
-- `pango/eda/place_route/sgm_axil_top_pnr.netlist`,
-  `..._pnr.adf`, `..._prr.prt` - routed netlist/database and placement report;
-- `pango/eda/synthesize/sgm_axil_top_syn.vm` - synthesized Verilog netlist;
-- `pango/eda/pds.log` - complete PDS log with resource table and timing.
+- `pango/eda/flow_d64_2025.pds` - PDS 2025.2 project (top `sgm_axil_top`, part
+  PG2L50H-FBG484 speed -5, timing constraint `sgm_axil_62m5.fdc` plus pin
+  constraint `sgm_axil_62m5_pins.fdc`);
+- `pango/eda/prj_tasks/pnr_1/report_timing/sgm_axil_top.rtr` - final
+  100 MHz AXI / 62.5 MHz SGM dual-clock, zero-violation timing report;
+  `report_db/` holds the per-corner timing databases;
+- `pango/eda/prj_tasks/pnr_1/generate_bitstream/sgm_axil_top.sbit` -
+  configuration bitstream (2,113,704 bytes);
+  `sgm_axil_top.smsk` / `.bgr` / `run.log` alongside it;
+- `pango/eda/prj_tasks/pnr_1/generate_netlist/sgm_axil_top_sim.v` -
+  post-implementation simulation netlist;
+  `sgm_axil_top_sta.sdf` - SDF timing data;
+- `pango/eda/prj_tasks/pnr_1/place_route/sgm_axil_top_pnr.adf`,
+  `sgm_axil_top_route_optimize.netlist`, `sgm_axil_top.ror` and the
+  `run_place.log` / `run_route.log` / `run_route_optimize.log` reports -
+  final routed database/netlist and resource table;
+- `pango/eda/prj_tasks/pnr_1/device_map/sgm_axil_top.dmr` /
+  `sgm_axil_top.pcf` - device map database and generated physical constraints;
+- `pango/eda/prj_tasks/syn_1/synthesize/sgm_axil_top_syn.vm` - synthesized
+  Verilog netlist; `syn_1/compile/` holds compile outputs;
+- `pango/eda/prj_tasks/pnr_1/report_power/` - PDS power calculator outputs
+  (`.ppr`, `.ppf`, `.pps`; 0.731 W default-activity on-chip estimate);
+- `pango/eda/run.log`, `pango/eda/flow.log` - complete PDS logs with resource
+  tables and timing; `impl.tcl` is the exported implementation Tcl.
 
 Sources and scripts in this directory:
 
 - `pango/rtl/` - final deployment RTL sources (optimized core and backend);
 - `pango/ip/` - generated official IP Verilog, `.idf`, templates and logs;
 - `pango/constraint/sgm_axil_62m5.fdc` - final 100 MHz AXI / 62.5 MHz SGM
-  constraints;
-- `pango/scripts/flow_d64_30fps.tcl` - final D=64 batch flow (compile -> synthesize ->
-  `dev_map -packing_io` -> pnr -> report_timing -> gen_bit_stream ->
-  gen_netlist -> report_power);
+  timing constraints;
+- `pango/constraint/sgm_axil_62m5_pins.fdc` and `.csv` - explicit pin lock
+  added for PDS 2025.2: the 92 auto-selected I/O locations from the 2022.2
+  final PnR report, LVCMOS33 / 3.3 V.  **Tool-derived, not a board-verified
+  pinout**; replace with real board constraints before hardware use;
+- `pango/scripts/flow_d64_30fps.tcl` - final PDS 2025.2 D=64 batch flow
+  (compile -> synthesize -> `dev_map -packing_io` -> pnr -> report_timing ->
+  gen_bit_stream -> gen_netlist -> report_power), adding both FDC files;
 - `pango/scripts/flow_30fps.tcl` - previous D=32 batch flow, kept for history;
 - `pango/constraint/sgm_axil_100m.fdc` and `pango/scripts/flow_100m.tcl` -
   previous 10 MHz SGM iteration, kept for history.
 
-The final flow was run with the PDS 2022.2-SP6.4 installation under
-`C:\pango\PDS_2022.2-SP6.4\bin\pds.exe`.
+The final flow was run with the PDS 2025.2-ads installation under
+`D:\pango\PDS_2025.2-ads\bin\pds_shell.exe` with working copy
+`C:\pds_sgm_d64_2025b`.  See
+[`docs/PDS_2025_2_REBUILD.md`](../docs/PDS_2025_2_REBUILD.md) for the
+constraint-check migration, timing/resource deltas, hashes and caveats.
 
 ## Functional checks performed
 

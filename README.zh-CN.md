@@ -37,6 +37,14 @@ PG2L50H 上实现（PDS 总 DRM 72.5/85）；同时修正左边界/置信度语�
 final `|err|>2` 由 37.66% 降至 **11.01%**，高置信错误由 27.93% 降至 **6.89%**。
 详见 [`docs/OPTIMIZATION_2026-12-17_D64.md`](docs/OPTIMIZATION_2026-12-17_D64.md)。
 
+**2026-12-21 工具迁移重构建：** 未改 RTL，用 **PDS 2025.2-ads（build 211867）** 跑通
+全流程，最终报告 **All Constraints Met**（`aclk` 100 MHz、估计 107.5038 MHz、WNS
++0.698 ns；`sgm_clk` 62.5 MHz、估计 65.4236 MHz、WNS +0.715 ns；全部 0 failing
+endpoints），资源为 23,082 LUT、10,960 FF、72.5 个等效 DRM36K，并重新生成比特流、
+post-fit 网表/SDF 和功耗报告。PDS 2025.2 生成比特流时强制要求显式 I/O 约束，本次
+新增的引脚文件冻结了 2022.2 工具自动选出的位置，**不是经开发板引脚验证的分配**，
+详见 [`docs/PDS_2025_2_REBUILD.md`](docs/PDS_2025_2_REBUILD.md)。
+
 规格与设计文档：
 
 - [`docs/SPEC_backend_axi_sv.md`](docs/SPEC_backend_axi_sv.md)：已确认的规格（后端算法、

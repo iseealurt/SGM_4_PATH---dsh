@@ -1,0 +1,591 @@
+# Pin constraints for sgm_axil_top / PG2L50H-FBG484 (-5, FBG484).
+# NOT from a board schematic: these are the tool-selected I/O locations
+# recorded in the final 2022.2 PDS PnR report (place_route/sgm_axil_top.prr,
+# IO Port Info table). They are frozen here because PDS 2025.2 refuses to
+# generate a bitstream when any port has no I/O constraint (ConstraintEditor-0099).
+# All pins are LVCMOS33 / VCCIO 3.3 V; clock pins aclk=T5 and sgm_clk=Y4 are the
+# dedicated clock-capable pins chosen by the original flow. Replace this file with
+# a board-validated pinout before programming hardware.
+
+# aclk: input, BANKR5
+define_attribute {p:aclk} {PAP_IO_LOC} {T5}
+define_attribute {p:aclk} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:aclk} {PAP_IO_STANDARD} {LVCMOS33}
+
+# aresetn: input, BANKL3
+define_attribute {p:aresetn} {PAP_IO_LOC} {B15}
+define_attribute {p:aresetn} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:aresetn} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_araddr[0]: input, BANKL4
+define_attribute {p:s_axil_araddr[0]} {PAP_IO_LOC} {L16}
+define_attribute {p:s_axil_araddr[0]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_araddr[0]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_araddr[1]: input, BANKL4
+define_attribute {p:s_axil_araddr[1]} {PAP_IO_LOC} {L15}
+define_attribute {p:s_axil_araddr[1]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_araddr[1]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_araddr[2]: input, BANKL4
+define_attribute {p:s_axil_araddr[2]} {PAP_IO_LOC} {L18}
+define_attribute {p:s_axil_araddr[2]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_araddr[2]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_araddr[3]: input, BANKL4
+define_attribute {p:s_axil_araddr[3]} {PAP_IO_LOC} {N19}
+define_attribute {p:s_axil_araddr[3]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_araddr[3]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_araddr[4]: input, BANKL4
+define_attribute {p:s_axil_araddr[4]} {PAP_IO_LOC} {L14}
+define_attribute {p:s_axil_araddr[4]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_araddr[4]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_araddr[5]: input, BANKL4
+define_attribute {p:s_axil_araddr[5]} {PAP_IO_LOC} {K17}
+define_attribute {p:s_axil_araddr[5]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_araddr[5]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_araddr[6]: input, BANKL4
+define_attribute {p:s_axil_araddr[6]} {PAP_IO_LOC} {M18}
+define_attribute {p:s_axil_araddr[6]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_araddr[6]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_araddr[7]: input, BANKL4
+define_attribute {p:s_axil_araddr[7]} {PAP_IO_LOC} {N18}
+define_attribute {p:s_axil_araddr[7]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_araddr[7]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_arready: output, BANKL4
+define_attribute {p:s_axil_arready} {PAP_IO_LOC} {N20}
+define_attribute {p:s_axil_arready} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_arready} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_arready} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_arready} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_arready} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_arvalid: input, BANKL4
+define_attribute {p:s_axil_arvalid} {PAP_IO_LOC} {K13}
+define_attribute {p:s_axil_arvalid} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_arvalid} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_awaddr[0]: input, BANKL3
+define_attribute {p:s_axil_awaddr[0]} {PAP_IO_LOC} {A18}
+define_attribute {p:s_axil_awaddr[0]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_awaddr[0]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_awaddr[1]: input, BANKL3
+define_attribute {p:s_axil_awaddr[1]} {PAP_IO_LOC} {B20}
+define_attribute {p:s_axil_awaddr[1]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_awaddr[1]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_awaddr[2]: input, BANKL3
+define_attribute {p:s_axil_awaddr[2]} {PAP_IO_LOC} {B22}
+define_attribute {p:s_axil_awaddr[2]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_awaddr[2]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_awaddr[3]: input, BANKL3
+define_attribute {p:s_axil_awaddr[3]} {PAP_IO_LOC} {D20}
+define_attribute {p:s_axil_awaddr[3]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_awaddr[3]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_awaddr[4]: input, BANKL3
+define_attribute {p:s_axil_awaddr[4]} {PAP_IO_LOC} {A20}
+define_attribute {p:s_axil_awaddr[4]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_awaddr[4]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_awaddr[5]: input, BANKL3
+define_attribute {p:s_axil_awaddr[5]} {PAP_IO_LOC} {A19}
+define_attribute {p:s_axil_awaddr[5]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_awaddr[5]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_awaddr[6]: input, BANKL3
+define_attribute {p:s_axil_awaddr[6]} {PAP_IO_LOC} {F19}
+define_attribute {p:s_axil_awaddr[6]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_awaddr[6]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_awaddr[7]: input, BANKL3
+define_attribute {p:s_axil_awaddr[7]} {PAP_IO_LOC} {F20}
+define_attribute {p:s_axil_awaddr[7]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_awaddr[7]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_awready: output, BANKL3
+define_attribute {p:s_axil_awready} {PAP_IO_LOC} {D21}
+define_attribute {p:s_axil_awready} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_awready} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_awready} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_awready} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_awready} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_awvalid: input, BANKL3
+define_attribute {p:s_axil_awvalid} {PAP_IO_LOC} {E21}
+define_attribute {p:s_axil_awvalid} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_awvalid} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_bready: input, BANKL3
+define_attribute {p:s_axil_bready} {PAP_IO_LOC} {E22}
+define_attribute {p:s_axil_bready} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_bready} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_bresp[0]: output, BANKR4
+define_attribute {p:s_axil_bresp[0]} {PAP_IO_LOC} {F4}
+define_attribute {p:s_axil_bresp[0]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_bresp[0]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_bresp[0]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_bresp[0]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_bresp[0]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_bresp[1]: output, BANKL3
+define_attribute {p:s_axil_bresp[1]} {PAP_IO_LOC} {C20}
+define_attribute {p:s_axil_bresp[1]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_bresp[1]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_bresp[1]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_bresp[1]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_bresp[1]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_bvalid: output, BANKL3
+define_attribute {p:s_axil_bvalid} {PAP_IO_LOC} {B21}
+define_attribute {p:s_axil_bvalid} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_bvalid} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_bvalid} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_bvalid} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_bvalid} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[0]: output, BANKL4
+define_attribute {p:s_axil_rdata[0]} {PAP_IO_LOC} {G15}
+define_attribute {p:s_axil_rdata[0]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[0]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[0]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[0]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[0]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[10]: output, BANKR4
+define_attribute {p:s_axil_rdata[10]} {PAP_IO_LOC} {K4}
+define_attribute {p:s_axil_rdata[10]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[10]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[10]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[10]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[10]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[11]: output, BANKR4
+define_attribute {p:s_axil_rdata[11]} {PAP_IO_LOC} {K2}
+define_attribute {p:s_axil_rdata[11]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[11]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[11]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[11]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[11]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[12]: output, BANKL4
+define_attribute {p:s_axil_rdata[12]} {PAP_IO_LOC} {H20}
+define_attribute {p:s_axil_rdata[12]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[12]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[12]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[12]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[12]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[13]: output, BANKR4
+define_attribute {p:s_axil_rdata[13]} {PAP_IO_LOC} {J1}
+define_attribute {p:s_axil_rdata[13]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[13]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[13]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[13]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[13]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[14]: output, BANKR4
+define_attribute {p:s_axil_rdata[14]} {PAP_IO_LOC} {H2}
+define_attribute {p:s_axil_rdata[14]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[14]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[14]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[14]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[14]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[15]: output, BANKR4
+define_attribute {p:s_axil_rdata[15]} {PAP_IO_LOC} {J5}
+define_attribute {p:s_axil_rdata[15]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[15]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[15]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[15]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[15]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[16]: output, BANKL4
+define_attribute {p:s_axil_rdata[16]} {PAP_IO_LOC} {G20}
+define_attribute {p:s_axil_rdata[16]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[16]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[16]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[16]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[16]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[17]: output, BANKR4
+define_attribute {p:s_axil_rdata[17]} {PAP_IO_LOC} {H5}
+define_attribute {p:s_axil_rdata[17]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[17]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[17]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[17]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[17]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[18]: output, BANKR4
+define_attribute {p:s_axil_rdata[18]} {PAP_IO_LOC} {G2}
+define_attribute {p:s_axil_rdata[18]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[18]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[18]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[18]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[18]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[19]: output, BANKR4
+define_attribute {p:s_axil_rdata[19]} {PAP_IO_LOC} {J2}
+define_attribute {p:s_axil_rdata[19]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[19]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[19]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[19]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[19]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[1]: output, BANKL4
+define_attribute {p:s_axil_rdata[1]} {PAP_IO_LOC} {G17}
+define_attribute {p:s_axil_rdata[1]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[1]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[1]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[1]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[1]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[20]: output, BANKR4
+define_attribute {p:s_axil_rdata[20]} {PAP_IO_LOC} {E3}
+define_attribute {p:s_axil_rdata[20]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[20]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[20]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[20]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[20]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[21]: output, BANKL4
+define_attribute {p:s_axil_rdata[21]} {PAP_IO_LOC} {K21}
+define_attribute {p:s_axil_rdata[21]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[21]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[21]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[21]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[21]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[22]: output, BANKL4
+define_attribute {p:s_axil_rdata[22]} {PAP_IO_LOC} {H14}
+define_attribute {p:s_axil_rdata[22]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[22]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[22]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[22]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[22]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[23]: output, BANKR4
+define_attribute {p:s_axil_rdata[23]} {PAP_IO_LOC} {E2}
+define_attribute {p:s_axil_rdata[23]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[23]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[23]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[23]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[23]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[24]: output, BANKR4
+define_attribute {p:s_axil_rdata[24]} {PAP_IO_LOC} {K1}
+define_attribute {p:s_axil_rdata[24]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[24]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[24]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[24]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[24]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[25]: output, BANKL4
+define_attribute {p:s_axil_rdata[25]} {PAP_IO_LOC} {J14}
+define_attribute {p:s_axil_rdata[25]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[25]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[25]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[25]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[25]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[26]: output, BANKR4
+define_attribute {p:s_axil_rdata[26]} {PAP_IO_LOC} {G1}
+define_attribute {p:s_axil_rdata[26]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[26]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[26]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[26]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[26]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[27]: output, BANKL4
+define_attribute {p:s_axil_rdata[27]} {PAP_IO_LOC} {J15}
+define_attribute {p:s_axil_rdata[27]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[27]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[27]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[27]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[27]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[28]: output, BANKR4
+define_attribute {p:s_axil_rdata[28]} {PAP_IO_LOC} {D2}
+define_attribute {p:s_axil_rdata[28]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[28]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[28]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[28]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[28]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[29]: output, BANKL4
+define_attribute {p:s_axil_rdata[29]} {PAP_IO_LOC} {G18}
+define_attribute {p:s_axil_rdata[29]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[29]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[29]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[29]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[29]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[2]: output, BANKR4
+define_attribute {p:s_axil_rdata[2]} {PAP_IO_LOC} {C2}
+define_attribute {p:s_axil_rdata[2]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[2]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[2]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[2]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[2]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[30]: output, BANKR4
+define_attribute {p:s_axil_rdata[30]} {PAP_IO_LOC} {F1}
+define_attribute {p:s_axil_rdata[30]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[30]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[30]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[30]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[30]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[31]: output, BANKR4
+define_attribute {p:s_axil_rdata[31]} {PAP_IO_LOC} {D1}
+define_attribute {p:s_axil_rdata[31]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[31]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[31]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[31]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[31]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[3]: output, BANKL4
+define_attribute {p:s_axil_rdata[3]} {PAP_IO_LOC} {H15}
+define_attribute {p:s_axil_rdata[3]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[3]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[3]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[3]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[3]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[4]: output, BANKL4
+define_attribute {p:s_axil_rdata[4]} {PAP_IO_LOC} {K22}
+define_attribute {p:s_axil_rdata[4]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[4]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[4]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[4]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[4]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[5]: output, BANKL4
+define_attribute {p:s_axil_rdata[5]} {PAP_IO_LOC} {H22}
+define_attribute {p:s_axil_rdata[5]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[5]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[5]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[5]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[5]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[6]: output, BANKR4
+define_attribute {p:s_axil_rdata[6]} {PAP_IO_LOC} {F3}
+define_attribute {p:s_axil_rdata[6]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[6]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[6]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[6]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[6]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[7]: output, BANKR4
+define_attribute {p:s_axil_rdata[7]} {PAP_IO_LOC} {G4}
+define_attribute {p:s_axil_rdata[7]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[7]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[7]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[7]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[7]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[8]: output, BANKR4
+define_attribute {p:s_axil_rdata[8]} {PAP_IO_LOC} {K3}
+define_attribute {p:s_axil_rdata[8]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[8]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[8]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[8]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[8]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rdata[9]: output, BANKR4
+define_attribute {p:s_axil_rdata[9]} {PAP_IO_LOC} {H3}
+define_attribute {p:s_axil_rdata[9]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rdata[9]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rdata[9]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rdata[9]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rdata[9]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rready: input, BANKL4
+define_attribute {p:s_axil_rready} {PAP_IO_LOC} {M20}
+define_attribute {p:s_axil_rready} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rready} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_rresp[0]: output, BANKR4
+define_attribute {p:s_axil_rresp[0]} {PAP_IO_LOC} {A1}
+define_attribute {p:s_axil_rresp[0]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rresp[0]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rresp[0]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rresp[0]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rresp[0]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rresp[1]: output, BANKR4
+define_attribute {p:s_axil_rresp[1]} {PAP_IO_LOC} {B1}
+define_attribute {p:s_axil_rresp[1]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rresp[1]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rresp[1]} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rresp[1]} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rresp[1]} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_rvalid: output, BANKR4
+define_attribute {p:s_axil_rvalid} {PAP_IO_LOC} {G3}
+define_attribute {p:s_axil_rvalid} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_rvalid} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_rvalid} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_rvalid} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_rvalid} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_wdata[0]: input, BANKL4
+define_attribute {p:s_axil_wdata[0]} {PAP_IO_LOC} {G16}
+define_attribute {p:s_axil_wdata[0]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[0]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[10]: input, BANKL4
+define_attribute {p:s_axil_wdata[10]} {PAP_IO_LOC} {K19}
+define_attribute {p:s_axil_wdata[10]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[10]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[11]: input, BANKL4
+define_attribute {p:s_axil_wdata[11]} {PAP_IO_LOC} {K18}
+define_attribute {p:s_axil_wdata[11]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[11]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[12]: input, BANKL4
+define_attribute {p:s_axil_wdata[12]} {PAP_IO_LOC} {H19}
+define_attribute {p:s_axil_wdata[12]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[12]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[13]: input, BANKL4
+define_attribute {p:s_axil_wdata[13]} {PAP_IO_LOC} {J19}
+define_attribute {p:s_axil_wdata[13]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[13]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[14]: input, BANKL4
+define_attribute {p:s_axil_wdata[14]} {PAP_IO_LOC} {N22}
+define_attribute {p:s_axil_wdata[14]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[14]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[15]: input, BANKL4
+define_attribute {p:s_axil_wdata[15]} {PAP_IO_LOC} {J20}
+define_attribute {p:s_axil_wdata[15]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[15]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[16]: input, BANKL4
+define_attribute {p:s_axil_wdata[16]} {PAP_IO_LOC} {L19}
+define_attribute {p:s_axil_wdata[16]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[16]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[17]: input, BANKR4
+define_attribute {p:s_axil_wdata[17]} {PAP_IO_LOC} {H4}
+define_attribute {p:s_axil_wdata[17]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[17]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[18]: input, BANKR4
+define_attribute {p:s_axil_wdata[18]} {PAP_IO_LOC} {E1}
+define_attribute {p:s_axil_wdata[18]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[18]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[19]: input, BANKR4
+define_attribute {p:s_axil_wdata[19]} {PAP_IO_LOC} {J4}
+define_attribute {p:s_axil_wdata[19]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[19]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[1]: input, BANKL4
+define_attribute {p:s_axil_wdata[1]} {PAP_IO_LOC} {H13}
+define_attribute {p:s_axil_wdata[1]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[1]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[20]: input, BANKL3
+define_attribute {p:s_axil_wdata[20]} {PAP_IO_LOC} {G22}
+define_attribute {p:s_axil_wdata[20]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[20]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[21]: input, BANKL4
+define_attribute {p:s_axil_wdata[21]} {PAP_IO_LOC} {G13}
+define_attribute {p:s_axil_wdata[21]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[21]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[22]: input, BANKR4
+define_attribute {p:s_axil_wdata[22]} {PAP_IO_LOC} {L3}
+define_attribute {p:s_axil_wdata[22]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[22]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[23]: input, BANKL3
+define_attribute {p:s_axil_wdata[23]} {PAP_IO_LOC} {G21}
+define_attribute {p:s_axil_wdata[23]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[23]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[2]: input, BANKL3
+define_attribute {p:s_axil_wdata[2]} {PAP_IO_LOC} {F21}
+define_attribute {p:s_axil_wdata[2]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[2]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[3]: input, BANKL4
+define_attribute {p:s_axil_wdata[3]} {PAP_IO_LOC} {M21}
+define_attribute {p:s_axil_wdata[3]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[3]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[4]: input, BANKL4
+define_attribute {p:s_axil_wdata[4]} {PAP_IO_LOC} {J21}
+define_attribute {p:s_axil_wdata[4]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[4]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[5]: input, BANKL4
+define_attribute {p:s_axil_wdata[5]} {PAP_IO_LOC} {H18}
+define_attribute {p:s_axil_wdata[5]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[5]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[6]: input, BANKL4
+define_attribute {p:s_axil_wdata[6]} {PAP_IO_LOC} {J22}
+define_attribute {p:s_axil_wdata[6]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[6]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[7]: input, BANKL4
+define_attribute {p:s_axil_wdata[7]} {PAP_IO_LOC} {L20}
+define_attribute {p:s_axil_wdata[7]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[7]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[8]: input, BANKL4
+define_attribute {p:s_axil_wdata[8]} {PAP_IO_LOC} {M22}
+define_attribute {p:s_axil_wdata[8]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[8]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wdata[9]: input, BANKL4
+define_attribute {p:s_axil_wdata[9]} {PAP_IO_LOC} {L21}
+define_attribute {p:s_axil_wdata[9]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wdata[9]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wready: output, BANKL4
+define_attribute {p:s_axil_wready} {PAP_IO_LOC} {H17}
+define_attribute {p:s_axil_wready} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wready} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:s_axil_wready} {PAP_IO_DRIVE} {8}
+define_attribute {p:s_axil_wready} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:s_axil_wready} {PAP_IO_OPEN_DRAIN} {OFF}
+
+# s_axil_wstrb[0]: input, BANKL3
+define_attribute {p:s_axil_wstrb[0]} {PAP_IO_LOC} {D22}
+define_attribute {p:s_axil_wstrb[0]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wstrb[0]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wstrb[1]: input, BANKL3
+define_attribute {p:s_axil_wstrb[1]} {PAP_IO_LOC} {C22}
+define_attribute {p:s_axil_wstrb[1]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wstrb[1]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wstrb[2]: input, BANKL3
+define_attribute {p:s_axil_wstrb[2]} {PAP_IO_LOC} {A21}
+define_attribute {p:s_axil_wstrb[2]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wstrb[2]} {PAP_IO_STANDARD} {LVCMOS33}
+
+# s_axil_wvalid: input, BANKL4
+define_attribute {p:s_axil_wvalid} {PAP_IO_LOC} {J16}
+define_attribute {p:s_axil_wvalid} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:s_axil_wvalid} {PAP_IO_STANDARD} {LVCMOS33}
+
+# sgm_clk: input, BANKR5
+define_attribute {p:sgm_clk} {PAP_IO_LOC} {Y4}
+define_attribute {p:sgm_clk} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:sgm_clk} {PAP_IO_STANDARD} {LVCMOS33}

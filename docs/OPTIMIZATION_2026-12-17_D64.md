@@ -2,6 +2,12 @@
 
 日期：2026-12-17
 
+> **后续构建说明（2026-12-21）**：本文记录的是 PDS 2022.2-SP6.4 的原始 D=64 构建
+> 与优化过程。之后已用 **PDS 2025.2-ads** 在不改 RTL 的前提下重新构建，最终
+> 时序/资源数值和新增的显式引脚约束迁移见
+> [`docs/PDS_2025_2_REBUILD.md`](PDS_2025_2_REBUILD.md)。下面 2022.2 的数值保留为
+> 历史基线。
+
 依据：[`docs/DIAGNOSIS_HIGH_CONFIDENCE_ERRORS.md`](DIAGNOSIS_HIGH_CONFIDENCE_ERRORS.md)
 的原因分析，本轮完成以下优化（仅修改算法/实现与测试，不改变模块接口和 64-bit
 输出字格式）。
@@ -159,9 +165,11 @@ AXI-Lite 流式基准仍为原拍数（2,981,096/2,981,101）。
 `Bench/fpga/logs/fpga_backend_*`、`Bench/fpga/logs/tb_axil_stream*`、
 `Bench/fpga/logs/axi_small_optimized.log`、`axi_img_optimized.log`。
 
-## 5. PDS 实现结果（PG2L50H-FBG484，-5）
+## 5. PDS 实现结果（2022.2-SP6.4 原始构建；PG2L50H-FBG484，-5）
 
-最终 D=64 工程：`C:/pds_sgm_d64`，流程脚本
+以下表格是 **2022.2-SP6.4** 的原始结果；2025.2 重构建结果见
+[`docs/PDS_2025_2_REBUILD.md`](PDS_2025_2_REBUILD.md)。2022.2 的 D=64 工作副本为
+`C:/pds_sgm_d64`，流程脚本
 [`pango/scripts/flow_d64_30fps.tcl`](../pango/scripts/flow_d64_30fps.tcl)，
 约束继承 100 MHz `aclk` / 62.5 MHz `sgm_clk` 的
 [`sgm_axil_62m5.fdc`](../pango/constraint/sgm_axil_62m5.fdc)。
@@ -205,8 +213,10 @@ bash Simulation/axi/run_axi.sh img
 ```
 
 ```powershell
-# PDS (Windows PowerShell，工作目录 C:\pds_sgm_d64；部署副本来自 pango/rtl)
-& 'C:\pango\PDS_2022.2-SP6.4\bin\pds.exe' -file 'C:\pds_sgm_d64\flow_d64.tcl' -work_dir 'C:\pds_sgm_d64'
+# PDS 2025.2-ads 重构建（脚本已更新并加入 sgm_axil_62m5_pins.fdc；详见
+# docs/PDS_2025_2_REBUILD.md）。原始 2022.2 结果见本文第 5 节。
+Set-Location C:\pds_sgm_d64_2025b
+& 'D:\pango\PDS_2025.2-ads\bin\pds_shell.exe' -file 'C:\pds_sgm_d64_2025b\flow_d64_2025.tcl'
 ```
 
 ## 7. 未做/后续

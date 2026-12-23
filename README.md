@@ -42,6 +42,16 @@ On the Middlebury 2014 Adirondack ground truth, final `|err|>2 px` drops from
 37.66% to **11.01%** and high-confidence errors from 27.93% to **6.89%**.
 See [`docs/OPTIMIZATION_2026-12-17_D64.md`](docs/OPTIMIZATION_2026-12-17_D64.md).
 
+**2026-12-21 tool migration rebuild:** the unchanged D=64 RTL was rebuilt end to end
+with **Pango Design Suite 2025.2-ads (build 211867)**.  The final PnR/timing report
+is **All Constraints Met** (`aclk` 100 MHz, estimated 107.5038 MHz, WNS +0.698 ns;
+`sgm_clk` 62.5 MHz, estimated 65.4236 MHz, WNS +0.715 ns; zero failing endpoints),
+with 23,082 LUTs, 10,960 FFs and 72.5 equivalent DRM36K blocks, and a fresh bitstream,
+post-fit netlist/SDF and power report.  PDS 2025.2 requires explicit I/O constraints
+for bitstream generation; the pin file added here freezes the 2022.2 tool's
+auto-selected locations and is **not a board-validated pinout** (see
+[`docs/PDS_2025_2_REBUILD.md`](docs/PDS_2025_2_REBUILD.md)).
+
 Specification and design records:
 
 - [`docs/SPEC_backend_axi_sv.md`](docs/SPEC_backend_axi_sv.md) — confirmed

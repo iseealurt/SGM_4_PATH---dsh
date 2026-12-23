@@ -47,3 +47,12 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ---------------------------------------------------------------------------
+# PDS 2025.2 rebuild / local tools: generated outputs & local-only reference PDFs
+# ---------------------------------------------------------------------------
+.systemverilog/
+reference_ipcore/
+pango/eda/prj_tasks/
+pango/eda/flow.log
+pango/eda/sources_info.log
