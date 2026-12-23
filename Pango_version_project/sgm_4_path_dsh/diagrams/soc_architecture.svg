@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1720" height="1080" viewBox="0 0 1720 1080"
+     role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">SGM 立体匹配 SoC 功能架构</title>
+<desc id="svgDesc">盘古200K MINI / PG2L200H 上的双 OV5640 J26 采集、DDR3 逻辑帧缓冲、时间戳窗口、共享双目校正、D64 四路径 SGM、jet 伪彩色输出、1080p60 直接 TMDS 叠加、UART 控制与 Flash 参数加载的功能架构。</desc>
+
+  <defs>
+    <style>
+      text { font-family: "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Arial, sans-serif; }
+      .title { font-size: 38px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-size: 17px; fill: #64748B; }
+      .box-title { font-size: 20px; font-weight: 700; }
+      .box-sub { font-size: 15px; fill: #475569; }
+      .small { font-size: 14px; fill: #64748B; }
+      .tiny { font-size: 13px; fill: #64748B; }
+      .addr { font-size: 13px; fill: #475569; font-family: Consolas, "Cascadia Mono", monospace; }
+      .label { font-size: 15px; font-weight: 600; }
+      .label-small { font-size: 13px; font-weight: 600; }
+      .card { stroke-width: 2; }
+      .lane { stroke-width: 1.5; fill: none; stroke-dasharray: 6 7; opacity: .55; }
+    </style>
+
+    <filter id="shadow" x="-10%" y="-12%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.10"/>
+    </filter>
+
+    <marker id="arr-blue" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 1 L9 5 L0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-purple" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 1 L9 5 L0 9 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arr-indigo" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 1 L9 5 L0 9 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="arr-orange" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 1 L9 5 L0 9 z" fill="#EA580C"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 1 L9 5 L0 9 z" fill="#B45309"/>
+    </marker>
+    <marker id="arr-green" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 1 L9 5 L0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-teal" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 1 L9 5 L0 9 z" fill="#0D9488"/>
+    </marker>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="1720" height="1080" rx="18" fill="#F8FAFC"/>
+  <rect x="0.8" y="0.8" width="1718.4" height="1078.4" rx="18" fill="none" stroke="#E2E8F0" stroke-width="1.6"/>
+
+  <!-- header -->
+  <text x="46" y="54" class="title">SGM 立体匹配 SoC · 功能架构</text>
+<text x="48" y="84" class="subtitle">功能基线 v2.0 · 目标 PG2L200H / 盘古200K MINI · 双 OV5640 J26 → DDR3 → 校正 / D=64 四路径 SGM → jet RGB565 → 1080p60 TMDS 叠加</text>
+  <rect x="1292" y="30" width="382" height="52" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="1483" y="52" text-anchor="middle" class="label" fill="#0F172A">目标平台：PG2L200H-6-FBB676 / 盘古200K MINI · PDS 2025.2</text>
+  <text x="1483" y="71" text-anchor="middle" class="small">本图仅定义待开发模块与数据流，不绑定厂商 IP / 引脚</text>
+
+  <!-- camera front end -->
+  <rect x="42" y="116" width="426" height="212" rx="16" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.8" stroke-dasharray="6 6"/>
+  <text x="58" y="139" class="label-small" fill="#0F766E">独立摄像头时钟域 ×2</text>
+
+  <rect x="48" y="152" width="140" height="66" rx="12" class="card" fill="#CCFBF1" stroke="#0D9488" filter="url(#shadow)"/>
+  <text x="118" y="180" text-anchor="middle" class="box-title" fill="#115E59">OV5640</text>
+  <text x="118" y="202" text-anchor="middle" class="box-sub">左目 · DVP 8-bit</text>
+
+  <rect x="48" y="240" width="140" height="66" rx="12" class="card" fill="#CCFBF1" stroke="#0D9488" filter="url(#shadow)"/>
+  <text x="118" y="268" text-anchor="middle" class="box-title" fill="#115E59">OV5640</text>
+  <text x="118" y="290" text-anchor="middle" class="box-sub">右目 · DVP 8-bit</text>
+
+  <rect x="220" y="140" width="228" height="68" rx="12" class="card" fill="#FFFFFF" stroke="#14B8A6" filter="url(#shadow)"/>
+  <text x="334" y="169" text-anchor="middle" class="box-title" fill="#0F766E">ov5640_init_ctrl ×2</text>
+  <text x="334" y="191" text-anchor="middle" class="box-sub">SCCB / I²C · 640×480 RGB565</text>
+
+  <rect x="220" y="230" width="228" height="84" rx="12" class="card" fill="#FFFFFF" stroke="#0D9488" filter="url(#shadow)"/>
+  <text x="334" y="256" text-anchor="middle" class="box-title" fill="#0F766E">dvp_capture ×2</text>
+  <text x="334" y="278" text-anchor="middle" class="box-sub">异步 FIFO · 丢弃前 10 帧</text>
+  <text x="334" y="298" text-anchor="middle" class="box-sub">16 像素/beat · 19,200 beats/帧</text>
+
+  <!-- camera arrows -->
+  <path d="M220 160 H192" fill="none" stroke="#B45309" stroke-width="2.4" stroke-dasharray="5 5" marker-end="url(#arr-amber)"/>
+  <text x="207" y="148" text-anchor="middle" class="tiny" fill="#92400E">SCCB</text>
+  <path d="M188 180 H213" fill="none" stroke="#0D9488" stroke-width="2.8" marker-end="url(#arr-teal)"/>
+  <path d="M188 274 H213" fill="none" stroke="#0D9488" stroke-width="2.8" marker-end="url(#arr-teal)"/>
+
+  <!-- DDR memory -->
+  <rect x="520" y="112" width="1120" height="315" rx="18" class="card" fill="#EFF6FF" stroke="#2563EB" filter="url(#shadow)"/>
+  <text x="546" y="143" class="box-title" fill="#1D4ED8">DDR3 逻辑帧缓冲 · 标准 AXI4 256-bit · 1 GiB</text>
+  <text x="1614" y="142" text-anchor="end" class="small" fill="#1E40AF">逻辑字节地址 · 32 B 对齐 · 多主设备仲裁 · 经 ddr3_adapter 对接 IP</text>
+
+  <!-- raw cards -->
+  <rect x="540" y="166" width="190" height="82" rx="10" fill="#DBEAFE" stroke="#60A5FA" stroke-width="1.8"/>
+  <text x="635" y="192" text-anchor="middle" class="label" fill="#1E3A8A">RAW_CAM0 ×4</text>
+  <text x="635" y="214" text-anchor="middle" class="addr">0x0000_0000</text>
+  <text x="635" y="235" text-anchor="middle" class="tiny">4 × 1 MiB · RGB565</text>
+
+  <rect x="744" y="166" width="190" height="82" rx="10" fill="#DBEAFE" stroke="#60A5FA" stroke-width="1.8"/>
+  <text x="839" y="192" text-anchor="middle" class="label" fill="#1E3A8A">RAW_CAM1 ×4</text>
+  <text x="839" y="214" text-anchor="middle" class="addr">0x0040_0000</text>
+  <text x="839" y="235" text-anchor="middle" class="tiny">4 × 1 MiB · RGB565</text>
+
+  <rect x="948" y="166" width="190" height="82" rx="10" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="1.8"/>
+  <text x="1043" y="192" text-anchor="middle" class="label" fill="#4C1D95">CORR_L</text>
+  <text x="1043" y="214" text-anchor="middle" class="addr">0x0080_0000</text>
+  <text x="1043" y="235" text-anchor="middle" class="tiny">gray8 + rect_valid</text>
+
+  <rect x="1152" y="166" width="190" height="82" rx="10" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="1.8"/>
+  <text x="1247" y="192" text-anchor="middle" class="label" fill="#4C1D95">CORR_R</text>
+  <text x="1247" y="214" text-anchor="middle" class="addr">0x0088_0000</text>
+  <text x="1247" y="235" text-anchor="middle" class="tiny">gray8 + rect_valid</text>
+
+  <rect x="1356" y="166" width="126" height="82" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="1.8"/>
+  <text x="1419" y="190" text-anchor="middle" class="label" fill="#065F46">LUT_L</text>
+  <text x="1419" y="209" text-anchor="middle" class="addr">0x0090_0000</text>
+  <text x="1419" y="230" text-anchor="middle" class="tiny">Q4.3 dx/dy</text>
+
+  <rect x="1496" y="166" width="126" height="82" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="1.8"/>
+  <text x="1559" y="190" text-anchor="middle" class="label" fill="#065F46">LUT_R</text>
+  <text x="1559" y="209" text-anchor="middle" class="addr">0x00A0_0000</text>
+  <text x="1559" y="230" text-anchor="middle" class="tiny">Q4.3 dx/dy</text>
+
+  <!-- pseudo card -->
+  <rect x="540" y="282" width="300" height="92" rx="10" fill="#FFEDD5" stroke="#FB923C" stroke-width="1.8"/>
+  <text x="690" y="309" text-anchor="middle" class="label" fill="#9A3412">PSEUDO ×3</text>
+  <text x="690" y="331" text-anchor="middle" class="addr">0x00B0_0000</text>
+  <text x="690" y="353" text-anchor="middle" class="tiny">RGB565 伪彩色视差 · 写 / 最新 / 显示三缓冲</text>
+
+  <!-- memory notes -->
+  <rect x="860" y="292" width="738" height="70" rx="10" fill="#FFFFFF" fill-opacity=".66" stroke="#BFDBFE" stroke-width="1.3"/>
+  <text x="878" y="316" class="label-small" fill="#1E3A8A">存储约束</text>
+  <text x="878" y="338" class="small">RAW / CORR / PSEUDO / LUT 均为 32 B 对齐 · 突发不跨 4 KiB · 地址单位换算统一在 ddr3_adapter</text>
+  <text x="878" y="356" class="small">RAW 帧 614,400 B · CORR 345,600 B（灰度 307,200 B + 掩码 38,400 B）· PSEUDO 614,400 B</text>
+
+  <!-- capture to memory -->
+  <path d="M448 252 H480 V207 H538" fill="none" stroke="#2563EB" stroke-width="3" marker-end="url(#arr-blue)"/>
+  <text x="461" y="188" class="label-small" fill="#1D4ED8">AXI4 W</text>
+  <text x="461" y="204" class="label-small" fill="#1D4ED8">256-bit</text>
+
+  <!-- pair window -->
+  <rect x="540" y="486" width="242" height="142" rx="14" class="card" fill="#FFF7ED" stroke="#F59E0B" filter="url(#shadow)"/>
+  <text x="661" y="516" text-anchor="middle" class="box-title" fill="#9A3412">pair_window_ctrl</text>
+  <text x="661" y="540" text-anchor="middle" class="box-sub">1 ms 时间戳 · 32-bit 回绕安全</text>
+  <text x="661" y="561" text-anchor="middle" class="box-sub">严格 |tsL − tsR| &lt; T（0–1000 ms）</text>
+  <text x="661" y="582" text-anchor="middle" class="box-sub">只取最新有效帧对</text>
+  <text x="661" y="603" text-anchor="middle" class="box-sub">忙时替换候选并统计丢帧</text>
+
+  <path d="M650 427 V480" fill="none" stroke="#2563EB" stroke-width="2.8" marker-end="url(#arr-blue)"/>
+  <text x="662" y="453" class="label-small" fill="#1D4ED8">READY 原始帧描述 {seq, ts_ms, buf}</text>
+
+  <!-- rectifier -->
+  <rect x="828" y="470" width="304" height="158" rx="14" class="card" fill="#F3E8FF" stroke="#9333EA" filter="url(#shadow)"/>
+  <text x="980" y="501" text-anchor="middle" class="box-title" fill="#6B21A8">rectification_engine（共享）</text>
+  <text x="980" y="526" text-anchor="middle" class="box-sub">单引擎分时复用 · 左目 → 右目</text>
+  <text x="980" y="548" text-anchor="middle" class="box-sub">RGB565 → gray8（冻结公式）</text>
+  <text x="980" y="570" text-anchor="middle" class="box-sub">13 行灰度滚动缓存 · 顺序读 raw / LUT</text>
+  <text x="980" y="592" text-anchor="middle" class="box-sub">Q4.3 双线性 · (sum+32)&gt;&gt;6</text>
+  <text x="980" y="613" text-anchor="middle" class="box-sub">任一采样越界：gray=0，rect_valid=0</text>
+
+  <path d="M786 558 H821" fill="none" stroke="#7C3AED" stroke-width="3" marker-end="url(#arr-purple)"/>
+  <text x="803" y="547" text-anchor="middle" class="label-small" fill="#6B21A8">选中帧对</text>
+
+  <path d="M1080 470 V434" fill="none" stroke="#7C3AED" stroke-width="3" marker-end="url(#arr-purple)"/>
+  <text x="1070" y="453" text-anchor="end" class="label-small" fill="#6B21A8">写 CORR：灰度 + 掩码</text>
+
+  <!-- SGM subsystem -->
+  <rect x="1188" y="450" width="452" height="320" rx="16" class="card" fill="#EEF2FF" stroke="#4F46E5" filter="url(#shadow)"/>
+  <text x="1414" y="480" text-anchor="middle" class="box-title" fill="#312E81">SGM 计算子系统 · 数据从接口 AXI4F 64-bit</text>
+  <text x="1414" y="501" text-anchor="middle" class="small" fill="#4338CA">D = 32 · 仅水平左邻 Lr0 + 竖直上方 Lr2 · P1=3 / P2=24 · 后端冻结</text>
+
+  <!-- SGM inner boxes -->
+  <rect x="1208" y="522" width="184" height="90" rx="11" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.8"/>
+  <text x="1300" y="547" text-anchor="middle" class="label" fill="#312E81">sgm_in_dma</text>
+  <text x="1300" y="568" text-anchor="middle" class="tiny">顺序读 CORR_L/R 灰度帧</text>
+  <text x="1300" y="586" text-anchor="middle" class="tiny">拼 {right_gray, left_gray}</text>
+  <text x="1300" y="604" text-anchor="middle" class="tiny">256→64 bit · AXI4F</text>
+
+  <rect x="1412" y="515" width="208" height="128" rx="11" fill="#E0E7FF" stroke="#4F46E5" stroke-width="2"/>
+<text x="1516" y="542" text-anchor="middle" class="label" fill="#312E81">D=64 四路径 SGM（原版）</text>
+  <text x="1516" y="564" text-anchor="middle" class="tiny">Census 5×5 / 24-bit · 冻结</text>
+  <text x="1516" y="584" text-anchor="middle" class="tiny">Lr0 左邻 · Lr2 上方</text>
+  <text x="1516" y="604" text-anchor="middle" class="tiny">Ssum = Lr0 + Lr2</text>
+  <text x="1516" y="624" text-anchor="middle" class="tiny">WTA · 亚像素/置信度/空洞填充</text>
+
+  <rect x="1412" y="666" width="208" height="88" rx="11" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.8"/>
+  <text x="1516" y="690" text-anchor="middle" class="label" fill="#312E81">sgm_out_dma + jet writer</text>
+  <text x="1516" y="711" text-anchor="middle" class="tiny">读 64-bit 结果 · 双掩码判定</text>
+  <text x="1516" y="729" text-anchor="middle" class="tiny">32 级 jet → RGB565 · 无效=黑</text>
+  <text x="1516" y="746" text-anchor="middle" class="tiny">写入 PSEUDO 槽</text>
+
+  <rect x="1208" y="666" width="184" height="88" rx="11" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+  <text x="1300" y="690" text-anchor="middle" class="label" fill="#92400E">sgm_csr_master_fsm</text>
+  <text x="1300" y="711" text-anchor="middle" class="tiny">AXI-Lite 主设备 · 配置/校验</text>
+  <text x="1300" y="729" text-anchor="middle" class="tiny">写 CONF · START / ABORT</text>
+  <text x="1300" y="746" text-anchor="middle" class="tiny">读 STATUS · W1C · 超时</text>
+
+  <!-- SGM arrows -->
+  <path d="M1392 566 H1405" fill="none" stroke="#4F46E5" stroke-width="2.8" marker-end="url(#arr-indigo)"/>
+  <path d="M1516 643 V660" fill="none" stroke="#4F46E5" stroke-width="2.8" marker-end="url(#arr-indigo)"/>
+  <path d="M1392 704 C1404 704 1406 660 1424 644" fill="none" stroke="#B45309" stroke-width="2.3" stroke-dasharray="5 5" marker-end="url(#arr-amber)"/>
+
+  <!-- memory to SGM input -->
+  <path d="M1320 427 V444" fill="none" stroke="#4F46E5" stroke-width="2.8" marker-end="url(#arr-indigo)"/>
+  <text x="1332" y="443" class="label-small" fill="#3730A3">读 CORR_L/R（灰度帧）</text>
+
+  <!-- SGM output to PSEUDO -->
+  <path d="M1620 706 H1668 V410 H1647" fill="none" stroke="#EA580C" stroke-width="3" marker-end="url(#arr-orange)"/>
+  <text x="1684" y="560" class="label-small" fill="#9A3412" transform="rotate(90 1684 560)" text-anchor="middle">写 PSEUDO（RGB565）</text>
+
+  <!-- display overlay -->
+  <rect x="48" y="478" width="344" height="154" rx="14" class="card" fill="#FFEDD5" stroke="#FB923C" filter="url(#shadow)"/>
+  <text x="220" y="507" text-anchor="middle" class="box-title" fill="#9A3412">hdmi_overlay · 1080p60</text>
+  <text x="220" y="531" text-anchor="middle" class="box-sub">左原始画面 (160, 32) · 右原始画面 (1120, 32)</text>
+  <text x="220" y="553" text-anchor="middle" class="box-sub">伪彩色视差叠加 (160, 562) · 640×480</text>
+  <text x="220" y="575" text-anchor="middle" class="box-sub">VSYNC 锁槽 · 无撕裂 · 无帧时黑</text>
+  <text x="220" y="597" text-anchor="middle" class="box-sub">RGB565 → RGB888（参考零填充扩展）</text>
+  <text x="220" y="617" text-anchor="middle" class="tiny">有效区 1920×1080 · H_TOTAL=2200 · V_TOTAL=1125</text>
+
+  <!-- memory read to display -->
+  <path d="M620 427 C590 453 450 446 318 472" fill="none" stroke="#EA580C" stroke-width="3" marker-end="url(#arr-orange)"/>
+  <text x="436" y="446" text-anchor="middle" class="label-small" fill="#9A3412">RAW_L/R + PSEUDO 最新帧（实时）</text>
+
+  <!-- MS7210 -->
+  <rect x="70" y="690" width="300" height="82" rx="14" class="card" fill="#FFFFFF" stroke="#FB923C" filter="url(#shadow)"/>
+<text x="220" y="719" text-anchor="middle" class="box-title" fill="#9A3412">HDMI 1080p60 直接 TMDS TX（OSERDES）</text>
+  <text x="220" y="741" text-anchor="middle" class="box-sub">I²C 0xB2 初始化 · 24-bit R/G/B · DE / HS / VS</text>
+  <text x="220" y="759" text-anchor="middle" class="tiny">disp_pix_clk ≈ 148.5 MHz · 输出 HDMI 接口</text>
+  <path d="M220 632 V683" fill="none" stroke="#EA580C" stroke-width="3" marker-end="url(#arr-orange)"/>
+  <text x="232" y="665" class="label-small" fill="#9A3412">RGB888 + 同步</text>
+  <path d="M220 772 V815" fill="none" stroke="#EA580C" stroke-width="3" marker-end="url(#arr-orange)"/>
+  <text x="232" y="803" class="label-small" fill="#9A3412">HDMI TX（1080p60）</text>
+
+  <!-- Flash -->
+  <rect x="48" y="850" width="316" height="170" rx="14" class="card" fill="#D1FAE5" stroke="#059669" filter="url(#shadow)"/>
+  <text x="206" y="878" text-anchor="middle" class="box-title" fill="#065F46">板载 Flash 逻辑分区</text>
+  <text x="66" y="901" class="addr">0x000000–0x3FFFFF  4 MiB  比特流保留</text>
+  <text x="66" y="921" class="addr">0x400000  参数头（64 B + CRC32）</text>
+  <text x="66" y="941" class="addr">0x401000  rectification_lut_left.raw</text>
+  <text x="66" y="961" class="addr">0x497000  rectification_lut_right.raw</text>
+  <text x="66" y="982" class="small">至少 16 MiB / 兼容 32 MiB · 614400 B ×2 raw</text>
+  <text x="66" y="1001" class="tiny">0x52D000 之后保留（v1 未使用）</text>
+
+  <!-- loader -->
+  <rect x="388" y="875" width="210" height="120" rx="14" class="card" fill="#FFFFFF" stroke="#059669" filter="url(#shadow)"/>
+  <text x="493" y="903" text-anchor="middle" class="label" fill="#065F46">flash_param_loader</text>
+  <text x="493" y="926" text-anchor="middle" class="tiny">启动时校验 Magic / CRC32</text>
+  <text x="493" y="946" text-anchor="middle" class="tiny">左右 LUT → DDR LUT_L / LUT_R</text>
+  <text x="493" y="968" text-anchor="middle" class="tiny">失败：禁算，原始显示继续</text>
+
+  <path d="M364 930 H381" fill="none" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-green)"/>
+  <path d="M498 875 V410 H515" fill="none" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-green)"/>
+  <text x="486" y="700" class="tiny" fill="#065F46" transform="rotate(-90 486 700)" text-anchor="middle">启动加载左右 LUT 到 DDR</text>
+
+  <!-- UART -->
+  <rect x="628" y="850" width="272" height="164" rx="14" class="card" fill="#FEF3C7" stroke="#D97706" filter="url(#shadow)"/>
+  <text x="764" y="879" text-anchor="middle" class="box-title" fill="#92400E">UART 控制与遥测</text>
+  <text x="764" y="901" text-anchor="middle" class="box-sub">115200 8N1 · ASCII 行协议</text>
+  <text x="764" y="922" text-anchor="middle" class="box-sub">THRESH? / THRESH=&lt;0..1000&gt;</text>
+  <text x="764" y="943" text-anchor="middle" class="box-sub">START / STOP / ABORT / CLRSTAT</text>
+  <text x="764" y="963" text-anchor="middle" class="box-sub">STATUS? / STATS? / MON=0|1</text>
+  <text x="764" y="983" text-anchor="middle" class="tiny">采集帧 · 窗口拒绝 · 忙时丢帧</text>
+  <text x="764" y="1001" text-anchor="middle" class="tiny">错误位 · 最近时间差 · 阈值</text>
+
+  <path d="M697 850 V635" fill="none" stroke="#B45309" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arr-amber)"/>
+  <text x="688" y="744" class="tiny" fill="#92400E" transform="rotate(-90 688 744)" text-anchor="middle">阈值 T / START / STOP</text>
+
+  <!-- compute sequencer -->
+  <rect x="932" y="865" width="256" height="135" rx="14" class="card" fill="#FFF7ED" stroke="#EA580C" filter="url(#shadow)"/>
+  <text x="1060" y="894" text-anchor="middle" class="box-title" fill="#9A3412">compute_sequencer</text>
+  <text x="1060" y="917" text-anchor="middle" class="box-sub">正常帧对定序 · STOP / ABORT</text>
+  <text x="1060" y="938" text-anchor="middle" class="box-sub">rect_done → START → sgm_done</text>
+  <text x="1060" y="959" text-anchor="middle" class="box-sub">释放引用 · 错误清理</text>
+  <text x="1060" y="982" text-anchor="middle" class="tiny">忙时仅更新候选，不打断在途帧</text>
+
+  <path d="M904 929 H925" fill="none" stroke="#B45309" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arr-amber)"/>
+  <text x="914" y="919" text-anchor="middle" class="tiny" fill="#92400E">命令</text>
+
+  <path d="M1132 865 V810 H1300 V756" fill="none" stroke="#B45309" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arr-amber)"/>
+  <text x="1222" y="802" text-anchor="middle" class="tiny" fill="#92400E">start_req / abort_req / ack / status</text>
+
+  <!-- legend -->
+  <rect x="1220" y="850" width="452" height="170" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+  <text x="1240" y="878" class="label" fill="#0F172A">图例 / 时钟域</text>
+  <line x1="1240" y1="897" x2="1276" y2="897" stroke="#2563EB" stroke-width="3"/>
+  <text x="1286" y="902" class="tiny" fill="#334155">显示 / 存储数据</text>
+  <line x1="1410" y1="897" x2="1446" y2="897" stroke="#7C3AED" stroke-width="3"/>
+  <text x="1456" y="902" class="tiny" fill="#334155">校正数据</text>
+
+  <line x1="1240" y1="919" x2="1276" y2="919" stroke="#4F46E5" stroke-width="3"/>
+  <text x="1286" y="924" class="tiny" fill="#334155">SGM 数据流</text>
+  <line x1="1410" y1="919" x2="1446" y2="919" stroke="#059669" stroke-width="3"/>
+  <text x="1456" y="924" class="tiny" fill="#334155">启动参数加载</text>
+
+  <line x1="1240" y1="941" x2="1276" y2="941" stroke="#B45309" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <text x="1286" y="946" class="tiny" fill="#334155">控制 / 状态 / 统计</text>
+  <line x1="1410" y1="941" x2="1446" y2="941" stroke="#EA580C" stroke-width="3"/>
+  <text x="1456" y="946" class="tiny" fill="#334155">HDMI 输出</text>
+
+  <line x1="1240" y1="964" x2="1650" y2="964" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1240" y="984" class="tiny" fill="#475569">板载27MHz + DDR参考125MHz · D64独立评估100/62.5MHz · 整机时钟待PLL签核</text>
+  <text x="1240" y="1002" class="tiny" fill="#475569">cam_pclk×2 独立 · disp_pix≈148.5 MHz · CDC=FIFO/握手</text>
+</svg>

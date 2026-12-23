@@ -1,0 +1,5 @@
+# lib RTL cross-check 2026-12-22T04:29:46Z seed=1 tests=3 wall_s=4.43
+RTLCHECK tmds: PASS tests=1 failures=0 errors=0 sim_ns=200162 wall_s=3.06 seed=1 log=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb/lib/rtl_checks/run_tmds.log
+RTLCHECK dvp: PASS tests=1 failures=0 errors=0 sim_ns=9577 wall_s=0.62 seed=1 log=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb/lib/rtl_checks/run_dvp.log
+RTLCHECK sccb: PASS tests=1 failures=0 errors=0 sim_ns=25361 wall_s=0.75 seed=1 log=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb/lib/rtl_checks/run_sccb.log
+# result: PASS

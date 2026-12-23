@@ -1,0 +1,307 @@
+=== P1-07 UART/cmd shell/stats/ms_tick cocotb test ===
+time_utc=2026-12-23T09:21:15+00:00
+seed=20261222
+here=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb/p1_uart_cmd
+rtl_dir=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/rtl
+build_dir=/root/sgm_sim/p1/p1_uart_cmd/sim_build
+sources=soc_uart_rx.sv, soc_uart_tx.sv, soc_uart_line_rx.sv, soc_cmd_shell.sv, soc_stats.sv, soc_ms_tick.sv, tb_uart_cmd_top.sv
+/root/sgm_sim/p1/p1_uart_cmd/sim_build/sources/soc_cmd_shell.sv:503: sorry: constant selects in always_* processes are not currently supported (all bits will be included).
+/root/sgm_sim/p1/p1_uart_cmd/sim_build/sources/soc_cmd_shell.sv:503: sorry: constant selects in always_* processes are not currently supported (all bits will be included).
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 20261222
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_uart_cmd.test_01_uart_phy (1/11)
+                                                            soc_uart_tx / soc_uart_rx: 8N1 framing, 868-cycle bit time, framing error.
+CHECK uart_tx_frame_start_bit_0x55 PASS
+CHECK uart_tx_frame_data_lsb_first_0x55 PASS
+CHECK uart_tx_frame_no_parity_stop_bit_0x55 PASS
+CHECK uart_tx_bit_time_868_cycles_0x55 PASS
+CHECK uart_tx_idle_after_frame_0x55 PASS
+CHECK uart_tx_frame_start_bit_0x00 PASS
+CHECK uart_tx_frame_data_lsb_first_0x00 PASS
+CHECK uart_tx_frame_no_parity_stop_bit_0x00 PASS
+CHECK uart_tx_bit_time_868_cycles_0x00 PASS
+CHECK uart_tx_idle_after_frame_0x00 PASS
+CHECK uart_tx_frame_start_bit_0xA3 PASS
+CHECK uart_tx_frame_data_lsb_first_0xA3 PASS
+CHECK uart_tx_frame_no_parity_stop_bit_0xA3 PASS
+CHECK uart_tx_bit_time_868_cycles_0xA3 PASS
+CHECK uart_tx_idle_after_frame_0xA3 PASS
+CHECK uart_tx_frame_start_bit_0xFF PASS
+CHECK uart_tx_frame_data_lsb_first_0xFF PASS
+CHECK uart_tx_frame_no_parity_stop_bit_0xFF PASS
+CHECK uart_tx_bit_time_868_cycles_0xFF PASS
+CHECK uart_tx_idle_after_frame_0xFF PASS
+CHECK uart_tx_frame_start_bit_0x81 PASS
+CHECK uart_tx_frame_data_lsb_first_0x81 PASS
+CHECK uart_tx_frame_no_parity_stop_bit_0x81 PASS
+CHECK uart_tx_bit_time_868_cycles_0x81 PASS
+CHECK uart_tx_idle_after_frame_0x81 PASS
+CHECK uart_rx_busy_high_mid_frame_0x00 PASS
+CHECK uart_rx_busy_high_mid_frame_0x55 PASS
+CHECK uart_rx_busy_high_mid_frame_0xAA PASS
+CHECK uart_rx_busy_high_mid_frame_0xA3 PASS
+CHECK uart_rx_busy_high_mid_frame_0xFF PASS
+CHECK uart_rx_busy_high_mid_frame_0xFC PASS
+CHECK uart_rx_busy_high_mid_frame_0x61 PASS
+CHECK uart_rx_data_all_bytes PASS
+CHECK uart_rx_no_framing_error_good_frames PASS
+CHECK uart_rx_idle_after_frames PASS
+CHECK uart_rx_bad_stop_no_valid PASS
+CHECK uart_rx_bad_stop_framing_error PASS
+CHECK uart_rx_resync_after_framing_error PASS
+CHECK uart_rx_wrong_baud_no_valid PASS
+CHECK uart_rx_wrong_baud_framing_error PASS
+1540177.82ns INFO     cocotb.regression                  test_uart_cmd.test_01_uart_phy passed
+1540177.82ns INFO     cocotb.regression                  running test_uart_cmd.test_02_reset_defaults (2/11)
+CHECK reset_window_ms_default_20 PASS
+CHECK reset_compute_enabled_default_1 PASS
+CHECK reset_mon_en_default_1 PASS
+CHECK reset_clrstat_pulse_zero PASS
+CHECK reset_start_pulse_zero PASS
+CHECK reset_stop_pulse_zero PASS
+CHECK reset_abort_pulse_zero PASS
+CHECK reset_tb_start_cnt_zero PASS
+CHECK reset_tb_stop_cnt_zero PASS
+CHECK reset_tb_clrstat_cnt_zero PASS
+CHECK reset_tb_abort_cnt_zero PASS
+CHECK reset_err_flags_zero PASS
+CHECK reset_st_rxL_zero PASS
+CHECK reset_st_rxR_zero PASS
+CHECK reset_st_paired_zero PASS
+CHECK reset_st_rej_window_zero PASS
+CHECK reset_st_drop_busy_zero PASS
+CHECK reset_st_drop_superseded_zero PASS
+CHECK reset_st_rect_done_zero PASS
+CHECK reset_st_sgm_started_zero PASS
+CHECK reset_st_sgm_done_zero PASS
+CHECK reset_st_aborts_zero PASS
+CHECK reset_st_cam_ovfL_zero PASS
+CHECK reset_st_cam_ovfR_zero PASS
+CHECK reset_st_raw_starve_zero PASS
+CHECK reset_st_bus_err_zero PASS
+CHECK port_width_err_flags_16 PASS
+CHECK port_width_window_ms_16 PASS
+CHECK port_width_st_rxL_32 PASS
+CHECK port_width_timestamp_ms_32 PASS
+CHECK reset_tick125_zero PASS
+CHECK reset_timestamp_zero PASS
+CHECK uart_tx_idle_high_after_reset PASS
+1540307.82ns INFO     cocotb.regression                  test_uart_cmd.test_02_reset_defaults passed
+1540307.82ns INFO     cocotb.regression                  running test_uart_cmd.test_03_ping_version_help_eol_case (3/11)
+CHECK cmd_ping_lf PASS
+CHECK cmd_ping_lower_crlf PASS
+CHECK cmd_ping_mixed_case PASS
+CHECK cmd_ping_cr_only_rtl_behaviour PASS
+CHECK cmd_version_lf PASS
+CHECK cmd_version_lower_crlf PASS
+CHECK cmd_help_lf PASS
+CHECK cmd_help_lower_crlf PASS
+CHECK empty_lines_no_response PASS
+CHECK cmd_after_empty_lines_ping PASS
+CHECK back_to_back_ping_version PASS
+32558310.28ns INFO     cocotb.regression                  test_uart_cmd.test_03_ping_version_help_eol_case passed
+32558310.28ns INFO     cocotb.regression                  running test_uart_cmd.test_04_status_stats (4/11)
+CHECK err_set_sticky_bits PASS
+CHECK cmd_status_pattern_0x5A3 PASS
+CHECK cmd_status_all_ones PASS
+CHECK cmd_stats_zero_counters PASS
+CHECK cmd_stats_last_dt_u32 PASS
+CHECK cmd_status_all_zero_bits PASS
+99532890.28ns INFO     cocotb.regression                  test_uart_cmd.test_04_status_stats passed
+99532890.28ns INFO     cocotb.regression                  running test_uart_cmd.test_05_thresh (5/11)
+CHECK thresh_query_default_20 PASS
+CHECK thresh_zero_ok PASS
+CHECK thresh_zero_port PASS
+CHECK thresh_zero_persisted PASS
+CHECK thresh_max_1000_ok PASS
+CHECK thresh_1000_persisted PASS
+CHECK thresh_leading_zeros_1000_ok PASS
+CHECK thresh_1001_err_range PASS
+CHECK thresh_range_keeps_old_value PASS
+CHECK thresh_query_after_range_err PASS
+CHECK thresh_65535_err_range PASS
+CHECK thresh_65536_err_range PASS
+CHECK thresh_65536_keeps_window_ms_1000 PASS
+CHECK thresh_65539_err_range PASS
+CHECK thresh_65540_err_range PASS
+CHECK thresh_999999999_err_range PASS
+CHECK thresh_overflow_then_more_digits_err_range PASS
+CHECK thresh_55_digits_err_range PASS
+CHECK thresh_range_errors_keep_value_1000 PASS
+CHECK thresh_non_digit_err_arg PASS
+CHECK thresh_negative_err_arg PASS
+CHECK thresh_empty_err_arg PASS
+CHECK thresh_trailing_junk_err_arg PASS
+CHECK thresh_space_err_arg PASS
+CHECK thresh_errors_keep_value PASS
+CHECK thresh_lowercase_leading_zeros PASS
+CHECK thresh_25_port PASS
+CHECK thresh_query_25 PASS
+CHECK thresh_restore_20 PASS
+151248060.28ns INFO     cocotb.regression                  test_uart_cmd.test_05_thresh passed
+151248060.28ns INFO     cocotb.regression                  running test_uart_cmd.test_06_start_stop_abort (6/11)
+CHECK run_default_1 PASS
+CHECK cmd_stop PASS
+CHECK stop_clears_run PASS
+CHECK stop_pulse_once PASS
+CHECK cmd_stop_again_idempotent PASS
+CHECK stop_again_stays_stopped PASS
+CHECK cmd_start PASS
+CHECK start_sets_run PASS
+CHECK cmd_start_again_idempotent_lowercase PASS
+CHECK start_again_stays_running PASS
+CHECK cmd_abort_from_run PASS
+CHECK abort_clears_run PASS
+CHECK abort_counted_in_stats PASS
+CHECK cmd_abort_again_idle_idempotent PASS
+CHECK abort_again_counts_each_time PASS
+CHECK thresh_set_7_before_abort PASS
+CHECK cmd_start_before_stop PASS
+CHECK cmd_stop_not_abort PASS
+CHECK stop_does_not_increment_aborts PASS
+CHECK cmd_start_before_abort PASS
+CHECK cmd_abort_preserves_config PASS
+CHECK abort_preserves_window_ms_and_mon PASS
+166432040.28ns INFO     cocotb.regression                  test_uart_cmd.test_06_start_stop_abort passed
+166432040.28ns INFO     cocotb.regression                  running test_uart_cmd.test_07_stats_events_clrstat (7/11)
+CHECK ev_thresh_set_321 PASS
+CHECK ev_stop_run0 PASS
+CHECK err_sticky_or_accumulates PASS
+CHECK ev_abort_cmd_1 PASS
+CHECK ev_abort_cmd_2 PASS
+CHECK stats_port_st_rxL_after_events PASS
+CHECK stats_port_st_rxR_after_events PASS
+CHECK stats_port_st_paired_after_events PASS
+CHECK stats_port_st_rej_window_after_events PASS
+CHECK stats_port_st_drop_busy_after_events PASS
+CHECK stats_port_st_drop_superseded_after_events PASS
+CHECK stats_port_st_rect_done_after_events PASS
+CHECK stats_port_st_sgm_started_after_events PASS
+CHECK stats_port_st_sgm_done_after_events PASS
+CHECK stats_port_st_aborts_after_events PASS
+CHECK stats_port_st_cam_ovfL_after_events PASS
+CHECK stats_port_st_cam_ovfR_after_events PASS
+CHECK stats_port_st_raw_starve_after_events PASS
+CHECK stats_port_st_bus_err_after_events PASS
+CHECK cmd_stats_after_events PASS
+CHECK cmd_status_after_events_sticky_err PASS
+CHECK err_sticky_before_clrstat PASS
+CHECK cmd_clrstat PASS
+CHECK clrstat_pulse_once PASS
+CHECK clrstat_clears_sticky_err PASS
+CHECK clrstat_clears_st_rxL PASS
+CHECK clrstat_clears_st_rxR PASS
+CHECK clrstat_clears_st_paired PASS
+CHECK clrstat_clears_st_rej_window PASS
+CHECK clrstat_clears_st_drop_busy PASS
+CHECK clrstat_clears_st_drop_superseded PASS
+CHECK clrstat_clears_st_rect_done PASS
+CHECK clrstat_clears_st_sgm_started PASS
+CHECK clrstat_clears_st_sgm_done PASS
+CHECK clrstat_clears_st_aborts PASS
+CHECK clrstat_clears_st_cam_ovfL PASS
+CHECK clrstat_clears_st_cam_ovfR PASS
+CHECK clrstat_clears_st_raw_starve PASS
+CHECK clrstat_clears_st_bus_err PASS
+CHECK clrstat_keeps_threshold_and_run PASS
+CHECK cmd_stats_after_clrstat PASS
+CHECK cmd_status_after_clrstat_err_zero PASS
+CHECK thresh_query_after_clrstat PASS
+CHECK start_after_clrstat PASS
+CHECK start_after_clrstat_run PASS
+233963200.28ns INFO     cocotb.regression                  test_uart_cmd.test_07_stats_events_clrstat passed
+233963200.28ns INFO     cocotb.regression                  running test_uart_cmd.test_08_errors_limits (8/11)
+CHECK cmd_unknown_foo_err_cmd PASS
+CHECK cmd_pingx_err_cmd PASS
+CHECK cmd_ping_trailing_space_err_cmd PASS
+CHECK cmd_leading_space_err_cmd PASS
+CHECK cmd_status_missing_q_err_cmd PASS
+CHECK cmd_mon_2_err_arg PASS
+CHECK cmd_mon_empty_err_cmd PASS
+CHECK cmd_mon_x_err_arg PASS
+CHECK cmd_mon_01_err_arg PASS
+CHECK cmd_mon_1_after_errors PASS
+CHECK line_64_chars_err_line PASS
+CHECK cmd_recovers_after_err_line PASS
+CHECK line_63_chars_accepted_err_cmd PASS
+CHECK line_64_chars_valid_prefix_err_line PASS
+CHECK overflow_then_ping_replies_in_order PASS
+CHECK line_70_chars_crlf_err_line PASS
+282264060.28ns INFO     cocotb.regression                  test_uart_cmd.test_08_errors_limits passed
+282264060.28ns INFO     cocotb.regression                  running test_uart_cmd.test_09_ms_tick (9/11)
+CHECK ms_tick_reset_tick0_ts0 PASS
+CHECK ms_tick_timestamp_width_32 PASS
+CHECK ms_tick_ts_increment_1 PASS
+CHECK ms_tick_is_high_on_tick_1 PASS
+CHECK ms_tick_is_one_clk_pulse_1 PASS
+CHECK ms_tick_ts_increment_2 PASS
+CHECK ms_tick_is_high_on_tick_2 PASS
+CHECK ms_tick_is_one_clk_pulse_2 PASS
+CHECK ms_tick_ts_increment_3 PASS
+CHECK ms_tick_is_high_on_tick_3 PASS
+CHECK ms_tick_is_one_clk_pulse_3 PASS
+CHECK ms_tick_first_tick_1ms PASS
+CHECK ms_tick_period_1ms_1 PASS
+CHECK ms_tick_period_1ms_2 PASS
+CHECK ms_tick_period_125000_cycles PASS
+285264164.00ns INFO     cocotb.regression                  test_uart_cmd.test_09_ms_tick passed
+285264164.00ns INFO     cocotb.regression                  running test_uart_cmd.test_10_mon (10/11)
+                                                            Uses u_mon_accel (same RTL, DIV=868, MON_DIV=2_000_000 clocks) for $STAT.
+CHECK mon_accel_thresh_77 PASS
+CHECK mon_accel_window_ms_77 PASS
+CHECK mon_accel_mon_en_default_1 PASS
+CHECK stat_line_1_atomic_exact_fields PASS
+CHECK stat_line_1_prefix_dollar_STAT PASS
+CHECK stat_line_1_first_period_20ms PASS
+CHECK cmd_sent_mid_stat_line_replied_after_complete_line PASS
+CHECK stat_line_2_repeat_fields PASS
+CHECK stat_line_2_period_2M_cycles PASS
+CHECK mon_accel_zero_reply PASS
+CHECK mon_accel_mon_en_0 PASS
+CHECK stat_suppressed_when_mon0 PASS
+CHECK mon_accel_one_reply PASS
+CHECK mon_accel_mon_en_1 PASS
+CHECK stat_line_3_resumes_exact_fields PASS
+CHECK stat_line_3_next_tick_after_reenable PASS
+CHECK main_mon_en_default_1 PASS
+CHECK cmd_mon_0 PASS
+CHECK main_mon_en_0 PASS
+CHECK cmd_mon_1 PASS
+CHECK main_mon_en_1 PASS
+CHECK cmd_mon_1_idempotent PASS
+CHECK cmd_mon_2_err_arg PASS
+CHECK main_mon_en_unchanged_after_bad_arg PASS
+CHECK cmd_mon_01_err_arg PASS
+CHECK cmd_mon_lowercase_0 PASS
+CHECK main_mon_en_0_lowercase PASS
+CHECK cmd_mon_restore_1 PASS
+411416280.28ns INFO     cocotb.regression                  test_uart_cmd.test_10_mon passed
+411416280.28ns INFO     cocotb.regression                  running test_uart_cmd.test_zz_sim_end (11/11)
+411416280.28ns INFO     cocotb.tb_uart_cmd_top             SIM_END_NS 411416280
+SIM_END_NS 411416280
+411416280.28ns INFO     cocotb.regression                  test_uart_cmd.test_zz_sim_end passed
+411416280.28ns INFO     cocotb.regression                  **********************************************************************************************************
+                                                        ** TEST                                              STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **********************************************************************************************************
+                                                        ** test_uart_cmd.test_01_uart_phy                     PASS     1540177.82           1.08    1421371.10  **
+                                                        ** test_uart_cmd.test_02_reset_defaults               PASS         130.00           0.01       8821.22  **
+                                                        ** test_uart_cmd.test_03_ping_version_help_eol_case   PASS    31018002.46          22.83    1358388.41  **
+                                                        ** test_uart_cmd.test_04_status_stats                 PASS    66974580.00          50.95    1314400.54  **
+                                                        ** test_uart_cmd.test_05_thresh                       PASS    51715170.00          39.15    1320782.40  **
+                                                        ** test_uart_cmd.test_06_start_stop_abort             PASS    15183980.00          11.01    1379601.08  **
+                                                        ** test_uart_cmd.test_07_stats_events_clrstat         PASS    67531160.00          48.11    1403818.99  **
+                                                        ** test_uart_cmd.test_08_errors_limits                PASS    48300860.00          32.78    1473534.96  **
+                                                        ** test_uart_cmd.test_09_ms_tick                      PASS     3000103.72           1.89    1589865.22  **
+                                                        ** test_uart_cmd.test_10_mon                          PASS   126152116.28          82.08    1536888.42  **
+                                                        ** test_uart_cmd.test_zz_sim_end                      PASS           0.00           0.00          0.00  **
+                                                        **********************************************************************************************************
+                                                        ** TESTS=11 PASS=11 FAIL=0 SKIP=0                            411416280.28         289.92    1419085.69  **
+                                                        **********************************************************************************************************
+tests=11 failures=0
+TEST_RESULT P1-07 PASS seed=20261222 cycles=411416280 wall_s=305.57 test=p1_uart_cmd

@@ -1,0 +1,612 @@
+{
+ "schema": "soclink/mem_latency_compare/1",
+ "all_ok": true,
+ "rows": [
+  {
+   "op": "read",
+   "len": 0,
+   "metric": "ar_r0",
+   "base": {
+    "n": 32,
+    "min": 37.0,
+    "median": 37.0,
+    "mean": 46.34375,
+    "p95": 37.0,
+    "max": 331.0
+   },
+   "ram": {
+    "n": 32,
+    "min": 37.0,
+    "median": 37.0,
+    "mean": 46.34375,
+    "p95": 37.0,
+    "max": 331.0
+   },
+   "diff": {
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0
+   },
+   "ok": true,
+   "criteria": {
+    "median": true,
+    "mean": true,
+    "p95": true,
+    "min": true,
+    "max": true,
+    "long_burst": true
+   }
+  },
+  {
+   "op": "read",
+   "len": 0,
+   "metric": "r_burst",
+   "base": {
+    "n": 32,
+    "min": 0.0,
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0,
+    "max": 0.0
+   },
+   "ram": {
+    "n": 32,
+    "min": 0.0,
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0,
+    "max": 0.0
+   },
+   "diff": {
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0
+   },
+   "ok": true,
+   "criteria": {
+    "median": true,
+    "mean": true,
+    "p95": true,
+    "min": true,
+    "max": true,
+    "long_burst": true
+   }
+  },
+  {
+   "op": "read",
+   "len": 0,
+   "metric": "ar_last",
+   "base": {
+    "n": 32,
+    "min": 37.0,
+    "median": 37.0,
+    "mean": 46.34375,
+    "p95": 37.0,
+    "max": 331.0
+   },
+   "ram": {
+    "n": 32,
+    "min": 37.0,
+    "median": 37.0,
+    "mean": 46.34375,
+    "p95": 37.0,
+    "max": 331.0
+   },
+   "diff": {
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0
+   },
+   "ok": true,
+   "criteria": {
+    "median": true,
+    "mean": true,
+    "p95": true,
+    "min": true,
+    "max": true,
+    "long_burst": true
+   }
+  },
+  {
+   "op": "read",
+   "len": 7,
+   "metric": "ar_r0",
+   "base": {
+    "n": 32,
+    "min": 37.0,
+    "median": 37.0,
+    "mean": 37.15625,
+    "p95": 37.0,
+    "max": 40.0
+   },
+   "ram": {
+    "n": 32,
+    "min": 37.0,
+    "median": 37.0,
+    "mean": 37.15625,
+    "p95": 37.0,
+    "max": 40.0
+   },
+   "diff": {
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0
+   },
+   "ok": true,
+   "criteria": {
+    "median": true,
+    "mean": true,
+    "p95": true,
+    "min": true,
+    "max": true,
+    "long_burst": true
+   }
+  },
+  {
+   "op": "read",
+   "len": 7,
+   "metric": "r_burst",
+   "base": {
+    "n": 32,
+    "min": 7.0,
+    "median": 7.0,
+    "mean": 7.0,
+    "p95": 7.0,
+    "max": 7.0
+   },
+   "ram": {
+    "n": 32,
+    "min": 7.0,
+    "median": 7.0,
+    "mean": 7.0,
+    "p95": 7.0,
+    "max": 7.0
+   },
+   "diff": {
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0
+   },
+   "ok": true,
+   "criteria": {
+    "median": true,
+    "mean": true,
+    "p95": true,
+    "min": true,
+    "max": true,
+    "long_burst": true
+   }
+  },
+  {
+   "op": "read",
+   "len": 7,
+   "metric": "ar_last",
+   "base": {
+    "n": 32,
+    "min": 44.0,
+    "median": 44.0,
+    "mean": 44.15625,
+    "p95": 44.0,
+    "max": 47.0
+   },
+   "ram": {
+    "n": 32,
+    "min": 44.0,
+    "median": 44.0,
+    "mean": 44.15625,
+    "p95": 44.0,
+    "max": 47.0
+   },
+   "diff": {
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0
+   },
+   "ok": true,
+   "criteria": {
+    "median": true,
+    "mean": true,
+    "p95": true,
+    "min": true,
+    "max": true,
+    "long_burst": true
+   }
+  },
+  {
+   "op": "read",
+   "len": 15,
+   "metric": "ar_r0",
+   "base": {
+    "n": 32,
+    "min": 37.0,
+    "median": 37.0,
+    "mean": 37.3125,
+    "p95": 39.0,
+    "max": 40.0
+   },
+   "ram": {
+    "n": 32,
+    "min": 37.0,
+    "median": 37.0,
+    "mean": 37.3125,
+    "p95": 39.0,
+    "max": 40.0
+   },
+   "diff": {
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0
+   },
+   "ok": true,
+   "criteria": {
+    "median": true,
+    "mean": true,
+    "p95": true,
+    "min": true,
+    "max": true,
+    "long_burst": true
+   }
+  },
+  {
+   "op": "read",
+   "len": 15,
+   "metric": "r_burst",
+   "base": {
+    "n": 32,
+    "min": 15.0,
+    "median": 15.0,
+    "mean": 15.0,
+    "p95": 15.0,
+    "max": 15.0
+   },
+   "ram": {
+    "n": 32,
+    "min": 15.0,
+    "median": 15.0,
+    "mean": 15.0,
+    "p95": 15.0,
+    "max": 15.0
+   },
+   "diff": {
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0
+   },
+   "ok": true,
+   "criteria": {
+    "median": true,
+    "mean": true,
+    "p95": true,
+    "min": true,
+    "max": true,
+    "long_burst": true
+   }
+  },
+  {
+   "op": "read",
+   "len": 15,
+   "metric": "ar_last",
+   "base": {
+    "n": 32,
+    "min": 52.0,
+    "median": 52.0,
+    "mean": 52.3125,
+    "p95": 54.0,
+    "max": 55.0
+   },
+   "ram": {
+    "n": 32,
+    "min": 52.0,
+    "median": 52.0,
+    "mean": 52.3125,
+    "p95": 54.0,
+    "max": 55.0
+   },
+   "diff": {
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0
+   },
+   "ok": true,
+   "criteria": {
+    "median": true,
+    "mean": true,
+    "p95": true,
+    "min": true,
+    "max": true,
+    "long_burst": true
+   }
+  },
+  {
+   "op": "read",
+   "len": 255,
+   "metric": "ar_r0",
+   "base": {
+    "n": 16,
+    "min": 39.0,
+    "median": 40.0,
+    "mean": 39.6875,
+    "p95": 40.0,
+    "max": 40.0
+   },
+   "ram": {
+    "n": 16,
+    "min": 39.0,
+    "median": 40.0,
+    "mean": 39.6875,
+    "p95": 40.0,
+    "max": 40.0
+   },
+   "diff": {
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0
+   },
+   "ok": true,
+   "criteria": {
+    "median": true,
+    "mean": true,
+    "p95": true,
+    "min": true,
+    "max": true,
+    "long_burst": true
+   }
+  },
+  {
+   "op": "read",
+   "len": 255,
+   "metric": "r_burst",
+   "base": {
+    "n": 16,
+    "min": 257.0,
+    "median": 257.0,
+    "mean": 276.3125,
+    "p95": 257.0,
+    "max": 566.0
+   },
+   "ram": {
+    "n": 16,
+    "min": 255.0,
+    "median": 255.0,
+    "mean": 255.0,
+    "p95": 255.0,
+    "max": 255.0
+   },
+   "diff": {
+    "median": -2.0,
+    "mean": -21.3125,
+    "p95": -2.0
+   },
+   "ok": true,
+   "criteria": {
+    "median": true,
+    "mean": true,
+    "p95": true,
+    "min": true,
+    "max": true,
+    "long_burst": true
+   }
+  },
+  {
+   "op": "read",
+   "len": 255,
+   "metric": "ar_last",
+   "base": {
+    "n": 16,
+    "min": 296.0,
+    "median": 297.0,
+    "mean": 316.0,
+    "p95": 297.0,
+    "max": 606.0
+   },
+   "ram": {
+    "n": 16,
+    "min": 294.0,
+    "median": 295.0,
+    "mean": 294.6875,
+    "p95": 295.0,
+    "max": 295.0
+   },
+   "diff": {
+    "median": -2.0,
+    "mean": -21.3125,
+    "p95": -2.0
+   },
+   "ok": true,
+   "criteria": {
+    "median": true,
+    "mean": true,
+    "p95": true,
+    "min": true,
+    "max": true,
+    "long_burst": true
+   }
+  },
+  {
+   "op": "write",
+   "len": 0,
+   "metric": "w_b",
+   "base": {
+    "n": 32,
+    "min": 13.0,
+    "median": 13.0,
+    "mean": 13.0,
+    "p95": 13.0,
+    "max": 13.0
+   },
+   "ram": {
+    "n": 32,
+    "min": 13.0,
+    "median": 13.0,
+    "mean": 13.0,
+    "p95": 13.0,
+    "max": 13.0
+   },
+   "diff": {
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0
+   },
+   "ok": true,
+   "criteria": {
+    "median": true,
+    "mean": true,
+    "p95": true,
+    "min": true,
+    "max": true,
+    "long_burst": true
+   }
+  },
+  {
+   "op": "write",
+   "len": 7,
+   "metric": "w_b",
+   "base": {
+    "n": 32,
+    "min": 13.0,
+    "median": 13.0,
+    "mean": 20.375,
+    "p95": 13.0,
+    "max": 198.0
+   },
+   "ram": {
+    "n": 32,
+    "min": 13.0,
+    "median": 13.0,
+    "mean": 20.375,
+    "p95": 13.0,
+    "max": 198.0
+   },
+   "diff": {
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0
+   },
+   "ok": true,
+   "criteria": {
+    "median": true,
+    "mean": true,
+    "p95": true,
+    "min": true,
+    "max": true,
+    "long_burst": true
+   }
+  },
+  {
+   "op": "write",
+   "len": 15,
+   "metric": "w_b",
+   "base": {
+    "n": 32,
+    "min": 13.0,
+    "median": 13.0,
+    "mean": 13.0,
+    "p95": 13.0,
+    "max": 13.0
+   },
+   "ram": {
+    "n": 32,
+    "min": 13.0,
+    "median": 13.0,
+    "mean": 13.0,
+    "p95": 13.0,
+    "max": 13.0
+   },
+   "diff": {
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0
+   },
+   "ok": true,
+   "criteria": {
+    "median": true,
+    "mean": true,
+    "p95": true,
+    "min": true,
+    "max": true,
+    "long_burst": true
+   }
+  },
+  {
+   "op": "write",
+   "len": 255,
+   "metric": "w_b",
+   "base": {
+    "n": 16,
+    "min": 21.0,
+    "median": 21.0,
+    "mean": 21.0,
+    "p95": 21.0,
+    "max": 21.0
+   },
+   "ram": {
+    "n": 16,
+    "min": 21.0,
+    "median": 21.0,
+    "mean": 21.0,
+    "p95": 21.0,
+    "max": 21.0
+   },
+   "diff": {
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0
+   },
+   "ok": true,
+   "criteria": {
+    "median": true,
+    "mean": true,
+    "p95": true,
+    "min": true,
+    "max": true,
+    "long_burst": true
+   }
+  }
+ ],
+ "ready_latency": {
+  "read": {
+   "base_median": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "ram_median": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "write": {
+   "base_median": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "ram_median": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "residuals": [
+  {
+   "item": "aw_to_w0 (AW handshake -> first W beat)",
+   "base": 0,
+   "ram": 1,
+   "note": "axi_ram requires AW before asserting WREADY; DDR3 IP accepts W independently. Total last-W->B latency (the measured write completion latency) still matches exactly."
+  },
+  {
+   "item": "rd len=255 r_burst",
+   "base_mean": 276.3125,
+   "ram_mean": 255.0,
+   "note": "AXI_RAM passes R beats 1/clk; DDR3 baseline had one refresh-like 309-clk stall inside one 256-beat burst. Median/p95/mean all within the draft tolerance; no mid-burst stall modelled."
+  }
+ ],
+ "baseline_log": "p2_ddr3/modelsim/sim_tb_p2_lat.log",
+ "ram_log": "link/mem_equiv/latency_ram.log"
+}

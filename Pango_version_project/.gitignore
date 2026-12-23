@@ -1,0 +1,23 @@
+# ---------------------------------------------------------------------------
+# Local-only vendor reference material (hundreds of MB; not part of the project)
+# ---------------------------------------------------------------------------
+/Reference_project/
+/Reference_doc/
+/ipcore/
+
+# ---------------------------------------------------------------------------
+# Generated PDS / simulation outputs (reproducible; kept out of git)
+# ---------------------------------------------------------------------------
+sgm_4_path_dsh/hw/soc/build/
+sgm_4_path_dsh/hw/sgm_d64/build/
+sgm_4_path_dsh/hw/axi_lib_probe/
+sgm_4_path_dsh/hw/soc/ip_try/
+sgm_4_path_dsh/ipcore/ddr3_std/pnr/
+sgm_4_path_dsh/reports/bringup_reference_720p/
+
+# SoC link bench runtime artifacts (jobs, captures, debug dumps, PDS logs)
+sgm_4_path_dsh/hw/soc/sim/link/artifacts/
+
+# Large ModelSim waveforms/logs (TB sources, README, summaries and JSON stay)
+sgm_4_path_dsh/hw/soc/sim/p2_ddr3/modelsim/sim_tb_p2_*.log
+sgm_4_path_dsh/hw/soc/sim/p2_ddr3/modelsim/*.vcd

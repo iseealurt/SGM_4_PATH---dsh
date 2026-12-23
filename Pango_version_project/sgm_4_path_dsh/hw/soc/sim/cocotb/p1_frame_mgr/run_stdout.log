@@ -1,0 +1,175 @@
+=== P1-04 soc_frame_mgr cocotb test ===
+time_utc=2026-12-23T09:15:26+00:00
+seed=20261222
+here=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb/p1_frame_mgr
+rtl_dir=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/rtl
+build_dir=/root/sgm_sim/p1/p1_frame_mgr/sim_build
+sources=soc_frame_mgr.sv
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 20261222
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_frame_mgr.test_reset_alloc_and_starve (1/7)
+    28.00ns INFO     cocotb.soc_frame_mgr               CHECK internal_state_visible PASS internal packed-array comparison enabled=True
+    28.00ns INFO     cocotb.soc_frame_mgr               CHECK reset_slots_free PASS
+    28.00ns INFO     cocotb.soc_frame_mgr               CHECK reset_hold_invalid PASS
+    92.00ns INFO     cocotb.soc_frame_mgr               CHECK fresh_slots_alloc_ok PASS all 8 slots alloc_ok=1
+   124.00ns INFO     cocotb.soc_frame_mgr               CHECK c1_all_fill PASS [1, 1, 1, 1]
+   156.00ns INFO     cocotb.soc_frame_mgr               CHECK fill_slots_not_allocatable PASS alloc_ok count=0
+   164.00ns INFO     cocotb.soc_frame_mgr               CHECK raw_starve_pulse PASS
+   172.00ns INFO     cocotb.soc_frame_mgr               CHECK raw_starve_single_cycle PASS
+   188.00ns INFO     cocotb.soc_frame_mgr               CHECK raw_starve_cam2 PASS 2
+   196.00ns INFO     cocotb.soc_frame_mgr               CHECK ev_raw_starve_only_pulse PASS
+   204.00ns INFO     cocotb.soc_frame_mgr               CHECK ev_bad_fill_to_free PASS st=[1, 1, 0, 1]
+   212.00ns INFO     cocotb.soc_frame_mgr               CHECK freed_slot_alloc_ok PASS
+   228.00ns INFO     cocotb.soc_frame_mgr               CHECK drop_superseded_on_good PASS
+   228.00ns INFO     cocotb.soc_frame_mgr               CHECK latest_moves_to_slot3 PASS st=[3, 1, 0, 2] ref=[0, 0, 0, 1] latest=3
+   228.00ns INFO     cocotb.soc_frame_mgr               CHECK seq_ts_stored PASS sq1[3]=8 sq1[0]=7
+   236.00ns INFO     cocotb.soc_frame_mgr               CHECK latest_ready_not_allocatable PASS
+   244.00ns INFO     cocotb.soc_frame_mgr               CHECK old_ref0_allocatable PASS
+   252.00ns INFO     cocotb.soc_frame_mgr               CHECK ev_bad_ready_ignored PASS st=[3, 1, 0, 2]
+   268.00ns INFO     cocotb.soc_frame_mgr               CHECK latest_moves_to_slot0_old_kept PASS st=[2, 1, 0, 3] ref=[1, 0, 0, 0]
+   268.00ns INFO     cocotb.soc_frame_mgr               CHECK ts_stored PASS ts1[0]=120
+   284.00ns INFO     cocotb.soc_frame_mgr               CHECK free_slot1_alloc_ok PASS
+   292.00ns INFO     cocotb.soc_frame_mgr               SIM_END_NS 292
+   292.00ns INFO     cocotb.regression                  test_frame_mgr.test_reset_alloc_and_starve passed
+   292.00ns INFO     cocotb.regression                  running test_frame_mgr.test_pair_window_display_candidate (2/7)
+   352.00ns INFO     cocotb.soc_frame_mgr               CHECK no_hold_before_acquire PASS
+   360.00ns INFO     cocotb.soc_frame_mgr               CHECK first_pair_paired PASS
+   360.00ns INFO     cocotb.soc_frame_mgr               CHECK first_pair_start PASS
+   360.00ns INFO     cocotb.soc_frame_mgr               CHECK first_pair_slots_seqs PASS dt=2
+   360.00ns INFO     cocotb.soc_frame_mgr               CHECK first_pair_pseudo_slot_0 PASS
+   368.00ns INFO     cocotb.soc_frame_mgr               CHECK first_pair_pulse_clears PASS
+   384.00ns INFO     cocotb.soc_frame_mgr               CHECK disp_hold_raw_valid PASS
+   384.00ns INFO     cocotb.soc_frame_mgr               CHECK disp_hold_p_invalid_before_commit PASS
+   384.00ns INFO     cocotb.soc_frame_mgr               CHECK disp_hold_refcnt PASS ref1=[2, 0, 0, 0] ref2=[2, 0, 0, 0]
+   392.00ns INFO     cocotb.soc_frame_mgr               CHECK pair_done_pseudo_ready PASS pst=[2, 0, 0, 0] p_latest=0
+   432.00ns INFO     cocotb.soc_frame_mgr               CHECK second_pair_paired_candidate PASS
+   432.00ns INFO     cocotb.soc_frame_mgr               CHECK candidate_slots_seqs PASS
+   472.00ns INFO     cocotb.soc_frame_mgr               CHECK third_pair_paired PASS
+   472.00ns INFO     cocotb.soc_frame_mgr               CHECK candidate_replaced_drop_busy PASS
+   472.00ns INFO     cocotb.soc_frame_mgr               CHECK candidate_old_refs_released PASS ref1=[1, 0, 1, 0] st1=[3, 0, 2, 0]
+   480.00ns INFO     cocotb.soc_frame_mgr               CHECK no_start_while_compute_busy PASS {'alloc1': 3, 'ev_good1': 3, 'alloc2': 3, 'ev_good2': 3, 'paired': 3, 'pair_launch': 1, 'acq_exec': 1, 'pair_done': 1, 'drop_busy': 1}
+   488.00ns INFO     cocotb.soc_frame_mgr               CHECK candidate_launch_start PASS pair_pseudo_slot=1
+   488.00ns INFO     cocotb.soc_frame_mgr               CHECK cand_valid_cleared_after_launch PASS
+   512.00ns INFO     cocotb.soc_frame_mgr               CHECK pair_pseudo_slot_registered_stable PASS pair_pseudo_slot=1 pfree=2
+   528.00ns INFO     cocotb.soc_frame_mgr               CHECK display_acquire_after_pair_done PASS
+   528.00ns INFO     cocotb.soc_frame_mgr               CHECK hold_refs_updated PASS ref1=[0, 0, 2, 0] pref=[1, 0, 0, 0]
+   560.00ns INFO     cocotb.soc_frame_mgr               CHECK new_ready_not_visible_until_next_acquire PASS
+   568.00ns INFO     cocotb.soc_frame_mgr               CHECK new_pair_candidate_while_prev_proc_active PASS cur_pslot=1 cand=1 slots=3/3
+   584.00ns INFO     cocotb.soc_frame_mgr               CHECK next_acquire_switches_to_latest PASS hold=3/3/0
+   592.00ns INFO     cocotb.soc_frame_mgr               CHECK pair_done_commits_pseudo_slot1 PASS pst=[3, 2, 0, 0] p_latest=1
+   600.00ns INFO     cocotb.soc_frame_mgr               CHECK pair_done_gated_by_proc_active PASS
+   608.00ns INFO     cocotb.soc_frame_mgr               CHECK candidate_launches_pseudo_slot2 PASS
+   616.00ns INFO     cocotb.soc_frame_mgr               CHECK pair3_done_latest2 PASS
+   656.00ns INFO     cocotb.soc_frame_mgr               CHECK dt_100_rejected PASS dt=100
+   656.00ns INFO     cocotb.soc_frame_mgr               CHECK rej_older_pending_dropped_newer_kept PASS
+   680.00ns INFO     cocotb.soc_frame_mgr               CHECK kept_pending_pairs_with_new_frame PASS
+   736.00ns INFO     cocotb.soc_frame_mgr               CHECK dt_equal_threshold_rejected PASS
+   760.00ns INFO     cocotb.soc_frame_mgr               CHECK threshold_raise_effective PASS
+   808.00ns INFO     cocotb.soc_frame_mgr               CHECK timestamp_wrap_dt_9 PASS
+   856.00ns INFO     cocotb.soc_frame_mgr               CHECK l_newer_reject_drops_older_r_keeps_l PASS
+   880.00ns INFO     cocotb.soc_frame_mgr               CHECK thresh0_drops_older_keeps_newer PASS last_dt=256 (THRESH=0 drops the older pending, same as out-of-window; RTL comment/doc aligned in v0.13, BUG-02)
+   888.00ns INFO     cocotb.soc_frame_mgr               CHECK thresh0_no_pair PASS
+   928.00ns INFO     cocotb.soc_frame_mgr               CHECK thresh0_dt0_rejected PASS
+   936.00ns INFO     cocotb.soc_frame_mgr               SIM_END_NS 936
+   936.00ns INFO     cocotb.regression                  test_frame_mgr.test_pair_window_display_candidate passed
+   936.00ns INFO     cocotb.regression                  running test_frame_mgr.test_superseded_and_abort (3/7)
+   996.00ns INFO     cocotb.soc_frame_mgr               CHECK drop_superseded_pulse PASS
+   996.00ns INFO     cocotb.soc_frame_mgr               CHECK superseded_pending_released PASS st1=[3, 2, 0, 0] ref1=[0, 1, 0, 0]
+  1012.00ns INFO     cocotb.soc_frame_mgr               CHECK superseded_second PASS
+  1028.00ns INFO     cocotb.soc_frame_mgr               CHECK superseded_third PASS
+  1052.00ns INFO     cocotb.soc_frame_mgr               CHECK candidate_formed_before_abort PASS
+  1060.00ns INFO     cocotb.soc_frame_mgr               CHECK abort_pend_not_immediate PASS
+  1068.00ns INFO     cocotb.soc_frame_mgr               CHECK abort_clears_candidate PASS
+  1068.00ns INFO     cocotb.soc_frame_mgr               CHECK abort_candidate_refs_released PASS ref1=[0, 0, 0, 0] ref2=[0, 0, 0, 0] st1=[2, 3, 3, 0] st2=[2, 0, 0, 0]
+  1108.00ns INFO     cocotb.soc_frame_mgr               CHECK pair_for_abort_started PASS
+  1132.00ns INFO     cocotb.soc_frame_mgr               CHECK pending_kept_before_abort PASS
+  1148.00ns INFO     cocotb.soc_frame_mgr               CHECK abort_clears_pending PASS
+  1148.00ns INFO     cocotb.soc_frame_mgr               CHECK abort_releases_processing PASS ref1=[0, 0, 0, 0] st1=[0, 0, 3, 2] pst=[0, 0, 0, 0] pref=[0, 0, 0, 0]
+  1148.00ns INFO     cocotb.soc_frame_mgr               CHECK abort_pseudo_slot_back_free_registered PASS pair_pseudo_slot=0
+  1188.00ns INFO     cocotb.soc_frame_mgr               CHECK abort_on_commit_clears_both_pendings PASS
+  1188.00ns INFO     cocotb.soc_frame_mgr               CHECK abort_on_commit_keeps_latest_frames PASS
+  1228.00ns INFO     cocotb.soc_frame_mgr               CHECK pair_before_abort_acq PASS
+  1244.00ns INFO     cocotb.soc_frame_mgr               CHECK abort_priority_over_acq PASS
+  1252.00ns INFO     cocotb.soc_frame_mgr               CHECK acq_executes_after_abort PASS hold=0/0 latest=0/0
+  1260.00ns INFO     cocotb.soc_frame_mgr               SIM_END_NS 1260
+  1260.00ns INFO     cocotb.regression                  test_frame_mgr.test_superseded_and_abort passed
+  1260.00ns INFO     cocotb.regression                  running test_frame_mgr.test_pseudo_triple_buffer (4/7)
+  1328.00ns INFO     cocotb.soc_frame_mgr               CHECK p1_start_pseudo0 PASS
+  1336.00ns INFO     cocotb.soc_frame_mgr               CHECK p1_pseudo_slot_reg_stays_0 PASS
+  1344.00ns INFO     cocotb.soc_frame_mgr               CHECK p1_done_pst0_ready PASS
+  1384.00ns INFO     cocotb.soc_frame_mgr               CHECK p2_start_pseudo1 PASS
+  1400.00ns INFO     cocotb.soc_frame_mgr               CHECK p2_pseudo_slot_reg_stays_1 PASS reg=1 comb_pfree=2
+  1408.00ns INFO     cocotb.soc_frame_mgr               CHECK p2_done_prev_latest_free PASS pst=[0, 2, 0, 0]
+  1424.00ns INFO     cocotb.soc_frame_mgr               CHECK p2_display_hold_slot1 PASS
+  1464.00ns INFO     cocotb.soc_frame_mgr               CHECK p3_start_pseudo0 PASS
+  1472.00ns INFO     cocotb.soc_frame_mgr               CHECK p3_done_hold_slot1_becomes_old PASS pst=[2, 3, 0, 0] pref=[0, 1, 0, 0]
+  1512.00ns INFO     cocotb.soc_frame_mgr               CHECK p4_start_pseudo2 PASS
+  1552.00ns INFO     cocotb.soc_frame_mgr               CHECK no_pseudo_avail_candidate PASS pst=[2, 3, 1, 0] pref=[0, 1, 0, 0] cand=1
+  1560.00ns INFO     cocotb.soc_frame_mgr               CHECK p4_done_frees_slot0 PASS pst=[0, 3, 2, 0]
+  1568.00ns INFO     cocotb.soc_frame_mgr               CHECK candidate_launches_when_pseudo_available PASS
+  1576.00ns INFO     cocotb.soc_frame_mgr               CHECK p5_done_latest_0 PASS pst=[2, 3, 0, 0]
+  1592.00ns INFO     cocotb.soc_frame_mgr               CHECK display_release_old_hold_to_free PASS pst=[2, 0, 0, 0] pref=[1, 0, 0, 0]
+  1632.00ns INFO     cocotb.soc_frame_mgr               CHECK compute_disabled_no_start PASS
+  1640.00ns INFO     cocotb.soc_frame_mgr               CHECK compute_enabled_launches_candidate PASS
+  1656.00ns INFO     cocotb.soc_frame_mgr               SIM_END_NS 1656
+  1656.00ns INFO     cocotb.regression                  test_frame_mgr.test_pseudo_triple_buffer passed
+  1656.00ns INFO     cocotb.regression                  running test_frame_mgr.test_rerelease_refcnt_fixed (5/7)
+                                                            BUG-01 regression (spec expectation, RTL v0.13+): disp_acq re-acquiring
+  1756.00ns INFO     cocotb.soc_frame_mgr               CHECK first_acquire_refs_are_1 PASS ref1=[1, 0, 0, 0] ref2=[1, 0, 0, 0] pref=[1, 0, 0, 0]
+  1916.00ns INFO     cocotb.soc_frame_mgr               CHECK ten_reacquires_same_latest_refs_stay_1 PASS ref1=[1, 0, 0, 0] ref2=[1, 0, 0, 0] pref=[1, 0, 0, 0] cov_acq_same=10/10/10
+  1932.00ns INFO     cocotb.soc_frame_mgr               CHECK new_L_frame_old_slot_old_ref1 PASS st1=[3, 2, 0, 0] ref1=[1, 1, 0, 0]
+  1948.00ns INFO     cocotb.soc_frame_mgr               CHECK new_L_frame_old_slot_released_to_free PASS st1=[0, 2, 0, 0] ref1=[0, 2, 0, 0] hold_l=1
+  1948.00ns INFO     cocotb.soc_frame_mgr               CHECK unchanged_R_and_pseudo_keep_refs PASS ref2=[1, 0, 0, 0] pref=[1, 0, 0, 0]
+  1956.00ns INFO     cocotb.soc_frame_mgr               CHECK freed_old_slot0_alloc_ok PASS
+  1980.00ns INFO     cocotb.soc_frame_mgr               CHECK L_R_pair_forms_candidate PASS
+  1996.00ns INFO     cocotb.soc_frame_mgr               CHECK new_R_frame_old_slot_released_keep_L PASS st2=[0, 2, 0, 0] ref2=[0, 2, 0, 0] st1=[0, 2, 0, 0] ref1=[0, 2, 0, 0]
+  2004.00ns INFO     cocotb.soc_frame_mgr               CHECK freed_old_R_slot0_alloc_ok PASS
+  2020.00ns INFO     cocotb.soc_frame_mgr               CHECK pair_done_pseudo1_latest PASS pst=[3, 2, 0, 0] pref=[1, 0, 0, 0] ref1=[0, 1, 0, 0]
+  2036.00ns INFO     cocotb.soc_frame_mgr               CHECK pseudo_old_hold_p0_released_to_free PASS pst=[0, 2, 0, 0] pref=[0, 1, 0, 0]
+  2196.00ns INFO     cocotb.soc_frame_mgr               CHECK ten_more_reacquires_L_R_pseudo_refs_stay_1 PASS ref1=[0, 1, 0, 0] ref2=[0, 1, 0, 0] pref=[0, 1, 0, 0]
+  2204.00ns INFO     cocotb.soc_frame_mgr               SIM_END_NS 2204
+  2204.00ns INFO     cocotb.regression                  test_frame_mgr.test_rerelease_refcnt_fixed passed
+  2204.00ns INFO     cocotb.regression                  running test_frame_mgr.test_rerelease_acquire_stress (6/7)
+                                                            Alternating disp_acq pattern (no new frame / L only / R only / both) over
+  2304.01ns INFO     cocotb.soc_frame_mgr               CHECK stress_initial_hold_all_three PASS ref1=[1, 0, 0, 0] ref2=[1, 0, 0, 0] pref=[1, 0, 0, 0]
+  3048.01ns INFO     cocotb.soc_frame_mgr               CHECK stress_18_rounds_ref_invariant_and_holds PASS ref1=[0, 2, 0, 0] ref2=[0, 2, 0, 0] pref=[1, 0, 0, 0] st1=[0, 2, 0, 0] st2=[0, 2, 0, 0] pst=[2, 0, 0, 0]
+  3112.01ns INFO     cocotb.soc_frame_mgr               CHECK stress_end_acquires_ref_invariant PASS ref1=[0, 1, 0, 0] ref2=[0, 1, 0, 0] pref=[0, 1, 0, 0] pst=[0, 2, 0, 0]
+  3112.01ns INFO     cocotb.soc_frame_mgr               CHECK stress_no_leaked_refs PASS leaked=[] acq_same=21/21/29
+  3120.01ns INFO     cocotb.soc_frame_mgr               SIM_END_NS 3120
+  3120.01ns INFO     cocotb.regression                  test_frame_mgr.test_rerelease_acquire_stress passed
+  3120.01ns INFO     cocotb.regression                  running test_frame_mgr.test_random_model_equiv (7/7)
+ 51180.01ns INFO     cocotb.soc_frame_mgr               RANDOM COVERAGE seed=20261222 cycles=6000 aborts=43 cov={'abort_cand': 6, 'abort_exec': 41, 'abort_pend1': 8, 'abort_pend2': 29, 'abort_proc': 5, 'acq_exec': 217, 'acq_release_p': 18, 'acq_same_l': 153, 'acq_same_p': 195, 'acq_same_r': 83, 'alloc1': 92, 'alloc2': 288, 'cand_launch': 19, 'cand_no_pseudo': 4, 'cand_replace_nobusy': 1, 'drop_busy': 16, 'drop_superseded': 185, 'ev_bad_free': 59, 'ev_good1': 115, 'ev_good2': 257, 'pair_done': 19, 'pair_launch': 6, 'paired': 47, 'raw_starve': 1919, 'ref_wrap': 1, 'rej_window': 48, 'rej_zero': 7}
+ 51180.01ns INFO     cocotb.soc_frame_mgr               CHECK random_model_equiv_6000_cycles PASS all outputs+internal state matched
+ 51180.01ns INFO     cocotb.soc_frame_mgr               CHECK random_cov_alloc1 PASS count=92
+ 51180.01ns INFO     cocotb.soc_frame_mgr               CHECK random_cov_alloc2 PASS count=288
+ 51180.01ns INFO     cocotb.soc_frame_mgr               CHECK random_cov_paired PASS count=47
+ 51180.01ns INFO     cocotb.soc_frame_mgr               CHECK random_cov_rej_window PASS count=48
+ 51180.01ns INFO     cocotb.soc_frame_mgr               CHECK random_cov_drop_superseded PASS count=185
+ 51180.01ns INFO     cocotb.soc_frame_mgr               CHECK random_cov_raw_starve PASS count=1919
+ 51180.01ns INFO     cocotb.soc_frame_mgr               CHECK random_cov_ev_good1 PASS count=115
+ 51180.01ns INFO     cocotb.soc_frame_mgr               CHECK random_cov_ev_good2 PASS count=257
+ 51180.01ns INFO     cocotb.soc_frame_mgr               CHECK random_cov_acq_exec PASS count=217
+ 51180.01ns INFO     cocotb.soc_frame_mgr               RANDOM COVERAGE extra (seed-dependent, directed tests cover): {'rej_zero': 7, 'pair_done': 19, 'pair_launch': 6, 'cand_launch': 19, 'drop_busy': 16, 'abort_proc': 5, 'abort_cand': 6, 'cand_no_pseudo': 4}
+ 51180.01ns INFO     cocotb.soc_frame_mgr               SIM_END_NS 51180
+ 51180.01ns INFO     cocotb.regression                  test_frame_mgr.test_random_model_equiv passed
+ 51180.01ns INFO     cocotb.regression                  ***********************************************************************************************************
+                                                        ** TEST                                               STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ***********************************************************************************************************
+                                                        ** test_frame_mgr.test_reset_alloc_and_starve          PASS         292.00           0.01      19474.36  **
+                                                        ** test_frame_mgr.test_pair_window_display_candidate   PASS         644.00           0.03      23252.39  **
+                                                        ** test_frame_mgr.test_superseded_and_abort            PASS         324.00           0.01      23872.14  **
+                                                        ** test_frame_mgr.test_pseudo_triple_buffer            PASS         396.00           0.02      22608.68  **
+                                                        ** test_frame_mgr.test_rerelease_refcnt_fixed          PASS         548.00           0.02      24185.82  **
+                                                        ** test_frame_mgr.test_rerelease_acquire_stress        PASS         916.00           0.04      24562.74  **
+                                                        ** test_frame_mgr.test_random_model_equiv              PASS       48060.00           1.92      25059.61  **
+                                                        ***********************************************************************************************************
+                                                        ** TESTS=7 PASS=7 FAIL=0 SKIP=0                                   51180.01           2.05      24923.86  **
+                                                        ***********************************************************************************************************
+tests=7 failures=0
+TEST_RESULT P1-04 PASS seed=20261222 cycles=51180 wall_s=2.95 test=p1_frame_mgr

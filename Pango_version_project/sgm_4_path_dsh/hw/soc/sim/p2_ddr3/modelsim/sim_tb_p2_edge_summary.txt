@@ -1,0 +1,41 @@
+# EDGE INIT_DONE at 240681000.0 ps ns
+# 243409000.0 ps WR_DONE addr=00060000 id=e1 len=255 bid=e1 bresp=0
+# CHECK E1_len255_wr_rd_8KB_cross_4KB PASS
+# 245921000.0 ps WR_DONE addr=00050000 id=e2 len=0 bid=e2 bresp=0
+# 246409000.0 ps WR_DONE addr=00052500 id=e2 len=5 bid=e2 bresp=0
+# 246913000.0 ps WR_DONE addr=00050a00 id=e2 len=2 bid=e2 bresp=0
+# 247433000.0 ps WR_DONE addr=00052f00 id=e2 len=7 bid=e2 bresp=0
+# 247969000.0 ps WR_DONE addr=00051400 id=e2 len=4 bid=e2 bresp=0
+# 250649000.0 ps WR_DONE addr=00053900 id=e2 len=1 bid=e2 bresp=0
+# 251153000.0 ps WR_DONE addr=00051e00 id=e2 len=6 bid=e2 bresp=0
+# 251673000.0 ps WR_DONE addr=00050300 id=e2 len=3 bid=e2 bresp=0
+# 252145000.0 ps WR_DONE addr=00052800 id=e2 len=0 bid=e2 bresp=0
+# 252633000.0 ps WR_DONE addr=00050d00 id=e2 len=5 bid=e2 bresp=0
+# 253137000.0 ps WR_DONE addr=00053200 id=e2 len=2 bid=e2 bresp=0
+# 253657000.0 ps WR_DONE addr=00051700 id=e2 len=7 bid=e2 bresp=0
+# 254193000.0 ps WR_DONE addr=00053c00 id=e2 len=4 bid=e2 bresp=0
+# 254681000.0 ps WR_DONE addr=00052100 id=e2 len=1 bid=e2 bresp=0
+# 255185000.0 ps WR_DONE addr=00050600 id=e2 len=6 bid=e2 bresp=0
+# 255705000.0 ps WR_DONE addr=00052b00 id=e2 len=3 bid=e2 bresp=0
+# CHECK A11_rand16_ops PASS
+# 256177000.0 ps WR_DONE addr=00036004 id=e6 len=0 bid=e6 bresp=0
+# OBS E6 unaligned write addr=0x36004 to=0 bid=e6 bresp=0
+# OBS E6 read 0x36000 beat0=31098f2e53d001e1fd98b8581fa33213be6bb4cad8322e8d7afaa144xxxxxxxx beat1=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (mkpat36000=31098f2e53d001e1fd98b8581fa33213be6bb4cad8322e8d7afaa144e48ddb3f mkpat36001=e48ddb3f07545df6a11cd7a9c3274e606defc0db8fb67a922e7efd554801770c)
+# OBS E5 awsize4 AW handshake guard=1 awready=1
+# OBS E5 awsize4 W handshake guard=0 wready=1
+# OBS E5 awsize4 B wait guard=14 bvalid=1 bid=e5 bresp=0
+# OBS E5 awsize4 readback beats=1 to=0 data=31098f2e53d001e1fd98b8581fa33213045b633aa663e5fdc02a1fb462f2966f
+# OBS E3 FIXED burst write addr=00030000 len=3 awburst=00
+# OBS E3 FIXED AW/W guard=4 aw_done=1 w_done=1 (awready=1 wready=1)
+# RESULT E3 FIXED: completed, bid=e3 bresp=0
+# OBS E3 FIXED readback beats=4 to=0 beat0=04ae314ea776ab01c1392df863c1a7b38d88de6a2c53502d4e1bcae4e8224d5f (exp mkpat40000=04ae314ea776ab01c1392df863c1a7b38d88de6a2c53502d4e1bcae4e8224d5f) beat1=e8224d5f0aeac716b4bd79c9d745f380710c6a7b93d4ec323d9f66f55fa798ac
+# OBS E3 WRAP burst write addr=00032000 len=3 awburst=10
+# OBS E3 WRAP AW/W guard=4 aw_done=1 w_done=1 (awready=1 wready=1)
+# RESULT E3 WRAP: completed, bid=e3 bresp=0
+# OBS E3 WRAP readback beats=4 to=0 beat0=04ae314ea776ab01c1392df863c1a7b38d88de6a2c53502d4e1bcae4e8224d5f (exp mkpat40000=04ae314ea776ab01c1392df863c1a7b38d88de6a2c53502d4e1bcae4e8224d5f) beat1=e8224d5f0aeac716b4bd79c9d745f380710c6a7b93d4ec323d9f66f55fa798ac
+# OBS E3 RSVD burst write addr=00034000 len=3 awburst=11
+# OBS E3 RSVD AW/W guard=4 aw_done=1 w_done=1 (awready=1 wready=1)
+# RESULT E3 RSVD: completed, bid=e3 bresp=0
+# OBS E3 RSVD readback beats=4 to=0 beat0=04ae314ea776ab01c1392df863c1a7b38d88de6a2c53502d4e1bcae4e8224d5f (exp mkpat40000=04ae314ea776ab01c1392df863c1a7b38d88de6a2c53502d4e1bcae4e8224d5f) beat1=e8224d5f0aeac716b4bd79c9d745f380710c6a7b93d4ec323d9f66f55fa798ac
+# === EDGE_DONE errors=0 checks=2 at 258441000.0 ps ns ===
+# Errors: 0, Warnings: 72

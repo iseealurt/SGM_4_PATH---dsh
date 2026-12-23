@@ -1,0 +1,11 @@
+{
+  "schema": "soclink/gate_e_status/1",
+  "verified": true,
+  "date": "2026-12-23",
+  "latency_profile": "lat_profile_v1",
+  "latency_ok": true,
+  "functional_ok": true,
+  "scope": "AXI_RAM latency layer (hwsim ddr3_std_sim) matches real DDR3 Ctrler IP (HMIC_S v1.16a) for the measured unloaded BFM classes: read/write x len 0/7/15/255, n=32/32/32/16; excludes concurrent multi-master traffic and illegal requests.",
+  "residuals": ["aw_to_w0 0->1 clk (axi_ram needs AW before WREADY; total last-W->B matches)", "read len=255 r_burst: no mid-burst stall (255 vs baseline median 257 / mean 276.31; within tolerance)"],
+  "evidence": "hw/soc/sim/link/mem_equiv/MEM_EQUIVALENCE.md"
+}

@@ -1,0 +1,157 @@
+=== P1-02 soc_dvp_capture + soc_async_fifo cocotb regression ===
+seed=20261222 default_seed=20261222 cocotb=2.1.0 python=3.12.3
+test_dir=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb/p1_dvp_capture
+rtl_dir=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/rtl
+build_root=/root/sgm_sim/p1/p1_dvp_capture/sim_build
+
+--- [small] build hdl_toplevel=dvp_fifo_top parameters={'WARMUP_FRAMES': 1} (WARMUP_FRAMES=1 small-geometry packing + exceptions) ---
+--- [small] run cocotb test_module=test_dvp_small ---
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 20261222
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_dvp_small.test_warmup_and_packing (1/4)
+                                                            Enable gating, 1 warm-up frame skipped, bit-exact packing, SOF/EOF fields.
+     0.00ns INFO     cocotb.dvp_fifo_top                seed=20261222 WARMUP_FRAMES=1 small build: warmup + packing test
+  1399.00ns INFO     cocotb.dvp_fifo_top                CHECK disabled_no_entries PASS
+  2617.00ns INFO     cocotb.dvp_fifo_top                CHECK warmup_frame_not_captured PASS
+  5127.00ns INFO     cocotb.dvp_fifo_top                CHECK f1_sof_seq1 PASS
+  5127.00ns INFO     cocotb.dvp_fifo_top                CHECK f1_4_beats_bit_exact_golden PASS
+  5127.00ns INFO     cocotb.dvp_fifo_top                CHECK f1_beat_packing_16px_pixel0_lsb PASS
+  5127.00ns INFO     cocotb.dvp_fifo_top                CHECK f1_first_byte_is_rgb565_high_byte PASS
+  5127.00ns INFO     cocotb.dvp_fifo_top                CHECK f2_golden_12_beats_from_200px PASS
+  5729.00ns INFO     cocotb.dvp_fifo_top                CHECK f1_eof_pix64_lines2_beats4_err0 PASS
+  5729.00ns INFO     cocotb.dvp_fifo_top                CHECK f2_sof_seq2 PASS
+ 12043.00ns INFO     cocotb.dvp_fifo_top                CHECK f2_12_beats_bit_exact_golden PASS
+ 13145.00ns INFO     cocotb.dvp_fifo_top                CHECK stream_total_21_entries PASS
+ 13145.00ns INFO     cocotb.dvp_fifo_top                CHECK f2_eof_pix200_lines4_beats12_err0 PASS
+ 13145.00ns INFO     cocotb.dvp_fifo_top                CHECK f2_leftover_8px_not_emitted_but_counted PASS
+ 13145.00ns INFO     cocotb.dvp_fifo_top                CHECK f3_sof_seq3 PASS
+ 13145.00ns INFO     cocotb.dvp_fifo_top                CHECK tags_sequence_sof_data_eof_sof PASS
+ 13145.00ns INFO     cocotb.dvp_fifo_top                ALL 15 CHECKS PASSED
+ 13145.00ns INFO     cocotb.regression                  test_dvp_small.test_warmup_and_packing passed
+ 13145.00ns INFO     cocotb.regression                  running test_dvp_small.test_abnormal_line_lengths (2/4)
+                                                            Short line / long line / missing line / zero-pixel frame (RTL counter semantics).
+ 13145.00ns INFO     cocotb.dvp_fifo_top                seed=20261222 abnormal line lengths: short/long/missing/zero-pixel
+ 14544.00ns INFO     cocotb.dvp_fifo_top                CHECK warmup_frame_not_captured PASS
+ 14544.00ns INFO     cocotb.dvp_fifo_top                CHECK short_golden_5_beats_80px_of_90 PASS
+ 17838.00ns INFO     cocotb.dvp_fifo_top                CHECK short_sof_seq1 PASS
+ 17838.00ns INFO     cocotb.dvp_fifo_top                CHECK short_5_beats_bit_exact_golden PASS
+ 18440.00ns INFO     cocotb.dvp_fifo_top                CHECK short_line_eof_pix90_lines3_beats5_err0 PASS
+ 18440.00ns INFO     cocotb.dvp_fifo_top                CHECK short_sof_seq2 PASS
+ 21282.00ns INFO     cocotb.dvp_fifo_top                CHECK long_5_beats_bit_exact_golden PASS
+ 21884.00ns INFO     cocotb.dvp_fifo_top                CHECK long_line_eof_pix80_lines2_beats5_err0 PASS
+ 21884.00ns INFO     cocotb.dvp_fifo_top                CHECK long_sof_seq3 PASS
+ 24278.00ns INFO     cocotb.dvp_fifo_top                CHECK missing_4_beats_bit_exact_golden PASS
+ 24880.00ns INFO     cocotb.dvp_fifo_top                CHECK missing_line_eof_pix64_lines2_beats4_err0 PASS
+ 24880.00ns INFO     cocotb.dvp_fifo_top                CHECK missing_line_reports_actual_lines_2 PASS
+ 24880.00ns INFO     cocotb.dvp_fifo_top                CHECK missing_sof_seq4 PASS
+ 25982.00ns INFO     cocotb.dvp_fifo_top                CHECK stream_total_23_entries PASS
+ 25982.00ns INFO     cocotb.dvp_fifo_top                CHECK zero_pixel_frame_eof_pix0_lines0_beats0_err0 PASS
+ 25982.00ns INFO     cocotb.dvp_fifo_top                CHECK zero_pixel_sof_seq5 PASS
+ 25982.00ns INFO     cocotb.dvp_fifo_top                CHECK abnormal_frames_err_flags_zero PASS
+ 25982.00ns INFO     cocotb.dvp_fifo_top                ALL 17 CHECKS PASSED
+ 25982.00ns INFO     cocotb.regression                  test_dvp_small.test_abnormal_line_lengths passed
+ 25982.00ns INFO     cocotb.regression                  running test_dvp_small.test_early_vref (3/4)
+                                                            Early vref in the middle of a frame cuts it short (EOF with partial counts), next frame clean.
+ 25982.00ns INFO     cocotb.dvp_fifo_top                seed=20261222 early vref test
+ 27381.00ns INFO     cocotb.dvp_fifo_top                CHECK warmup_frame_not_captured PASS
+ 29163.00ns INFO     cocotb.dvp_fifo_top                CHECK early_sof_seq1 PASS
+ 29163.00ns INFO     cocotb.dvp_fifo_top                CHECK early_partial_2_beats_bit_exact_golden PASS
+ 29765.00ns INFO     cocotb.dvp_fifo_top                CHECK early_vref_eof_pix40_lines1_beats2_err0 PASS
+ 29765.00ns INFO     cocotb.dvp_fifo_top                CHECK early_sof_seq2 PASS
+ 32159.00ns INFO     cocotb.dvp_fifo_top                CHECK post_early_frame_beats_clean_golden PASS
+ 32761.00ns INFO     cocotb.dvp_fifo_top                CHECK frame2_after_early_eof_pix64_lines2_beats4_err0 PASS
+ 32761.00ns INFO     cocotb.dvp_fifo_top                CHECK frame2_sof_seq3 PASS
+ 33863.00ns INFO     cocotb.dvp_fifo_top                CHECK stream_total_13_entries PASS
+ 33863.00ns INFO     cocotb.dvp_fifo_top                CHECK zero_pixel_frame_after_early_vref_eof_0_0_0 PASS
+ 33863.00ns INFO     cocotb.dvp_fifo_top                CHECK final_sof_seq4 PASS
+ 33863.00ns INFO     cocotb.dvp_fifo_top                ALL 11 CHECKS PASSED
+ 33863.00ns INFO     cocotb.regression                  test_dvp_small.test_early_vref passed
+ 33863.00ns INFO     cocotb.regression                  running test_dvp_small.test_fifo_overflow_flag (4/4)
+                                                            FIFO overflow: stop popping -> wfull -> dropped beats set ovf -> EOF flags bit1 (0x02).
+ 33863.00ns INFO     cocotb.dvp_fifo_top                seed=20261222 FIFO overflow test (FIFO depth 32, 60-beat frame)
+ 35262.00ns INFO     cocotb.dvp_fifo_top                CHECK warmup_frame_not_captured PASS
+ 35262.00ns INFO     cocotb.dvp_fifo_top                CHECK overflow_golden_60_beats PASS
+ 69692.00ns INFO     cocotb.dvp_fifo_top                CHECK overflow_seen_wfull PASS
+ 69692.00ns INFO     cocotb.dvp_fifo_top                CHECK overflow_wfull_seen_for_multiple_cycles PASS
+ 69692.00ns INFO     cocotb.dvp_fifo_top                CHECK overflow_sof1 PASS
+ 69692.00ns INFO     cocotb.dvp_fifo_top                CHECK overflow_eof_counts_960_6_60 PASS
+ 69692.00ns INFO     cocotb.dvp_fifo_top                CHECK overflow_err_flag_is_bit1_data53_as_RTL_codes PASS
+ 69692.00ns INFO     cocotb.dvp_fifo_top                CHECK overflow_sof2_seq2 PASS
+ 69692.00ns INFO     cocotb.dvp_fifo_top                CHECK overflow_dropped_at_least_one_beat PASS
+ 69692.00ns INFO     cocotb.dvp_fifo_top                CHECK overflow_at_least_fifo_depth_once PASS
+ 69692.00ns INFO     cocotb.dvp_fifo_top                CHECK overflow_first_31_beats_bit_exact_golden PASS
+ 69692.00ns INFO     cocotb.dvp_fifo_top                CHECK overflow_accepted_beats_are_in_order_subsequence_of_golden PASS
+ 69692.00ns INFO     cocotb.dvp_fifo_top                overflow: full_seen=True wfull_cycles=70 accepted_beats=58 of 60
+ 69692.00ns INFO     cocotb.dvp_fifo_top                ALL 12 CHECKS PASSED
+ 69692.00ns INFO     cocotb.regression                  test_dvp_small.test_fifo_overflow_flag passed
+ 69692.00ns INFO     cocotb.regression                  ***************************************************************************************************
+                                                        ** TEST                                       STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ***************************************************************************************************
+                                                        ** test_dvp_small.test_warmup_and_packing      PASS       13145.00           0.09     152767.55  **
+                                                        ** test_dvp_small.test_abnormal_line_lengths   PASS       12837.00           0.08     155424.12  **
+                                                        ** test_dvp_small.test_early_vref              PASS        7881.00           0.05     165770.68  **
+                                                        ** test_dvp_small.test_fifo_overflow_flag      PASS       35829.00           0.24     150074.31  **
+                                                        ***************************************************************************************************
+                                                        ** TESTS=4 PASS=4 FAIL=0 SKIP=0                           69692.00           0.46     152786.67  **
+                                                        ***************************************************************************************************
+--- [small] test wall time 0.8 s ---
+RESULT [small] test_warmup_and_packing: PASS
+RESULT [small] test_abnormal_line_lengths: PASS
+RESULT [small] test_early_vref: PASS
+RESULT [small] test_fifo_overflow_flag: PASS
+
+--- [full] build hdl_toplevel=dvp_fifo_top parameters={} (default WARMUP_FRAMES=10 + one full 640x480 frame) ---
+--- [full] run cocotb test_module=test_dvp_full ---
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 20261222
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_dvp_full.test_full_frame_640x480_default_warmup10 (1/1)
+     0.00ns INFO     cocotb.dvp_fifo_top                seed=20261222 full frame 640x480, WARMUP_FRAMES=10 (RTL default), FIFO depth 32
+  3911.00ns INFO     cocotb.dvp_fifo_top                CHECK warmup_10_frames_no_entries PASS
+  3911.00ns INFO     cocotb.dvp_fifo_top                10 warm-up vref pulses took 3117 ns, entries=0
+  3911.00ns INFO     cocotb.dvp_fifo_top                CHECK golden_19200_beats_for_307200_px PASS
+8632491.00ns INFO     cocotb.dvp_fifo_top                640x480 body driven in 8628480 ns sim time, 19201 entries so far
+8632491.00ns INFO     cocotb.dvp_fifo_top                CHECK all_19200_beats_arrived_before_next_vref PASS
+8637603.00ns INFO     cocotb.dvp_fifo_top                total entries=19203 after full frame
+8637603.00ns INFO     cocotb.dvp_fifo_top                CHECK stream_total_19203_entries PASS
+8637603.00ns INFO     cocotb.dvp_fifo_top                CHECK entry0_sof_seq10 PASS
+8637603.00ns INFO     cocotb.dvp_fifo_top                CHECK 19200_beats_bit_exact_golden_640x480 PASS
+8637603.00ns INFO     cocotb.dvp_fifo_top                CHECK eof_pix307200_lines480_beats19200_err0 PASS
+8637603.00ns INFO     cocotb.dvp_fifo_top                CHECK eof_tag2 PASS
+8637603.00ns INFO     cocotb.dvp_fifo_top                CHECK trailing_sof_seq11 PASS
+8637603.00ns INFO     cocotb.dvp_fifo_top                CHECK beat0_pixel0_and_pixel15_match_golden PASS
+8637603.00ns INFO     cocotb.dvp_fifo_top                CHECK last_beat_pixel15_is_frame_last_pixel PASS
+8637603.00ns INFO     cocotb.dvp_fifo_top                CHECK line1_pixel0_at_beat40_bits_15_0 PASS
+8637603.00ns INFO     cocotb.dvp_fifo_top                CHECK exactly_19200_tag0_data_entries PASS
+8637603.00ns INFO     cocotb.dvp_fifo_top                CHECK tag_counts_sof2_data19200_eof1 PASS
+8637603.00ns INFO     cocotb.dvp_fifo_top                ALL 14 CHECKS PASSED
+8637603.00ns INFO     cocotb.regression                  test_dvp_full.test_full_frame_640x480_default_warmup10 passed
+8637603.00ns INFO     cocotb.regression                  ****************************************************************************************************************
+                                                        ** TEST                                                    STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ****************************************************************************************************************
+                                                        ** test_dvp_full.test_full_frame_640x480_default_warmup10   PASS     8637603.00          60.99     141621.80  **
+                                                        ****************************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                                      8637603.00          60.99     141620.81  **
+                                                        ****************************************************************************************************************
+--- [full] test wall time 65.0 s ---
+RESULT [full] test_full_frame_640x480_default_warmup10: PASS
+
+=== P1-02 summary ===
+  small  test_warmup_and_packing                          PASS
+  small  test_abnormal_line_lengths                       PASS
+  small  test_early_vref                                  PASS
+  small  test_fifo_overflow_flag                          PASS
+  full   test_full_frame_640x480_default_warmup10         PASS
+  testcases=5 passed=5 sim_ns=8707295
+TEST_RESULT P1-02 PASS seed=20261222 cycles=8707295 wall_s=66.01 test=p1_dvp_capture

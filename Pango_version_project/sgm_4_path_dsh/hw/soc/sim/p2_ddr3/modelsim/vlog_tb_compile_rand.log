@@ -1,0 +1,9 @@
+Model Technology ModelSim SE-64 vlog 2020.4 Compiler 2020.10 Oct 13 2020
+Start time: 17:58:55 on Dec 22,2026
+vlog -sv -work work "+define+IPS_DDR_SPEEDUP_SIM" "+define+RTL_SIM" "+define+den4096Mb" "+define+x16" "+define+sg187E" "+incdir+../../../ddr3_std" tb_p2_ddr3_rand.sv -l vlog_tb_rand.log 
+-- Compiling module tb_p2_ddr3
+
+Top level modules:
+	tb_p2_ddr3
+End time: 17:58:55 on Dec 22,2026, Elapsed time: 0:00:00
+Errors: 0, Warnings: 0

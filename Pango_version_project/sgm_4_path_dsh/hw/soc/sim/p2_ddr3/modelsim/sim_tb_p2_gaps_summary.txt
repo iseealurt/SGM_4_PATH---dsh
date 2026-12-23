@@ -1,0 +1,90 @@
+# MON 2036000.0 ps ns: pll_lock rises
+# MON 2036000.0 ps ns: phy_pll_lock rises
+# MON 2036000.0 ps ns: gpll_lock rises
+# MON 10137000.0 ps ns: ddrphy_cpd_lock rises
+# MONP 10302000.0 ps ns: first posedge mem_ck
+# MONP 12401000.0 ps ns: mem_rst_n rises
+# MONP 17535000.0 ps ns: mem_cke rises
+# MON 240681000.0 ps ns: ddr_init_done rises
+# GAPS INIT_DONE at 240681000.0 ps ns
+# CHECK A2_extra_len4 PASS
+# CHECK A2_extra_len8 PASS
+# CHECK A2_extra_len16 PASS
+# CHECK A2_extra_len32 PASS
+# CHECK A2_extra_len64 PASS
+# CHECK A2_extra_len128 PASS
+# CHECK A6_strb_byte5 PASS
+# CHECK A6_strb_byte31 PASS
+# CHECK A6_strb_randmask PASS
+# CHECK A6_burst_strb_0F0F0F0F PASS
+# NOTE GA7 AW1 handshake guard=1
+# NOTE GA7 AW2 handshake guard=0
+# NOTE GA7 W1 handshake guard=1
+# NOTE GA7 W2 handshake guard=0
+# NOTE GA8 after 20 cycles bready=0: bvalid=1 bid=71 bresp=0
+# NOTE GA7/8 B[0] bid=71 bresp=0 guard=1
+# NOTE GA7/8 B[1] bid=72 bresp=0 guard=2
+# CHECK A7_multi_aw_then_w_order PASS bids=71,72
+# CHECK A7_multi_aw_data0 PASS
+# CHECK A7_multi_aw_data1 PASS
+# CHECK A9_four_outstanding_len0 PASS
+# CHECK A10_same_id_2_outstanding_in_order PASS
+# CHECK A9_random_rready_backpressure PASS
+# CHECK A10_special_id_00 PASS
+# CHECK A10_special_id_01 PASS
+# CHECK A10_special_id_7f PASS
+# CHECK A10_special_id_ff PASS
+# PERF A14 AWLEN15 write16beats: 248 ns (2064 MB/s payload)
+# PERF A14 ARLEN15 read16beats: 480 ns (1066 MB/s payload)
+# CHECK A14_awlen15_arlen15_data PASS
+# PERF A14 AWLEN255 write256beats: 2576 ns (3180 MB/s payload)
+# PERF A14 ARLEN255 read256beats: 2384 ns (3436 MB/s payload)
+# CHECK A14_awlen255_arlen255_data PASS
+# PERF A14 single-beat read latency (AR hs -> first R hs): 304 ns = 38 core_clk cycles; data_ok=1
+# CHECK A14_single_read_data PASS
+# CHECK A13_lowest_addr_0 PASS
+# OBS A13_top_cross_write to=0 bid=b5 bresp=0
+# OBS A13_after_cross top_beat=045ea6c6a661d8b9c028537062f0d52b8cbb4fe22f43c1a5490a781cebd2f2d7 (exp mkpat(61000)=045ea6c6a661d8b9c028537062f0d52b8cbb4fe22f43c1a5490a781cebd2f2d7)
+# OBS A13_after_cross addr0_beat=ebd2f2d715e5748eb7adef41d6746138703c9bf392c71daa3c8f946d5f560e24 (old=2622950a40f50fcde2bd81840d44387faf0cb236c9d734e96b9faea095a6211b; wrap_expect mkpat(61001)=ebd2f2d715e5748eb7adef41d6746138703c9bf392c71daa3c8f946d5f560e24)
+# CHECK A13_top_cross_wrapped_to_zero (addr0 changed; observed wrap)
+# NOTE A12 reset asserted 1000ns; releasing at 265393000.0 ps (ddr_init_done=0)
+# NOTE A12 after reset: ddr_init_done_low_seen=1 guard=0
+# MON 267220000.0 ps ns: pll_lock rises
+# MON 267220000.0 ps ns: phy_pll_lock rises
+# MON 267220000.0 ps ns: gpll_lock rises
+# MON 275321000.0 ps ns: ddrphy_cpd_lock rises
+# MONP 277585000.0 ps ns: mem_rst_n rises
+# MONP 282719000.0 ps ns: mem_cke rises
+# MON 505865000.0 ps ns: ddr_init_done rises
+# MONP REINIT ddr_init_done rises at 505873000.0 ps (guard=29837 val=1)
+# CHECK A12_reset_reinit_rw PASS
+# OBS A3_arburst_00: to=0 beats=4 mism=1 rresp=0 rid=b7
+# OBS A3_arburst_10: to=0 beats=4 mism=1 rresp=0 rid=b7
+# OBS A3_arburst_11: to=0 beats=4 mism=1 rresp=0 rid=b7
+# OBS A4 awsize=0 AW handshake guard=1
+# OBS A4 awsize=0 W handshake guard=0
+# OBS A4 awsize=0 B guard=14 bvalid=1 bid=b8 bresp=0
+# OBS A4 awsize=1 AW handshake guard=1
+# OBS A4 awsize=1 W handshake guard=0
+# OBS A4 awsize=1 B guard=13 bvalid=1 bid=b8 bresp=0
+# OBS A4 awsize=2 AW handshake guard=1
+# OBS A4 awsize=2 W handshake guard=0
+# OBS A4 awsize=2 B guard=13 bvalid=1 bid=b8 bresp=0
+# OBS A4 awsize=3 AW handshake guard=1
+# OBS A4 awsize=3 W handshake guard=0
+# OBS A4 awsize=3 B guard=13 bvalid=1 bid=b8 bresp=0
+# OBS A4 awsize=4 AW handshake guard=1
+# OBS A4 awsize=4 W handshake guard=0
+# OBS A4 awsize=4 B guard=13 bvalid=1 bid=b8 bresp=0
+# OBS A4 arsize=0 AR handshake guard=1
+# OBS A4 arsize=0 R beat: rresp=0 rid=b9 rlast=1 data=5510aafdf7db2cb411e3a76fb3aad926d27d53997c05ca509ecc4c0b3894c607
+# OBS A4 arsize=1 AR handshake guard=1
+# OBS A4 arsize=1 R beat: rresp=0 rid=b9 rlast=1 data=5510aafdf7db2cb411e3a76fb3aad926d27d53997c05ca509ecc4c0b3894c514
+# OBS A4 arsize=2 AR handshake guard=1
+# OBS A4 arsize=2 R beat: rresp=0 rid=b9 rlast=1 data=5510aafdf7db2cb411e3a76fb3aad926d27d53997c05ca509ecc4c0b883b1165
+# OBS A4 arsize=3 AR handshake guard=1
+# OBS A4 arsize=3 R beat: rresp=0 rid=b9 rlast=1 data=5510aafdf7db2cb411e3a76fb3aad926d27d53997c05ca50ddf42ab37fbcad6a
+# OBS A4 arsize=4 AR handshake guard=1
+# OBS A4 arsize=4 R beat: rresp=0 rid=b9 rlast=1 data=5510aafdf7db2cb411e3a76fb3aad926c4994a1666a1ccc9816846802330f97b
+# === GAPS_DONE errors=0 checks=24 at 510137000.0 ps ns ===
+# Errors: 0, Warnings: 72

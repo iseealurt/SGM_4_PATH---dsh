@@ -1,0 +1,37 @@
+{
+  "timestamp_utc": "2026-12-22T06:00:59Z",
+  "inventory": {
+    "vp_files": 88,
+    "vp_with_pragma_protect": 88,
+    "plaintext_v_files": 5,
+    "other_files": 1
+  },
+  "results": {
+    "icarus": {
+      "backend": "icarus",
+      "build_ok": false,
+      "build_seconds": 1.6705987453460693,
+      "reason": "ENCRYPTED_IP",
+      "build_log": "/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/reports/p2_s0/s0_icarus_build.log",
+      "sim_log": "/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/reports/p2_s0/s0_icarus_sim.log",
+      "runner_log": "/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/reports/p2_s0/s0_icarus_runner.log",
+      "results_xml": "/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/reports/p2_s0/s0_icarus_results.xml",
+      "tests": {},
+      "build_dir": "/root/sgm_sim/p2_ddr3/icarus_build",
+      "error": "RuntimeError: Command failed with return code: 2"
+    },
+    "verilator": {
+      "backend": "verilator",
+      "build_ok": false,
+      "build_seconds": 1.9422314167022705,
+      "reason": "ENCRYPTED_IP",
+      "build_log": "/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/reports/p2_s0/s0_verilator_build.log",
+      "sim_log": "/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/reports/p2_s0/s0_verilator_sim.log",
+      "runner_log": "/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/reports/p2_s0/s0_verilator_runner.log",
+      "results_xml": "/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/reports/p2_s0/s0_verilator_results.xml",
+      "tests": {},
+      "build_dir": "/root/sgm_sim/p2_ddr3/verilator_build",
+      "error": "RuntimeError: Command failed with return code: 1"
+    }
+  }
+}

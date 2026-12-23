@@ -1,0 +1,1 @@
+/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb/p0_smoke/p0_smoke_dut.sv:303: sorry: constant selects in always_* processes are not currently supported (all bits will be included).

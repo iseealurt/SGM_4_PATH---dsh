@@ -1,0 +1,87 @@
+Model Technology ModelSim SE-64 vlog 2020.4 Compiler 2020.10 Oct 13 2020
+Start time: 14:40:04 on Dec 22,2026
+vlog -sv -work work -mfcu -incr -suppress 2902 -f sim_file_list_local.f -y D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation "+libext+.v" "+incdir+../../example_design/bench/mem/" -l vlog_local.log 
+-- Compiling module ddr3_test_top_tb
+-- Compiling module ddr3
+-- Scanning library directory 'D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation'
+-- Scanning library directory 'D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation'
+-- Compiling package ddr3_test_top_tb_v_unit
+-- Compiling module test_ddr
+-- Compiling module axi_bist_top_v1_0
+-- Compiling module test_main_ctrl_v1_0
+-- Compiling module test_rd_ctrl_v1_0
+-- Compiling module test_wr_ctrl_v1_0
+-- Compiling module prbs15_64bit_v1_0
+-- Compiling module prbs31_128bit_v1_0
+-- Compiling module ips2t_drm_fifo
+-- Compiling module ipm2l_fifo_ctrl
+-- Compiling module ipm2l_fifo_data_fifo
+-- Compiling module ipm2l_sdpram_data_fifo
+-- Compiling module axi_bist_data_align
+-- Compiling module ips2t_data_fifo
+-- Compiling module ips2l_clk_gen_32bit
+-- Compiling module ips2l_cmd_parser_32bit
+-- Compiling module ips2l_seu_rs232_intf
+-- Compiling module ips2l_seu_uart_rx
+-- Compiling module ips2l_seu_uart_tx
+-- Compiling module ips2l_uart_ctrl_32bit
+-- Compiling module ips2l_uart_ctrl_top_32bit
+-- Compiling module ips2l_ver_ctrl_32bit
+-- Compiling module state_group_mux_v1_0
+-- Compiling module uart_rd_lock
+-- Compiling module adc_ctrl
+-- Compiling module apb_master
+-- Compiling module ips2l_rst_sync_v1_3
+-- Compiling module ips2l_ddrphy_gpll_v1_3
+-- Compiling module ips2l_ddrphy_ppll_v1_0
+-- Compiling module ddr3_std
+-- Compiling module ddr3_std_ddrphy_top
+-- Compiling module GTP_DRM36K_E1
+-- Compiling module GTP_GRS
+-- Compiling module GTP_PPLL
+-- Compiling module GTP_GPLL
+-- Compiling module GTP_DLL_E2
+-- Compiling module GTP_OSERDES_E2
+-- Compiling module GTP_IODELAY_E2
+-- Compiling module GTP_ISERDES_E2
+-- Compiling module GTP_IOCLKDIV_E3
+-- Compiling module GTP_CLKPD
+-- Compiling module GTP_LUT6
+-- Compiling module GTP_LUT5
+-- Compiling UDP INT_LUTMUX4_UDP
+-- Compiling module GTP_MUX2LUT6
+-- Compiling module GTP_INBUFDS
+-- Compiling UDP INT_LUTMUX2_UDP
+-- Compiling module GTP_IOBUF
+-- Compiling module GTP_IOBUFCO
+-- Compiling module GTP_OUTBUFT
+-- Compiling module GTP_OUTBUFTCO
+-- Compiling module GTP_CLKBUFR
+-- Compiling module GTP_CLKBUFG
+-- Compiling module GTP_CLKBUFM
+-- Compiling module GTP_DDC_E2
+-- Compiling module GTP_ADC_E2
+-- Compiling module GTP_MONITOR_E1
+-- Compiling module GTP_ADC_E4
+-- Compiling module GTP_SENSOR_E2
+-- Compiling module GTP_DDC_E3
+
+Referenced (but uncompiled) modules or primitives:
+	dll_e2_ddrphy_dll_fsm_hp
+	oserdes_e2_iolhp_ol
+	iserdes_e2_iolhp_il_clkgen
+	iserdes_e2_iolhp_il_srce
+	iserdes_e2_iolhp_il_data
+	iserdes_e2_iolhp_il_gearctrl
+	iserdes_e2_iolhp_il_gear
+	GTP_MONITOR_E1_DFT
+	adc_e4_logic_top
+	adc_e4_analog_top
+	sensor_top
+
+Top level modules:
+	ddr3_test_top_tb
+	GTP_LUT6
+	GTP_MUX2LUT6
+End time: 14:40:15 on Dec 22,2026, Elapsed time: 0:00:11
+Errors: 0, Warnings: 0

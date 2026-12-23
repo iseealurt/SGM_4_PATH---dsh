@@ -1,0 +1,3 @@
+INFO good frame: bursts=2400 wbeats=19200 last_addr=00595f00
+TB_CAM_DMA_PASS (good=3 bad=3 starve=1 bursts=12013 wbeats=96104 alloc_req=7)
+tb_cam_dma.sv:195: $finish called at 1980852000 (1ps)

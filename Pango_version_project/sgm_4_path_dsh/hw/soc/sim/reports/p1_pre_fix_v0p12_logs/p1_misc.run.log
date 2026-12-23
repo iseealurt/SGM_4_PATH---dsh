@@ -1,0 +1,410 @@
+# P1-09 p1_misc run: seed=1
+# cwd=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb
+# cmd=/usr/bin/python3 /mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb/p1_misc/run.py --seed 1
+# build_root=/root/sgm_sim/p1/p1_misc/sim_build
+=== SUITE fifo_w16_a10 top=soc_async_fifo params={'WIDTH': 16, 'ADDR_BITS': 10} module=test_fifo seed=1
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_fifo.test_fifo_random_10k_order (1/4)
+CHECK fifo_w16_a10.reset_flags_after_init PASS
+CHECK fifo_w16_a10.random_10k_completed PASS
+CHECK fifo_w16_a10.random_10k_order_scoreboard PASS
+CHECK fifo_w16_a10.random_10k_flags_after_drain PASS
+CHECK fifo_w16_a10.random_10k_backpressure_exercised PASS
+SIM_NS 185788
+185788.00ns INFO     cocotb.regression                  test_fifo.test_fifo_random_10k_order passed
+185788.00ns INFO     cocotb.regression                  running test_fifo.test_fifo_full_backpressure_and_thresholds (2/4)
+CHECK fifo_w16_a10.reset_flags_wfull0_rempty1 PASS
+CHECK fifo_w16_a10.full_threshold_exact_depth_1024 PASS
+CHECK fifo_w16_a10.full_holds_and_rejects_writes PASS
+CHECK fifo_w16_a10.rempty_deasserts_after_write_sync PASS
+CHECK fifo_w16_a10.full_to_empty_read_order PASS
+CHECK fifo_w16_a10.empty_threshold_after_last_pop PASS
+CHECK fifo_w16_a10.empty_holds_ignores_rpop PASS
+CHECK fifo_w16_a10.empty_rdata_holds PASS
+CHECK fifo_w16_a10.wfull_deasserts_after_read_sync PASS
+CHECK fifo_w16_a10.fresh_data_after_full_empty_cycles PASS
+SIM_NS 208755
+208755.00ns INFO     cocotb.regression                  test_fifo.test_fifo_full_backpressure_and_thresholds passed
+208755.00ns INFO     cocotb.regression                  running test_fifo.test_fifo_empty_backpressure (3/4)
+CHECK fifo_w16_a10.empty_ignores_rpop PASS
+CHECK fifo_w16_a10.empty_read_attempts_never_consume PASS
+CHECK fifo_w16_a10.empty_flag_returns_after_last_item PASS
+SIM_NS 209252
+209252.00ns INFO     cocotb.regression                  test_fifo.test_fifo_empty_backpressure passed
+209252.00ns INFO     cocotb.regression                  running test_fifo.test_fifo_async_reset (4/4)
+CHECK fifo_w16_a10.pre_reset_data_visible PASS
+CHECK fifo_w16_a10.pre_reset_pointers_mid_range PASS
+CHECK fifo_w16_a10.wrst_async_clears_write_domain PASS
+CHECK fifo_w16_a10.rrst_async_clears_read_domain PASS
+CHECK fifo_w16_a10.reset_held_outputs_stay_reset PASS
+CHECK fifo_w16_a10.flags_zero_after_reset_release PASS
+CHECK fifo_w16_a10.post_reset_fresh_order PASS
+SIM_NS 213697
+213697.00ns INFO     cocotb.regression                  test_fifo.test_fifo_async_reset passed
+213697.00ns INFO     cocotb.regression                  **************************************************************************************************************
+                                                        ** TEST                                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************************************
+                                                        ** test_fifo.test_fifo_random_10k_order                   PASS      185788.00           2.26      82193.06  **
+                                                        ** test_fifo.test_fifo_full_backpressure_and_thresholds   PASS       22967.00           0.21     107685.39  **
+                                                        ** test_fifo.test_fifo_empty_backpressure                 PASS         497.00           0.01      80882.01  **
+                                                        ** test_fifo.test_fifo_async_reset                        PASS        4445.00           0.04     110927.19  **
+                                                        **************************************************************************************************************
+                                                        ** TESTS=4 PASS=4 FAIL=0 SKIP=0                                     213697.00           2.52      84738.78  **
+                                                        **************************************************************************************************************
+SUITE_RESULT fifo_w16_a10 PASS testcases=4 failed=[] results_xml=/root/sgm_sim/p1/p1_misc/sim_build/fifo_w16_a10/results.xml
+=== SUITE fifo_w8_a3 top=soc_async_fifo params={'WIDTH': 8, 'ADDR_BITS': 3} module=test_fifo seed=1
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_fifo.test_fifo_random_10k_order (1/4)
+CHECK fifo_w8_a3.reset_flags_after_init PASS
+CHECK fifo_w8_a3.random_10k_completed PASS
+CHECK fifo_w8_a3.random_10k_order_scoreboard PASS
+CHECK fifo_w8_a3.random_10k_flags_after_drain PASS
+CHECK fifo_w8_a3.random_10k_backpressure_exercised PASS
+SIM_NS 174028
+174028.00ns INFO     cocotb.regression                  test_fifo.test_fifo_random_10k_order passed
+174028.00ns INFO     cocotb.regression                  running test_fifo.test_fifo_full_backpressure_and_thresholds (2/4)
+CHECK fifo_w8_a3.reset_flags_wfull0_rempty1 PASS
+CHECK fifo_w8_a3.full_threshold_exact_depth_8 PASS
+CHECK fifo_w8_a3.full_holds_and_rejects_writes PASS
+CHECK fifo_w8_a3.rempty_deasserts_after_write_sync PASS
+CHECK fifo_w8_a3.full_to_empty_read_order PASS
+CHECK fifo_w8_a3.empty_threshold_after_last_pop PASS
+CHECK fifo_w8_a3.empty_holds_ignores_rpop PASS
+CHECK fifo_w8_a3.empty_rdata_holds PASS
+CHECK fifo_w8_a3.wfull_deasserts_after_read_sync PASS
+CHECK fifo_w8_a3.fresh_data_after_full_empty_cycles PASS
+SIM_NS 174651
+174651.00ns INFO     cocotb.regression                  test_fifo.test_fifo_full_backpressure_and_thresholds passed
+174651.00ns INFO     cocotb.regression                  running test_fifo.test_fifo_empty_backpressure (3/4)
+CHECK fifo_w8_a3.empty_ignores_rpop PASS
+CHECK fifo_w8_a3.empty_read_attempts_never_consume PASS
+CHECK fifo_w8_a3.empty_flag_returns_after_last_item PASS
+SIM_NS 175148
+175148.00ns INFO     cocotb.regression                  test_fifo.test_fifo_empty_backpressure passed
+175148.00ns INFO     cocotb.regression                  running test_fifo.test_fifo_async_reset (4/4)
+CHECK fifo_w8_a3.pre_reset_data_visible PASS
+CHECK fifo_w8_a3.pre_reset_pointers_mid_range PASS
+CHECK fifo_w8_a3.wrst_async_clears_write_domain PASS
+CHECK fifo_w8_a3.rrst_async_clears_read_domain PASS
+CHECK fifo_w8_a3.reset_held_outputs_stay_reset PASS
+CHECK fifo_w8_a3.flags_zero_after_reset_release PASS
+CHECK fifo_w8_a3.post_reset_fresh_order PASS
+SIM_NS 175519
+175519.00ns INFO     cocotb.regression                  test_fifo.test_fifo_async_reset passed
+175519.00ns INFO     cocotb.regression                  **************************************************************************************************************
+                                                        ** TEST                                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************************************
+                                                        ** test_fifo.test_fifo_random_10k_order                   PASS      174028.00           2.21      78733.20  **
+                                                        ** test_fifo.test_fifo_full_backpressure_and_thresholds   PASS         623.00           0.01      49892.33  **
+                                                        ** test_fifo.test_fifo_empty_backpressure                 PASS         497.00           0.01      66815.88  **
+                                                        ** test_fifo.test_fifo_async_reset                        PASS         371.00           0.01      63490.65  **
+                                                        **************************************************************************************************************
+                                                        ** TESTS=4 PASS=4 FAIL=0 SKIP=0                                     175519.00           2.24      78388.33  **
+                                                        **************************************************************************************************************
+SUITE_RESULT fifo_w8_a3 PASS testcases=4 failed=[] results_xml=/root/sgm_sim/p1/p1_misc/sim_build/fifo_w8_a3/results.xml
+=== SUITE fifo_w32_a5 top=soc_async_fifo params={'WIDTH': 32, 'ADDR_BITS': 5} module=test_fifo seed=1
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_fifo.test_fifo_random_10k_order (1/4)
+CHECK fifo_w32_a5.reset_flags_after_init PASS
+CHECK fifo_w32_a5.random_10k_completed PASS
+CHECK fifo_w32_a5.random_10k_order_scoreboard PASS
+CHECK fifo_w32_a5.random_10k_flags_after_drain PASS
+CHECK fifo_w32_a5.random_10k_backpressure_exercised PASS
+SIM_NS 172908
+172908.00ns INFO     cocotb.regression                  test_fifo.test_fifo_random_10k_order passed
+172908.00ns INFO     cocotb.regression                  running test_fifo.test_fifo_full_backpressure_and_thresholds (2/4)
+CHECK fifo_w32_a5.reset_flags_wfull0_rempty1 PASS
+CHECK fifo_w32_a5.full_threshold_exact_depth_32 PASS
+CHECK fifo_w32_a5.full_holds_and_rejects_writes PASS
+CHECK fifo_w32_a5.rempty_deasserts_after_write_sync PASS
+CHECK fifo_w32_a5.full_to_empty_read_order PASS
+CHECK fifo_w32_a5.empty_threshold_after_last_pop PASS
+CHECK fifo_w32_a5.empty_holds_ignores_rpop PASS
+CHECK fifo_w32_a5.empty_rdata_holds PASS
+CHECK fifo_w32_a5.wfull_deasserts_after_read_sync PASS
+CHECK fifo_w32_a5.fresh_data_after_full_empty_cycles PASS
+SIM_NS 174049
+174049.00ns INFO     cocotb.regression                  test_fifo.test_fifo_full_backpressure_and_thresholds passed
+174049.00ns INFO     cocotb.regression                  running test_fifo.test_fifo_empty_backpressure (3/4)
+CHECK fifo_w32_a5.empty_ignores_rpop PASS
+CHECK fifo_w32_a5.empty_read_attempts_never_consume PASS
+CHECK fifo_w32_a5.empty_flag_returns_after_last_item PASS
+SIM_NS 174546
+174546.00ns INFO     cocotb.regression                  test_fifo.test_fifo_empty_backpressure passed
+174546.00ns INFO     cocotb.regression                  running test_fifo.test_fifo_async_reset (4/4)
+CHECK fifo_w32_a5.pre_reset_data_visible PASS
+CHECK fifo_w32_a5.pre_reset_pointers_mid_range PASS
+CHECK fifo_w32_a5.wrst_async_clears_write_domain PASS
+CHECK fifo_w32_a5.rrst_async_clears_read_domain PASS
+CHECK fifo_w32_a5.reset_held_outputs_stay_reset PASS
+CHECK fifo_w32_a5.flags_zero_after_reset_release PASS
+CHECK fifo_w32_a5.post_reset_fresh_order PASS
+SIM_NS 175029
+175029.00ns INFO     cocotb.regression                  test_fifo.test_fifo_async_reset passed
+175029.00ns INFO     cocotb.regression                  **************************************************************************************************************
+                                                        ** TEST                                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************************************
+                                                        ** test_fifo.test_fifo_random_10k_order                   PASS      172908.00           2.23      77622.37  **
+                                                        ** test_fifo.test_fifo_full_backpressure_and_thresholds   PASS        1141.00           0.01     133997.87  **
+                                                        ** test_fifo.test_fifo_empty_backpressure                 PASS         497.00           0.00     103608.23  **
+                                                        ** test_fifo.test_fifo_async_reset                        PASS         483.00           0.01      88302.79  **
+                                                        **************************************************************************************************************
+                                                        ** TESTS=4 PASS=4 FAIL=0 SKIP=0                                     175029.00           2.25      77858.58  **
+                                                        **************************************************************************************************************
+SUITE_RESULT fifo_w32_a5 PASS testcases=4 failed=[] results_xml=/root/sgm_sim/p1/p1_misc/sim_build/fifo_w32_a5/results.xml
+=== SUITE event_n1 top=soc_event_sync params={'N': 1} module=test_event_sync seed=1
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_event_sync.test_event_sync_back_to_back (1/3)
+                                                            Minimum-spacing (back-to-back) pulses on every lane, exact count.
+CHECK event_n1.idle_no_spurious_pulse PASS
+CHECK event_n1.back_to_back_source_count PASS
+CHECK event_n1.back_to_back_dst_count_exact_no_loss_no_dup PASS
+CHECK event_n1.back_to_back_pulse_one_dst_cycle PASS
+CHECK event_n1.back_to_back_total_pulses PASS
+SIM_NS 4711
+  4711.00ns INFO     cocotb.regression                  test_event_sync.test_event_sync_back_to_back passed
+  4711.00ns INFO     cocotb.regression                  running test_event_sync.test_event_sync_random_gaps (2/3)
+                                                            Random inter-event gaps (including minimum gap bursts), exact per-lane count.
+CHECK event_n1.random_gaps_source_count PASS
+CHECK event_n1.random_gaps_dst_count_exact_no_loss_no_dup PASS
+CHECK event_n1.random_gaps_pulse_one_dst_cycle PASS
+CHECK event_n1.random_gaps_total_pulses PASS
+SIM_NS 40194
+ 40194.00ns INFO     cocotb.regression                  test_event_sync.test_event_sync_random_gaps passed
+ 40194.00ns INFO     cocotb.regression                  running test_event_sync.test_event_sync_reset_and_resume (3/3)
+                                                            Async reset clears toggle + synchroniser (no phantom pulse); events resume.
+CHECK event_n1.pre_reset_phase_count_exact PASS
+CHECK event_n1.odd_events_toggle_state_all_ones PASS
+CHECK event_n1.async_reset_clears_toggle_and_sync PASS
+CHECK event_n1.reset_holds_zeros PASS
+CHECK event_n1.no_phantom_pulse_after_reset PASS
+CHECK event_n1.post_reset_events_count_exact_no_loss_no_dup PASS
+SIM_NS 43575
+ 43575.00ns INFO     cocotb.regression                  test_event_sync.test_event_sync_reset_and_resume passed
+ 43575.00ns INFO     cocotb.regression                  **********************************************************************************************************
+                                                        ** TEST                                              STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **********************************************************************************************************
+                                                        ** test_event_sync.test_event_sync_back_to_back       PASS        4711.00           0.04     128789.92  **
+                                                        ** test_event_sync.test_event_sync_random_gaps        PASS       35483.00           0.31     112769.02  **
+                                                        ** test_event_sync.test_event_sync_reset_and_resume   PASS        3381.00           0.03     133491.16  **
+                                                        **********************************************************************************************************
+                                                        ** TESTS=3 PASS=3 FAIL=0 SKIP=0                                  43575.00           0.38     115228.02  **
+                                                        **********************************************************************************************************
+SUITE_RESULT event_n1 PASS testcases=3 failed=[] results_xml=/root/sgm_sim/p1/p1_misc/sim_build/event_n1/results.xml
+=== SUITE event_n8 top=soc_event_sync params={'N': 8} module=test_event_sync seed=1
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_event_sync.test_event_sync_back_to_back (1/3)
+                                                            Minimum-spacing (back-to-back) pulses on every lane, exact count.
+CHECK event_n8.idle_no_spurious_pulse PASS
+CHECK event_n8.back_to_back_source_count PASS
+CHECK event_n8.back_to_back_dst_count_exact_no_loss_no_dup PASS
+CHECK event_n8.back_to_back_pulse_one_dst_cycle PASS
+CHECK event_n8.back_to_back_total_pulses PASS
+SIM_NS 4711
+  4711.00ns INFO     cocotb.regression                  test_event_sync.test_event_sync_back_to_back passed
+  4711.00ns INFO     cocotb.regression                  running test_event_sync.test_event_sync_random_gaps (2/3)
+                                                            Random inter-event gaps (including minimum gap bursts), exact per-lane count.
+CHECK event_n8.random_gaps_source_count PASS
+CHECK event_n8.random_gaps_dst_count_exact_no_loss_no_dup PASS
+CHECK event_n8.random_gaps_pulse_one_dst_cycle PASS
+CHECK event_n8.random_gaps_total_pulses PASS
+SIM_NS 42056
+ 42056.00ns INFO     cocotb.regression                  test_event_sync.test_event_sync_random_gaps passed
+ 42056.00ns INFO     cocotb.regression                  running test_event_sync.test_event_sync_reset_and_resume (3/3)
+                                                            Async reset clears toggle + synchroniser (no phantom pulse); events resume.
+CHECK event_n8.pre_reset_phase_count_exact PASS
+CHECK event_n8.odd_events_toggle_state_all_ones PASS
+CHECK event_n8.async_reset_clears_toggle_and_sync PASS
+CHECK event_n8.reset_holds_zeros PASS
+CHECK event_n8.no_phantom_pulse_after_reset PASS
+CHECK event_n8.post_reset_events_count_exact_no_loss_no_dup PASS
+SIM_NS 45563
+ 45563.00ns INFO     cocotb.regression                  test_event_sync.test_event_sync_reset_and_resume passed
+ 45563.00ns INFO     cocotb.regression                  **********************************************************************************************************
+                                                        ** TEST                                              STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **********************************************************************************************************
+                                                        ** test_event_sync.test_event_sync_back_to_back       PASS        4711.00           0.04     106910.69  **
+                                                        ** test_event_sync.test_event_sync_random_gaps        PASS       37345.00           0.37     101684.13  **
+                                                        ** test_event_sync.test_event_sync_reset_and_resume   PASS        3507.00           0.03     126345.52  **
+                                                        **********************************************************************************************************
+                                                        ** TESTS=3 PASS=3 FAIL=0 SKIP=0                                  45563.00           0.44     103474.16  **
+                                                        **********************************************************************************************************
+SUITE_RESULT event_n8 PASS testcases=3 failed=[] results_xml=/root/sgm_sim/p1/p1_misc/sim_build/event_n8/results.xml
+=== SUITE reset_sync top=soc_reset_sync params={} module=test_reset_sync seed=1
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_reset_sync.test_reset_sync_async_assert_sync_release (1/1)
+CHECK reset_sync.initial_reset_output_low PASS
+CHECK reset_sync.release_between_edges_keeps_reset PASS
+CHECK reset_sync.first_clk_edge_after_release_stays_reset PASS
+CHECK reset_sync.second_clk_edge_after_release_releases PASS
+CHECK reset_sync.async_assert_immediate PASS
+CHECK reset_sync.held_reset_output_stays_low PASS
+CHECK reset_sync.randomized_phase_sweep_direct_checks PASS
+CHECK reset_sync.assert_transitions_match_arst_fall_times PASS
+CHECK reset_sync.every_rise_on_clk_edge_no_glitch PASS
+CHECK reset_sync.deassert_on_second_clk_edge_golden_model PASS
+CHECK reset_sync.change_times_only_at_async_assert_or_posedge PASS
+SIM_NS 1531
+  1531.20ns INFO     cocotb.regression                  test_reset_sync.test_reset_sync_async_assert_sync_release passed
+  1531.20ns INFO     cocotb.regression                  *******************************************************************************************************************
+                                                        ** TEST                                                       STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *******************************************************************************************************************
+                                                        ** test_reset_sync.test_reset_sync_async_assert_sync_release   PASS        1531.20           0.01     150066.34  **
+                                                        *******************************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                                            1531.20           0.01     141147.51  **
+                                                        *******************************************************************************************************************
+SUITE_RESULT reset_sync PASS testcases=1 failed=[] results_xml=/root/sgm_sim/p1/p1_misc/sim_build/reset_sync/results.xml
+=== SUITE tick_125m top=soc_ms_tick params={'CLK_HZ': 125000000} module=test_ms_tick seed=1
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_ms_tick.test_ms_tick_period_width_timestamp (1/3)
+                                                            1 ms period (DIV clk cycles), 1-cycle tick width, timestamp increments.
+CHECK tick_125m.period.reset_clears_outputs PASS
+CHECK tick_125m.period.reset_holds_outputs_zero PASS
+CHECK tick_125m.period.tick_low_timestamp_zero_right_after_release PASS
+CHECK tick_125m.period.no_early_tick_at_half_period PASS
+CHECK tick_125m.period.first_tick_at_exactly_DIV_clk_cycles PASS
+CHECK tick_125m.period.timestamp_is_1_at_first_tick PASS
+CHECK tick_125m.period.tick_width_one_clk_period PASS
+CHECK tick_125m.period.tick_period_1ms_exact PASS
+CHECK tick_125m.period.tick_period_DIV_clk_cycles PASS
+CHECK tick_125m.period.timestamp_increments_to_2 PASS
+CHECK tick_125m.period.second_tick_width_one_clk PASS
+CHECK tick_125m.period.timestamp_width_32b PASS
+SIM_NS 2000032
+2000032.00ns INFO     cocotb.regression                  test_ms_tick.test_ms_tick_period_width_timestamp passed
+2000032.00ns INFO     cocotb.regression                  running test_ms_tick.test_ms_tick_timestamp_rollover (2/3)
+                                                            32-bit timestamp_ms wraps 0xFFFFFFFF -> 0 on the next tick (white-box near-wrap).
+CHECK tick_125m.rollover.reset_clears_outputs PASS
+CHECK tick_125m.rollover.reset_holds_outputs_zero PASS
+CHECK tick_125m.rollover.near_wrap_state_deposited PASS
+CHECK tick_125m.rollover.timestamp_32b_wraps_ffffffff_to_0 PASS
+SIM_NS 2000080
+2000080.00ns INFO     cocotb.regression                  test_ms_tick.test_ms_tick_timestamp_rollover passed
+2000080.00ns INFO     cocotb.regression                  running test_ms_tick.test_ms_tick_async_reset (3/3)
+                                                            Asynchronous reset mid-count clears cnt/tick/timestamp immediately; restart is clean.
+CHECK tick_125m.reset.reset_clears_outputs PASS
+CHECK tick_125m.reset.reset_holds_outputs_zero PASS
+CHECK tick_125m.reset.counter_running_before_reset PASS
+CHECK tick_125m.reset.async_reset_immediate_clear PASS
+CHECK tick_125m.reset.reset_holds_outputs_zero PASS
+CHECK tick_125m.reset.clean_state_right_after_reset_release PASS
+CHECK tick_125m.reset.first_tick_after_reset_at_full_DIV_period PASS
+CHECK tick_125m.reset.restart_tick_width_one_clk PASS
+SIM_NS 3500144
+3500144.00ns INFO     cocotb.regression                  test_ms_tick.test_ms_tick_async_reset passed
+3500144.00ns INFO     cocotb.regression                  **********************************************************************************************************
+                                                        ** TEST                                              STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **********************************************************************************************************
+                                                        ** test_ms_tick.test_ms_tick_period_width_timestamp   PASS     2000032.00           5.38     371799.51  **
+                                                        ** test_ms_tick.test_ms_tick_timestamp_rollover       PASS          48.00           0.00      70506.24  **
+                                                        ** test_ms_tick.test_ms_tick_async_reset              PASS     1500064.00           3.62     414403.44  **
+                                                        **********************************************************************************************************
+                                                        ** TESTS=3 PASS=3 FAIL=0 SKIP=0                                3500144.00           9.00     388868.16  **
+                                                        **********************************************************************************************************
+SUITE_RESULT tick_125m PASS testcases=3 failed=[] results_xml=/root/sgm_sim/p1/p1_misc/sim_build/tick_125m/results.xml
+=== SUITE tick_1m top=soc_ms_tick params={'CLK_HZ': 1000000} module=test_ms_tick seed=1
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_ms_tick.test_ms_tick_period_width_timestamp (1/3)
+                                                            1 ms period (DIV clk cycles), 1-cycle tick width, timestamp increments.
+CHECK tick_1m.period.reset_clears_outputs PASS
+CHECK tick_1m.period.reset_holds_outputs_zero PASS
+CHECK tick_1m.period.tick_low_timestamp_zero_right_after_release PASS
+CHECK tick_1m.period.no_early_tick_at_half_period PASS
+CHECK tick_1m.period.first_tick_at_exactly_DIV_clk_cycles PASS
+CHECK tick_1m.period.timestamp_is_1_at_first_tick PASS
+CHECK tick_1m.period.tick_width_one_clk_period PASS
+CHECK tick_1m.period.tick_period_1ms_exact PASS
+CHECK tick_1m.period.tick_period_DIV_clk_cycles PASS
+CHECK tick_1m.period.timestamp_increments_to_2 PASS
+CHECK tick_1m.period.second_tick_width_one_clk PASS
+CHECK tick_1m.period.timestamp_width_32b PASS
+SIM_NS 2004000
+2004000.00ns INFO     cocotb.regression                  test_ms_tick.test_ms_tick_period_width_timestamp passed
+2004000.00ns INFO     cocotb.regression                  running test_ms_tick.test_ms_tick_timestamp_rollover (2/3)
+                                                            32-bit timestamp_ms wraps 0xFFFFFFFF -> 0 on the next tick (white-box near-wrap).
+CHECK tick_1m.rollover.reset_clears_outputs PASS
+CHECK tick_1m.rollover.reset_holds_outputs_zero PASS
+CHECK tick_1m.rollover.near_wrap_state_deposited PASS
+CHECK tick_1m.rollover.timestamp_32b_wraps_ffffffff_to_0 PASS
+SIM_NS 2010000
+2010000.00ns INFO     cocotb.regression                  test_ms_tick.test_ms_tick_timestamp_rollover passed
+2010000.00ns INFO     cocotb.regression                  running test_ms_tick.test_ms_tick_async_reset (3/3)
+                                                            Asynchronous reset mid-count clears cnt/tick/timestamp immediately; restart is clean.
+CHECK tick_1m.reset.reset_clears_outputs PASS
+CHECK tick_1m.reset.reset_holds_outputs_zero PASS
+CHECK tick_1m.reset.counter_running_before_reset PASS
+CHECK tick_1m.reset.async_reset_immediate_clear PASS
+CHECK tick_1m.reset.reset_holds_outputs_zero PASS
+CHECK tick_1m.reset.clean_state_right_after_reset_release PASS
+CHECK tick_1m.reset.first_tick_after_reset_at_full_DIV_period PASS
+CHECK tick_1m.reset.restart_tick_width_one_clk PASS
+SIM_NS 3518000
+3518000.00ns INFO     cocotb.regression                  test_ms_tick.test_ms_tick_async_reset passed
+3518000.00ns INFO     cocotb.regression                  **********************************************************************************************************
+                                                        ** TEST                                              STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **********************************************************************************************************
+                                                        ** test_ms_tick.test_ms_tick_period_width_timestamp   PASS     2004000.00           0.04   46083622.23  **
+                                                        ** test_ms_tick.test_ms_tick_timestamp_rollover       PASS        6000.00           0.00    9340034.81  **
+                                                        ** test_ms_tick.test_ms_tick_async_reset              PASS     1508000.00           0.03   46628429.09  **
+                                                        **********************************************************************************************************
+                                                        ** TESTS=3 PASS=3 FAIL=0 SKIP=0                                3518000.00           0.08   45329554.79  **
+                                                        **********************************************************************************************************
+SUITE_RESULT tick_1m PASS testcases=3 failed=[] results_xml=/root/sgm_sim/p1/p1_misc/sim_build/tick_1m/results.xml
+P1_MISC_SUMMARY suites=8 testcases=25 failed=0 failed_list=[] all_ok=True
+TEST_RESULT P1-09 PASS seed=1 cycles=17427967 wall_s=20.75 test=p1_misc

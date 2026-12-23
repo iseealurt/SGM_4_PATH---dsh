@@ -1,0 +1,5 @@
+# RAND INIT_DONE at 240681000.0 ps ns
+# NOTE A11 prefill done at 264361000.0 ps ns
+# CHECK A11_constrained_random_400_PASS ops(avg_len~3.5, random id/strb/widx/gap + random rready)
+# === RAND_DONE errors=0 checks=1 at 496825000.0 ps ns ===
+# Errors: 0, Warnings: 72

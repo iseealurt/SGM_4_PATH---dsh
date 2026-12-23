@@ -1,0 +1,9 @@
+{
+  "name": "@local/soclink-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SoC Link Bench MCP bridge (config-only bundle): exposes mcp__soclink__link_* tools via @deepseek-ai/dsh-mcp-client",
+  "files": ["cordis.patch.yml"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}

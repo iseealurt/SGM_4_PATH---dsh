@@ -1,0 +1,202 @@
+=== A6-formal: Yosys attempts to read IEEE-1735 encrypted .vp ===
+date_utc=2026-12-22T05:53:03Z
+yosys=Yosys 0.33 (git sha1 2584903a060)
+workdir=/root/sgm_sim/p2/formal/src_copy/ddr3_std
+source=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/ipcore/ddr3_std
+sha256(ips2l_mcdq_axi_mc_v1_6.vp)=d558dd0640b9e7b8cf61aa5429f8f7edbb51b186be464597165a601b491cc1a3
+sha256(ips2l_mcdq_wrapper_v1_9.vp)=7662769fc7d19a45f6083e5a65e5b2d1d6c2886dd9e41d970a6c0fde4c89451f
+vp_count_under_rtl=88
+
+################################################################
+## Probe 1: read_verilog -sv encrypted mcdq AXI MC, hierarchy -top ips2l_mcdq_axi_mc_v1_6
+## cmd: yosys -p 'read_verilog -sv rtl/mcdq/axi/ips2l_mcdq_axi_mc_v1_6.vp; hierarchy -top ips2l_mcdq_axi_mc_v1_6'
+################################################################
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Running command `read_verilog -sv rtl/mcdq/axi/ips2l_mcdq_axi_mc_v1_6.vp; hierarchy -top ips2l_mcdq_axi_mc_v1_6' --
+
+1. Executing Verilog-2005 frontend: rtl/mcdq/axi/ips2l_mcdq_axi_mc_v1_6.vp
+rtl/mcdq/axi/ips2l_mcdq_axi_mc_v1_6.vp:1: ERROR: Unimplemented compiler directive or undefined macro `pragma.
+EXIT_CODE_P1=1
+
+################################################################
+## Probe 2: read_verilog -formal -sv encrypted mcdq wrapper, hierarchy -top ips2l_mcdq_wrapper_v1_9
+## cmd: yosys -p 'read_verilog -formal -sv rtl/mcdq/ips2l_mcdq_wrapper_v1_9.vp; hierarchy -top ips2l_mcdq_wrapper_v1_9'
+################################################################
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Running command `read_verilog -formal -sv rtl/mcdq/ips2l_mcdq_wrapper_v1_9.vp; hierarchy -top ips2l_mcdq_wrapper_v1_9' --
+
+1. Executing Verilog-2005 frontend: rtl/mcdq/ips2l_mcdq_wrapper_v1_9.vp
+rtl/mcdq/ips2l_mcdq_wrapper_v1_9.vp:1: ERROR: Unimplemented compiler directive or undefined macro `pragma.
+EXIT_CODE_P2=1
+
+################################################################
+## Probe 3: read_verilog -sv encrypted AXI MC + wrapper together, hierarchy -top ips2l_mcdq_wrapper_v1_9
+################################################################
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Running command `read_verilog -sv rtl/mcdq/ips2l_mcdq_wrapper_v1_9.vp rtl/mcdq/axi/ips2l_mcdq_axi_mc_v1_6.vp; hierarchy -top ips2l_mcdq_wrapper_v1_9' --
+
+1. Executing Verilog-2005 frontend: rtl/mcdq/ips2l_mcdq_wrapper_v1_9.vp
+rtl/mcdq/ips2l_mcdq_wrapper_v1_9.vp:1: ERROR: Unimplemented compiler directive or undefined macro `pragma.
+EXIT_CODE_P3=1
+
+################################################################
+## Probe 4: plaintext ddr3_std.v only (no encrypted sources), hierarchy -top ddr3_std -check
+################################################################
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Running command `read_verilog -sv ddr3_std.v; hierarchy -top ddr3_std -check' --
+
+1. Executing Verilog-2005 frontend: ddr3_std.v
+Parsing SystemVerilog input from `ddr3_std.v' to AST representation.
+Generating RTLIL representation for module `\ddr3_std'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+ERROR: Module `\ddr3_std_ddrphy_top' referenced in module `\ddr3_std' in cell `\u_ddrphy_top' is not part of the design.
+EXIT_CODE_P4=1
+
+################################################################
+## Probe 5: plaintext ddr3_std.v + encrypted submodules (all rtl .vp/.v except vendor primitives unavailable), hierarchy -top ddr3_std
+################################################################
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Running command `read_verilog -sv ddr3_std.v ddr3_std_ddrphy_top.v rtl/ddrphy/ips2l_ddrphy_calib_mux_v1_0.vp rtl/ddrphy/ips2l_ddrphy_calib_top_v1_16.vp rtl/ddrphy/ips2l_ddrphy_check_ppll_out_sync_point_v1_14.vp rtl/ddrphy/ips2l_ddrphy_control_path_adj_v1_16.vp rtl/ddrphy/ips2l_ddrphy_cpd_ctrl_v1_3.vp rtl/ddrphy/ips2l_ddrphy_cpd_lock_v1_0.vp rtl/ddrphy/ips2l_ddrphy_data_slice_dqs_gate_cal_v1_14.vp rtl/ddrphy/ips2l_ddrphy_data_slice_v1_16.vp rtl/ddrphy/ips2l_ddrphy_data_slice_wrcal_v1_16.vp rtl/ddrphy/ips2l_ddrphy_data_slice_wrlvl_v1_14.vp rtl/ddrphy/ips2l_ddrphy_dfi_v1_3.vp rtl/ddrphy/ips2l_ddrphy_dll_update_ctrl_v1_14.vp rtl/ddrphy/ips2l_ddrphy_dqs_gate_coarse_cal_v1_12.vp rtl/ddrphy/ips2l_ddrphy_dqs_rddata_align_v1_16.vp rtl/ddrphy/ips2l_ddrphy_dqsi_rdel_cal_v1_16.vp rtl/ddrphy/ips2l_ddrphy_drift_ctrl_v1_11.vp rtl/ddrphy/ips2l_ddrphy_eyecal_v1_5.vp rtl/ddrphy/ips2l_ddrphy_gate_update_ctrl_v1_11.vp rtl/ddrphy/ips2l_ddrphy_gatecal_v1_14.vp rtl/ddrphy/ips2l_ddrphy_gpll_phase_v1_0.vp rtl/ddrphy/ips2l_ddrphy_info_v1_0.vp rtl/ddrphy/ips2l_ddrphy_init_v1_0.vp rtl/ddrphy/ips2l_ddrphy_main_ctrl_v1_14.vp rtl/ddrphy/ips2l_ddrphy_rdcal_v1_10.vp rtl/ddrphy/ips2l_ddrphy_reset_ctrl_v1_14.vp rtl/ddrphy/ips2l_ddrphy_rst_clk_phase_adj_v1_14.vp rtl/ddrphy/ips2l_ddrphy_rst_debounce_v1_0.vp rtl/ddrphy/ips2l_ddrphy_slice_rddata_align_v1_0.vp rtl/ddrphy/ips2l_ddrphy_slice_top_v1_16.vp rtl/ddrphy/ips2l_ddrphy_training_ctrl_v1_11.vp rtl/ddrphy/ips2l_ddrphy_upcal_v1_0.vp rtl/ddrphy/ips2l_ddrphy_wdata_path_adj_v1_16.vp rtl/ddrphy/ips2l_ddrphy_wrcal_v1_16.vp rtl/ddrphy/ips2l_ddrphy_wrlvl_v1_14.vp rtl/mcdq/axi/ips2l_bresp_fifo_v1_5.vp rtl/mcdq/axi/ips2l_cmd_align_fifo_v1_5.vp rtl/mcdq/axi/ips2l_cmd_fifo_v1_5.vp rtl/mcdq/axi/ips2l_mcdq_axi_bresp_buf_v1_5.vp rtl/mcdq/axi/ips2l_mcdq_axi_buf_v1_5.vp rtl/mcdq/axi/ips2l_mcdq_axi_channel_v1_6.vp rtl/mcdq/axi/ips2l_mcdq_axi_cmd_arb_v1_5a.vp rtl/mcdq/axi/ips2l_mcdq_axi_dec_v1_5.vp rtl/mcdq/axi/ips2l_mcdq_axi_mc_v1_6.vp rtl/mcdq/axi/ips2l_mcdq_axi_rdata_align_v1_6.vp rtl/mcdq/axi/ips2l_mcdq_axi_rdata_arrange_v1_5.vp rtl/mcdq/axi/ips2l_mcdq_axi_wdata_align_v1_5.vp rtl/mcdq/axi/ips2l_mcdq_reg_fifo2_v1_5.vp rtl/mcdq/axi/ips2l_mcdq_ui_axi_v1_5a.vp rtl/mcdq/axi/ips2l_rdata_align_fifo_v1_5.vp rtl/mcdq/axi/ips2l_rddata_fifo_v1_5.vp rtl/mcdq/axi/ips2l_wdata_align_fifo_v1_5.vp rtl/mcdq/axi/ips2l_wdata_fifo_v1_5.vp rtl/mcdq/distributed_fifo/ips2l_distributed_fifo_v1_0.vp rtl/mcdq/distributed_fifo/rtl/ips2l_distributed_fifo_ctr_v1_0.vp rtl/mcdq/distributed_fifo/rtl/ips2l_distributed_fifo_v1_0_distributed_fifo_v1_0.vp rtl/mcdq/distributed_fifo/rtl/ips2l_distributed_sdpram_v1_0_distributed_fifo_v1_0.vp rtl/mcdq/ips2l_mcdq_wrapper_v1_9.vp rtl/mcdq/mac/ips2l_mcdq_apb_cross_v1_5.vp rtl/mcdq/mac/ips2l_mcdq_calib_delay_v1_5.vp rtl/mcdq/mac/ips2l_mcdq_cfg_apb_v1_5a.vp rtl/mcdq/mac/ips2l_mcdq_dcd_bm_v1_6.vp rtl/mcdq/mac/ips2l_mcdq_dcd_rowaddr_v1_5.vp rtl/mcdq/mac/ips2l_mcdq_dcd_sm_v1_6.vp rtl/mcdq/mac/ips2l_mcdq_dcd_top_v1_8.vp rtl/mcdq/mac/ips2l_mcdq_dcp_back_ctrl_v1_6.vp rtl/mcdq/mac/ips2l_mcdq_dcp_buf_v1_8b.vp rtl/mcdq/mac/ips2l_mcdq_dcp_out_v1_6.vp rtl/mcdq/mac/ips2l_mcdq_dcp_top_v1_8b.vp rtl/mcdq/mac/ips2l_mcdq_dfi_v1_7a.vp rtl/mcdq/mac/ips2l_mcdq_lp_v1_5.vp rtl/mcdq/mac/ips2l_mcdq_mac_top_v1_8b.vp rtl/mcdq/mac/ips2l_mcdq_mpr_v1_5.vp rtl/mcdq/mac/ips2l_mcdq_mrs_v1_5.vp rtl/mcdq/mac/ips2l_mcdq_prefetch_fifo_v1_5.vp rtl/mcdq/mac/ips2l_mcdq_rdatapath_v1_6.vp rtl/mcdq/mac/ips2l_mcdq_wdatapath_v1_8.vp rtl/mcdq/mac/ips2l_mcdq_wdp_align_v1_5.vp rtl/mcdq/mac/ips2l_mcdq_wdp_dcp_v1_6.vp rtl/mcdq/mac/syn_mod/ips2l_mcdq_com_timing_v1_5.vp rtl/mcdq/mac/syn_mod/ips2l_mcdq_tfaw_timing_v1_5.vp rtl/mcdq/mac/syn_mod/ips2l_mcdq_tfaw_v1_5.vp rtl/mcdq/mac/syn_mod/ips2l_mcdq_timing_act2wr_pass_v1_5.vp rtl/mcdq/mac/syn_mod/ips2l_mcdq_timing_act_pass_v1_5.vp rtl/mcdq/mac/syn_mod/ips2l_mcdq_timing_pre_pass_v1_5.vp rtl/mcdq/mac/syn_mod/ips2l_mcdq_timing_rd_pass_v1_5.vp rtl/mcdq/mac/syn_mod/ips2l_mcdq_timing_ref_pass_v1_5.vp rtl/mcdq/mac/syn_mod/ips2l_mcdq_timing_wr_pass_v1_5.vp rtl/mcdq/mac/syn_mod/ips2l_mcdq_trc_timing_v1_5.vp ; hierarchy -top ddr3_std -check' --
+
+1. Executing Verilog-2005 frontend: ddr3_std.v
+Parsing SystemVerilog input from `ddr3_std.v' to AST representation.
+Generating RTLIL representation for module `\ddr3_std'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: ddr3_std_ddrphy_top.v
+Parsing SystemVerilog input from `ddr3_std_ddrphy_top.v' to AST representation.
+Generating RTLIL representation for module `\ddr3_std_ddrphy_top'.
+ddr3_std_ddrphy_top.v:507: Warning: Replacing floating point parameter rst_clk_gpll.CLKIN_FREQ = 125.000000 with string.
+ddr3_std_ddrphy_top.v:507: Warning: Replacing floating point parameter rst_clk_gpll.FDIV = 8.000000 with string.
+ddr3_std_ddrphy_top.v:507: Warning: Replacing floating point parameter rst_clk_gpll.ODIV0 = 8.000000 with string.
+ddr3_std_ddrphy_top.v:549: Warning: Replacing floating point parameter ddrphy_gpll.CLKIN_FREQ = 125.000000 with string.
+ddr3_std_ddrphy_top.v:549: Warning: Replacing floating point parameter ddrphy_gpll.FDIV = 8.000000 with string.
+ddr3_std_ddrphy_top.v:549: Warning: Replacing floating point parameter ddrphy_gpll.ODIV0 = 8.000000 with string.
+ddr3_std_ddrphy_top.v:657: Warning: Identifier `\ddrphy_dqs_rst' is implicitly declared.
+ddr3_std_ddrphy_top.v:919: Warning: Replacing floating point parameter ddrphy_slice_top.CLKIN_FREQ = 125.000000 with string.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: rtl/ddrphy/ips2l_ddrphy_calib_mux_v1_0.vp
+rtl/ddrphy/ips2l_ddrphy_calib_mux_v1_0.vp:1: ERROR: Unimplemented compiler directive or undefined macro `pragma.
+EXIT_CODE_P5=1
+
+=== END ===

@@ -1,0 +1,31 @@
+=== Verilator 5.020 attempt on the SIMULATION version (sim_lib) of the Pango HMIC_S IP ===
+date_utc=2026-12-22T06:22:05Z
+--- 1) single sim_lib encrypted module ---
+%Warning-PROTECTED: /mnt/d/pango/PDS_2025.2-ads/ip/system_ip/ips2l_hmic_s/ips2l_hmic_eval/ips2l_hmic_s/sim_lib/ddrphy/ips2l_ddrphy_calib_mux_v1_0.vp:40:17: A '`pragma protected data_block' encrypted section was detected and will be skipped.
+                    ... For warning description see https://verilator.org/warn/PROTECTED?v=5.020
+                    ... Use "/* verilator lint_off PROTECTED */" and lint_on around source to disable this message.
+%Error: No top level module found
+%Error: Exiting due to 1 error(s)
+rc=1
+--- 2) sim_lib whole tree (file list), --top-module ips2l_ddrphy_calib_mux_v1_0 ---
+sim_lib .vp count: 86
+%Warning-PROTECTED: /mnt/d/pango/PDS_2025.2-ads/ip/system_ip/ips2l_hmic_s/ips2l_hmic_eval/ips2l_hmic_s/sim_lib/ddrphy/ips2l_ddrphy_calib_mux_v1_0.vp:40:17: A '`pragma protected data_block' encrypted section was detected and will be skipped.
+                    ... For warning description see https://verilator.org/warn/PROTECTED?v=5.020
+                    ... Use "/* verilator lint_off PROTECTED */" and lint_on around source to disable this message.
+%Warning-PROTECTED: /mnt/d/pango/PDS_2025.2-ads/ip/system_ip/ips2l_hmic_s/ips2l_hmic_eval/ips2l_hmic_s/sim_lib/ddrphy/ips2l_ddrphy_calib_top_v1_14.vp:40:17: A '`pragma protected data_block' encrypted section was detected and will be skipped.
+%Warning-PROTECTED: /mnt/d/pango/PDS_2025.2-ads/ip/system_ip/ips2l_hmic_s/ips2l_hmic_eval/ips2l_hmic_s/sim_lib/ddrphy/ips2l_ddrphy_check_ppll_out_sync_point_v1_14.vp:40:17: A '`pragma protected data_block' encrypted section was detected and will be skipped.
+%Warning-PROTECTED: /mnt/d/pango/PDS_2025.2-ads/ip/system_ip/ips2l_hmic_s/ips2l_hmic_eval/ips2l_hmic_s/sim_lib/ddrphy/ips2l_ddrphy_control_path_adj_v1_10.vp:40:17: A '`pragma protected data_block' encrypted section was detected and will be skipped.
+%Warning-PROTECTED: /mnt/d/pango/PDS_2025.2-ads/ip/system_ip/ips2l_hmic_s/ips2l_hmic_eval/ips2l_hmic_s/sim_lib/ddrphy/ips2l_ddrphy_cpd_ctrl_v1_3.vp:40:17: A '`pragma protected data_block' encrypted section was detected and will be skipped.
+%Warning-PROTECTED: /mnt/d/pango/PDS_2025.2-ads/ip/system_ip/ips2l_hmic_s/ips2l_hmic_eval/ips2l_hmic_s/sim_lib/ddrphy/ips2l_ddrphy_cpd_lock_v1_0.vp:40:17: A '`pragma protected data_block' encrypted section was detected and will be skipped.
+%Warning-PROTECTED: /mnt/d/pango/PDS_2025.2-ads/ip/system_ip/ips2l_hmic_s/ips2l_hmic_eval/ips2l_hmic_s/sim_lib/ddrphy/ips2l_ddrphy_data_slice_dqs_gate_cal_v1_14.vp:40:17: A '`pragma protected data_block' encrypted section was detected and will be skipped.
+%Warning-PROTECTED: /mnt/d/pango/PDS_2025.2-ads/ip/system_ip/ips2l_hmic_s/ips2l_hmic_eval/ips2l_hmic_s/sim_lib/ddrphy/ips2l_ddrphy_data_slice_v1_15.vp:40:17: A '`pragma protected data_block' encrypted section was detected and will be skipped.
+%Warning-PROTECTED: /mnt/d/pango/PDS_2025.2-ads/ip/system_ip/ips2l_hmic_s/ips2l_hmic_eval/ips2l_hmic_s/sim_lib/ddrphy/ips2l_ddrphy_data_slice_wrcal_v1_14.vp:40:17: A '`pragma protected data_block' encrypted section was detected and will be skipped.
+%Warning-PROTECTED: /mnt/d/pango/PDS_2025.2-ads/ip/system_ip/ips2l_hmic_s/ips2l_hmic_eval/ips2l_hmic_s/sim_lib/ddrphy/ips2l_ddrphy_data_slice_wrlvl_v1_14.vp:40:17: A '`pragma protected data_block' encrypted section was detected and will be skipped.
+rc=141
+--- 3) plaintext GTP primitive (Pango simulation .v) under Verilator ---
+rc=0
+verilator_rc=1
+PROTECTED_warnings=86
+error_lines_tail:
+%Error: Specified --top-module 'ips2l_ddrphy_calib_mux_v1_0' was not found in design.
+%Error: Exiting due to 1 error(s)

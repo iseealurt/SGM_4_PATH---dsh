@@ -1,0 +1,76 @@
+# MON 2036000.0 ps ns: pll_lock rises
+# MON 2036000.0 ps ns: phy_pll_lock rises
+# MON 2036000.0 ps ns: gpll_lock rises
+# MON 10137000.0 ps ns: ddrphy_cpd_lock rises
+# MON 240681000.0 ps ns: ddr_init_done rises
+# INIT_DONE at 240681000.0 ps ns
+# CHECK A12_init_done PASS
+# 240961000.0 ps WR_DONE addr=00000040 id=11 len=0 bid=11 bresp=0
+# CHECK A1_single_wr_rd PASS
+# NOTE A1 rresp=0 rid=11
+# 241465000.0 ps WR_DONE addr=00002000 id=21 len=7 bid=21 bresp=0
+# CHECK A2_len7_wr_rd PASS
+# NOTE A2 bid=21 bresp=0 rresp=0 rid=21
+# 241969000.0 ps WR_DONE addr=00010000 id=31 len=0 bid=31 bresp=0
+# CHECK A2_len0 PASS
+# 242425000.0 ps WR_DONE addr=00012000 id=31 len=1 bid=31 bresp=0
+# CHECK A2_len1 PASS
+# 242897000.0 ps WR_DONE addr=00014000 id=31 len=2 bid=31 bresp=0
+# CHECK A2_len2 PASS
+# 243385000.0 ps WR_DONE addr=00016000 id=31 len=3 bid=31 bresp=0
+# CHECK A2_len3 PASS
+# 243913000.0 ps WR_DONE addr=00018000 id=31 len=7 bid=31 bresp=0
+# CHECK A2_len7 PASS
+# 244537000.0 ps WR_DONE addr=0001a000 id=31 len=15 bid=31 bresp=0
+# CHECK A2_len15 PASS
+# 245385000.0 ps WR_DONE addr=0001c000 id=31 len=31 bid=31 bresp=0
+# CHECK A2_len31 PASS
+# 246705000.0 ps WR_DONE addr=0001e000 id=31 len=63 bid=31 bresp=0
+# CHECK A2_len63 PASS
+# 251289000.0 ps WR_DONE addr=00020000 id=31 len=127 bid=31 bresp=0
+# CHECK A2_len127 PASS
+# 252777000.0 ps WR_DONE addr=00014000 id=41 len=0 bid=41 bresp=0
+# 252897000.0 ps WR_DONE addr=00014000 id=41 len=0 bid=41 bresp=0
+# CHECK A6_wstrb_low16 PASS
+# 253345000.0 ps WR_DONE addr=00014000 id=41 len=0 bid=41 bresp=0
+# CHECK A6_wstrb_zero PASS
+# 253849000.0 ps WR_DONE addr=00000000 id=50 len=7 bid=50 bresp=0
+# 254025000.0 ps WR_DONE addr=00000f00 id=50 len=7 bid=50 bresp=0
+# 254201000.0 ps WR_DONE addr=00001000 id=50 len=7 bid=50 bresp=0
+# 254417000.0 ps WR_DONE addr=00000fe0 id=51 len=7 bid=51 bresp=0
+# NOTE T5 crossing write to=0 bid=51 bresp=0
+# OBS T5 beat@1000=c1c6456f638eff26825171992c19e8504e20620be8e8e4c20ab31e85b57b917c exp_if_linear=c1c6456f638eff26825171992c19e8504e20620be8e8e4c20ab31e85b57b917c  beat@0000=516a9786f33d0e791dc58030bf8c3aebde54bca2781f37659a27a9dc04ee2397 exp_if_wrap=c1c6456f638eff26825171992c19e8504e20620be8e8e4c20ab31e85b57b917c
+# CHECK A5_4kb_cross_write_linear PASS (beat@1000 updated, beat@0000 unchanged)
+# OBS T5 cross-read beats=8 to=0 beat0=1242291ebc0aa3d1dedd258878e45c439aacd63a057748fda73fc2b4c1c6456f beat1=c1c6456f638eff26825171992c19e8504e20620be8e8e4c20ab31e85b57b917c (0xF00 beat=c96a8fe16b3d065895c5b813378c32ca5654b48df01f2f441227a13fbceedbf6 0x1000 beat=d3a92c367271a6e99c38d8a03ec3531b588bd5d2fb524f95651ac64c872d7807 0x0000 beat=516a9786f33d0e791dc58030bf8c3aebde54bca2781f37659a27a9dc04ee2397)
+# 255633000.0 ps WR_DONE addr=00020000 id=71 len=7 bid=71 bresp=0
+# CHECK A9_rready_normal PASS
+# NOTE T7 stall16: beats=8 to=0 rvalid_while_rready_low=16
+# CHECK A9_rready_stall16_data PASS
+# NOTE T7 periodic: beats=8 to=0 rvalid_while_rready_low=32
+# CHECK A9_rready_periodic_data PASS
+# 257257000.0 ps WR_DONE addr=00024000 id=61 len=0 bid=61 bresp=0
+# NOTE T8 write1 id=61 bid=61 bresp=0
+# CHECK A10_bid_echo_1 PASS
+# 257377000.0 ps WR_DONE addr=00024020 id=62 len=0 bid=62 bresp=0
+# CHECK A10_bid_echo_2 PASS
+# NOTE T8 two reads returned: n=2 [0] rid=51 data=9bb3e44e3a7a1e01a40290f8c6d50ab3609d8d6a82a4072d2d6cb9e44f37305f [1] rid=52 data=3bc0b262a58b3425c453ae9c661a2157802d5b0e22f5ddc14cbc57b8ef44ce73
+# CHECK A10_two_outstanding_reads_in_order PASS
+# NOTE T9 pre-AW: wvalid=1 wready=1
+# NOTE T9 pre-AW: wvalid=0 wready=1
+# NOTE T9 pre-AW: wvalid=0 wready=1
+# NOTE T9 pre-AW: wvalid=0 wready=1
+# CHECK A7_w_before_aw PASS (bid=91 bresp=0)
+# CHECK A7_w_before_aw_data PASS
+# NOTE T10 write handshake aw_done=1 w_done=1 guard=1
+# NOTE T10 bvalid during bready-low=1
+# NOTE T10 B accepted bid=a1 bresp=0
+# NOTE T10 rvalid during rready-low=0 rdata=a48b3926c753b399611a2a508322ac0b2df526c24fbc5885ee44d37c080f5537
+# CHECK A8A9_backpressure PASS
+# 258849000.0 ps WR_DONE addr=3fffffe0 id=b1 len=0 bid=b1 bresp=0
+# CHECK A13_top_addr_3FFFFFE0 PASS
+# 260497000.0 ps WR_DONE addr=00040000 id=c1 len=127 bid=c1 bresp=0
+# PERF A14 write128 beats: 1328 ns wall from task start to B (3084 MB/s payload)
+# PERF A14 read128 beats: 1360 ns wall from task start to last beat (3011 MB/s payload)
+# CHECK A14_128beat_data PASS
+# === SIM_DONE errors=0 checks=25 at 261857000.0 ps ns ===
+# Errors: 0, Warnings: 72

@@ -1,0 +1,204 @@
+=== P1-08 display subsystem cocotb test (cocotb + iverilog) ===
+time_utc=2026-12-22T04:35:19+00:00
+seed=20261222
+here=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb/p1_display
+rtl_dir=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/rtl
+stub_serdes=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cam_tb/stub_serdes.v
+build_dir=/root/sgm_sim/p1/p1_display/sim_build
+test_modules=test_full_frame,test_slots_frames,test_disabled,test_stall_ready
+cocotb_version=2.1.0
+--- build: toplevel=p1_display_dut sources=['soc_hdmi_timing.sv', 'soc_display_out.sv', 'soc_display_fetch.sv', 'soc_display_linebuf.sv', 'rgb2tmds.v', 'tmds_encoder.v', 'outputserdes.v', 'stub_serdes.v', 'tb_top.sv']
+/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/rtl/soc_display_fetch.sv:66: sorry: constant selects in always_* processes are not currently supported (all bits will be included).
+--- build done, running 4 test modules (jobs=4)
+--- started test_full_frame (pid 2847) at +0.3s
+--- started test_slots_frames (pid 2848) at +0.3s
+--- started test_disabled (pid 2849) at +0.3s
+--- started test_stall_ready (pid 2850) at +0.3s
+--- finished test_stall_ready rc=0 at +26.0s
+--- finished test_disabled rc=0 at +192.0s
+--- finished test_full_frame rc=0 at +207.8s
+--- finished test_slots_frames rc=0 at +233.9s
+
+===== worker log: test_full_frame (rc=0) =====
+Skipping compilation of /root/sgm_sim/p1/p1_display/sim_build/sim.vvp
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 20261222
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_full_frame.p1_display_full_frame (1/1)
+     0.00ns INFO     cocotb.p1_display_dut              P1-08 full_frame: seed=20261222 sim_ns=0
+     0.00ns INFO     cocotb.p1_display_dut              TMDS crosscheck: local tmds_ref == cocotb/lib/tmds_ref.py over 10240 data/cnt/control cases + 4096-symbol disparity stream
+     0.00ns INFO     cocotb.p1_display_dut              CHECK tmds_ref_crosscheck_with_cocotb_lib PASS
+16666697.14ns INFO     cocotb.p1_display_dut              INFO STUB serdes pins: tmds_data_p=0 tmds_clk_p=0 (stub_serdes.v; TMDS verified at tmds_encoder pdataoutraw)
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK timing_htotal_vtotal_sync_de_positions PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK timing_dbg_x_y_de_sync_line_start PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK frame_tog_toggles_at_frame_start PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK disp_en_latched_at_vcnt68 PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK fetch_err_zero PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK no_x_on_probes PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK region_select_rsel_and_ra PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK pixel_pipeline_de_rsel_bank_parity_read_timing PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK pixel_rgb565_vs_golden_patterns PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK rgb888_zero_extension PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK ready_toggle_availability_in_regions PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK tmds_10bit_symbols_vs_reference PASS
+16666697.14ns INFO     cocotb.p1_display_dut              INFO full_frame stats: {'tmds_ctrl_syms': 1204191, 'ctrl_tok0': 49281, 'ctrl_tok2': 220, 'tmds_checked': 7424976, 'ctrl_tok3': 10780, 'h_wrap': 1125, 'ctrl_tok1': 341116, 'active': 2073600, 'black_other': 1152000, 'pix_checked': 2073600, 'tmds_data_syms': 6220800, 'g': 307200, 'good_L_f0': 307200, 'o': 614400, 'good_R_f0': 307200, 'good_P_f0': 307200, 'v_wrap': 1}
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK timing_full_frame_2475000_cycles PASS :: samples=2475000 h_wraps=1125 v_wraps=1
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK region_boundaries_vcnt_rows PASS :: L lines=480 R lines=480 P lines=480
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK regions_each_307200_pattern_pixels PASS :: good L/R/P=307200/307200/307200 black_in_region=0/0/0
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK black_outside_regions_1152000_pixels PASS :: black_other=1152000 active_pixels=2073600
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK disp_bases_latched_vcnt68_static_frame PASS :: bases=['0x0', '0x400000', '0xb00000'] en=(1, 1, 1)
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK tmds_counts_data_6220800_ctrl_1204191 PASS :: data=6220800 ctrl=1204191 checked=7424976
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK tmds_all_four_control_tokens_observed PASS :: ctrl tokens 0..3 = 49281/341116/220/10780
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK axi_bursts_addr_len_size_burst_id PASS :: ar=4320 counts={'L': 1440, 'R': 1440, 'P': 1440} errors=[] proto=[]
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK axi_beats_and_rlast_full_frame PASS :: ar=4320 beats=69120 rlast=4320 (expect 4320/69120/4320)
+16666697.14ns INFO     cocotb.p1_display_dut              INFO AXI 4KB-boundary: 270 of 4320 bursts cross a 4KB boundary (first: ['0xf00', '0x400f00', '0x2f00', '0x402f00', '0x4f00', '0x404f00', '0x5f00', '0x405f00'])
+16666697.14ns INFO     cocotb.p1_display_dut              P1-08 full_frame DONE ok=True sim_ns=16666697
+16666697.14ns INFO     cocotb.regression                  test_full_frame.p1_display_full_frame passed
+16666697.14ns INFO     cocotb.regression                  ***********************************************************************************************
+                                                        ** TEST                                   STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ***********************************************************************************************
+                                                        ** test_full_frame.p1_display_full_frame   PASS    16666697.14         198.46      83980.80  **
+                                                        ***********************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                    16666697.14         198.46      83980.57  **
+                                                        ***********************************************************************************************
+
+===== worker log: test_slots_frames (rc=0) =====
+Skipping compilation of /root/sgm_sim/p1/p1_display/sim_build/sim.vvp
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 20261222
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_slots_frames.p1_display_slots_frames (1/1)
+     0.00ns INFO     cocotb.p1_display_dut              P1-08 slots_frames: seed=20261222 sim_ns=0
+1481601.21ns INFO     cocotb.p1_display_dut              INFO frame0 (vcnt=100) bases=['0x0', '0x400000', '0xb00000'] en=(1, 1, 1)
+17674117.01ns INFO     cocotb.p1_display_dut              INFO frame1 vcnt=68 hcnt=1 bases=['0x100000', '0x600000', '0xe00000'] en=(1, 1, 0) exp_bases=['0x100000', '0x600000', '0xe00000']
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK timing_sync_de_positions_2frames PASS
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK timing_dbg_x_y_de_sync_line_start PASS
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK frame_tog_toggles_each_frame_start PASS
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK disp_en_latched_at_vcnt68_each_frame PASS
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK fetch_err_zero PASS
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK no_x_on_probes PASS
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK region_select_rsel_and_ra PASS
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK pixel_pipeline_de_rsel_bank_parity_read_timing PASS
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK pixel_rgb565_vs_golden_slots_per_frame PASS
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK rgb888_zero_extension PASS
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK ready_toggle_availability_in_regions PASS
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK tmds_10bit_symbols_vs_reference PASS
+18903731.94ns INFO     cocotb.p1_display_dut              INFO slots_frames stats: {'tmds_ctrl_syms': 1567191, 'ctrl_tok0': 55705, 'ctrl_tok2': 440, 'tmds_checked': 8421576, 'ctrl_tok3': 21560, 'h_wrap': 1276, 'ctrl_tok1': 444692, 'active': 2284800, 'black_other': 1263360, 'pix_checked': 2284800, 'tmds_data_syms': 6854400, 'g': 357120, 'good_L_f0': 307200, 'o': 664320, 'good_R_f0': 307200, 'good_P_f0': 307200, 'v_wrap': 1, 'good_L_f1': 49920, 'good_R_f1': 49920}
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK slots_hold_inputs_changed_midframe_bases_en_static PASS :: bases=['0x0', '0x400000', '0xb00000'] en=(1, 1, 1) after=['0x0', '0x400000', '0xb00000']/(1, 1, 1)
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK slots_pre_latch_frame1_still_old_values PASS :: bases=['0x0', '0x400000', '0xb00000'] en=(1, 1, 1)
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK slots_next_frame_latch_at_vcnt68 PASS :: bases=['0x100000', '0x600000', '0xe00000'] en=(1, 1, 0) exp=['0x100000', '0x600000', '0xe00000']
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK frame0_full_golden_all_three_regions_slot0 PASS :: good f0 L/R/P=307200/307200/307200 black=0/0/0 other=1152000 samples=2475000
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK frame1_raw_from_new_slots_slot1_slot2 PASS :: f1 good L/R=49920/49920 (expect 49920) black_L/R=0/0
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK axi_frame0_3regions_slot0_full480rows PASS :: ar=4320 counts={'L': 1440, 'R': 1440, 'P': 1440} errors=[]
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK axi_frame0_beats_69120_rlast_4320 PASS :: ar=4320 beats=69120 rlast=4320
+18903731.94ns INFO     cocotb.p1_display_dut              CHECK axi_frame1_new_slot_bases_slot1_L_slot2_R_no_pseudo PASS :: L rows=79 R rows=79 bad=[] ar_total=4794
+18903731.94ns INFO     cocotb.p1_display_dut              P1-08 slots_frames DONE ok=True sim_ns=18903731
+18903731.94ns INFO     cocotb.regression                  test_slots_frames.p1_display_slots_frames passed
+18903731.94ns INFO     cocotb.regression                  ***************************************************************************************************
+                                                        ** TEST                                       STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ***************************************************************************************************
+                                                        ** test_slots_frames.p1_display_slots_frames   PASS    18903731.94         223.34      84640.27  **
+                                                        ***************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                        18903731.94         223.34      84640.08  **
+                                                        ***************************************************************************************************
+
+===== worker log: test_disabled (rc=0) =====
+Skipping compilation of /root/sgm_sim/p1/p1_display/sim_build/sim.vvp
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 20261222
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_disabled.p1_display_disabled_regions (1/1)
+     0.00ns INFO     cocotb.p1_display_dut              P1-08 disabled_regions: seed=20261222 sim_ns=0
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK timing_sync_de_positions PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK timing_dbg_x_y_de_sync_line_start PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK frame_tog_toggles_at_frame_start PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK disp_en_latched_at_vcnt68_0_1_0 PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK fetch_err_zero PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK no_x_on_probes PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK region_select_rsel_and_ra PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK pixel_pipeline_de_rsel_bank_parity_read_timing PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK pixel_rgb565_vs_expected_black_or_golden PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK rgb888_zero_extension PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK ready_toggle_availability_matches_enables PASS
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK tmds_10bit_symbols_vs_reference PASS
+16666697.14ns INFO     cocotb.p1_display_dut              INFO disabled stats: {'tmds_ctrl_syms': 1204191, 'ctrl_tok0': 49281, 'ctrl_tok2': 220, 'tmds_checked': 7424976, 'ctrl_tok3': 10780, 'h_wrap': 1125, 'ctrl_tok1': 341116, 'active': 2073600, 'black_other': 1152000, 'pix_checked': 2073600, 'tmds_data_syms': 6220800, 'b': 307200, 'black_L_f0': 307200, 'o': 307200, 'good_R_f0': 307200, 'a': 307200, 'black_P_f0': 307200, 'v_wrap': 1}
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK disp_en_latched_0_1_0_at_vcnt68_and_bases_slot0 PASS :: en=(0, 1, 0) bases=['0x0', '0x400000', '0xb00000']
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK left_en0_black_640x480_307200px PASS :: black L=307200 good L=0 lines=480
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK pseudo_hold_valid_p0_black_640x480_307200px PASS :: black P=307200 good P=0 lines=480
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK right_en1_correct_640x480_307200px PASS :: good R=307200 black R=0 lines=480
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK outside_regions_black_1152000_full_frame PASS :: black_other=1152000 samples=2475000
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK axi_only_enabled_region_R_fetched_480rows PASS :: ar=1440 counts={'R': 1440} errors=[] proto=[]
+16666697.14ns INFO     cocotb.p1_display_dut              CHECK axi_beats_rlast_match_only_R PASS :: ar=1440 beats=23040 rlast=1440
+16666697.14ns INFO     cocotb.p1_display_dut              P1-08 disabled_regions DONE ok=True sim_ns=16666697
+16666697.14ns INFO     cocotb.regression                  test_disabled.p1_display_disabled_regions passed
+16666697.14ns INFO     cocotb.regression                  ***************************************************************************************************
+                                                        ** TEST                                       STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ***************************************************************************************************
+                                                        ** test_disabled.p1_display_disabled_regions   PASS    16666697.14         183.76      90698.89  **
+                                                        ***************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                        16666697.14         183.76      90698.42  **
+                                                        ***************************************************************************************************
+
+===== worker log: test_stall_ready (rc=0) =====
+Skipping compilation of /root/sgm_sim/p1/p1_display/sim_build/sim.vvp
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 20261222
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_stall_ready.p1_display_stall_ready_toggle (1/1)
+     0.00ns INFO     cocotb.p1_display_dut              P1-08 stall_ready_toggle: seed=20261222 sim_ns=0
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK timing_sync_de_positions PASS
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK timing_dbg_x_y_de_sync_line_start PASS
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK frame_tog_toggles_at_frame_start PASS
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK disp_en_latched_at_vcnt68 PASS
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK fetch_err_zero PASS
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK no_x_on_probes PASS
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK region_select_rsel_and_ra PASS
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK pixel_pipeline_ok_handshake_and_bank_parity PASS
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK pixel_rgb565_pattern_or_black_consistent_with_ok PASS
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK rgb888_zero_extension PASS
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK tmds_10bit_symbols_vs_reference_actual_stream PASS
+2088933.94ns INFO     cocotb.p1_display_dut              INFO stall stats: {'tmds_ctrl_syms': 354591, 'ctrl_tok0': 5985, 'ctrl_tok2': 220, 'tmds_checked': 930576, 'ctrl_tok3': 10780, 'h_wrap': 141, 'ctrl_tok1': 101212, 'active': 192000, 'black_other': 104960, 'pix_checked': 192000, 'tmds_data_syms': 576000, 'g': 42240, 'good_L_f0': 42240, 'o': 42240, 'good_R_f0': 42240, 'b': 1280, 'black_L_f0': 1280, 'l': 1280, 'black_R_f0': 1280}
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK axi_stall_injected_on_L_row7_burst0_2200_cycles PASS :: stall_events=[(8960, 2200)] proto=[]
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK lines_73_79_before_stall_LR_correct_640px_each PASS :: sample line 79: L=(640, 0) R=(640, 0)
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK line_80_stalled_row7_LR_fully_black_640px_each PASS :: line 80: L=(0, 640) R=(0, 640)
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK lines_83_140_after_catchup_LR_correct_640px_each PASS :: line 83: L=(640, 0) R=(640, 0) line 140: L=(640, 0) R=(640, 0)
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK all_raw_lines_line_granular_black_or_correct_no_tearing PASS :: black lines=[80, 82]
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK axi_row7_stall_released_all_bursts_served_fields_ok PASS :: row7_seen=True bad=[] proto=[] L_rows=69 R_rows=69 missing_L_rows=[]
+2088933.94ns INFO     cocotb.p1_display_dut              CHECK frame_prefix_samples_310200_and_tmds_counts PASS :: samples=310200 tmds_checked=930576 data+ctrl=930591
+2088933.94ns INFO     cocotb.p1_display_dut              P1-08 stall_ready_toggle DONE ok=True sim_ns=2088933
+2088933.94ns INFO     cocotb.regression                  test_stall_ready.p1_display_stall_ready_toggle passed
+2088933.94ns INFO     cocotb.regression                  ********************************************************************************************************
+                                                        ** TEST                                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ********************************************************************************************************
+                                                        ** test_stall_ready.p1_display_stall_ready_toggle   PASS     2088933.94          23.00      90832.35  **
+                                                        ********************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                              2088933.94          23.00      90830.57  **
+                                                        ********************************************************************************************************
+
+===== results summary =====
+test_full_frame    tests=1 failures=0 sim_ns=16666697 rc=0 
+test_slots_frames  tests=1 failures=0 sim_ns=18903731 rc=0 
+test_disabled      tests=1 failures=0 sim_ns=16666697 rc=0 
+test_stall_ready   tests=1 failures=0 sim_ns=2088933 rc=0 
+total_tests=4 total_failures=0 total_sim_ns=54326058 all_ok=True
+TEST_RESULT P1-08 PASS seed=20261222 cycles=54326058 wall_s=233.93 test=p1_display

@@ -1,0 +1,335 @@
+# vsim -c -lib work ddr3_test_top_tb -l sim_vendor_20us.log -do "run 20us; quit -f" 
+# Start time: 14:40:26 on Dec 22,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'rst_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(97).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'ck'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(98).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'ck_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(99).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'cs_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(101).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'ras_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(102).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'cas_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(103).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'we_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(104).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'addr'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(107).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'ba'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(106).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'odt'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(112).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'cke'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(100).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'rst_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(97).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'ck'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(98).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'ck_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(99).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'cs_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(101).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'ras_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(102).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'cas_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(103).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'we_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(104).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'addr'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(107).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'ba'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(106).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'odt'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(112).
+# ** Warning: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v(154): (vopt-2241) Connection width does not match width of port 'cke'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(100).
+# ** Warning: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_OSERDES_E2.v(759): (vopt-2241) Connection width does not match width of port 'ts_ctrl'. The port definition is at: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/modelsim10.2c/oserdes_e2_source_codes/oserdes_e2_iolhr_ol.vp(51).
+# ** Warning: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_OSERDES_E2.v(759): (vopt-2241) Connection width does not match width of port 'ts_ctrl'. The port definition is at: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/modelsim10.2c/oserdes_e2_source_codes/oserdes_e2_iolhr_ol.vp(51).
+# ** Warning: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v(741): (vopt-2241) Connection width does not match width of port 'ldo_ctrl'. The port definition is at: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/modelsim10.2c/ddc_e2_source_codes/ddc_e2_dly_chain.vp(51).
+# ** Warning: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v(740): (vopt-2241) Connection width does not match width of port 'ldo_ctrl'. The port definition is at: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/modelsim10.2c/ddc_e2_source_codes/ddc_e2_dly_chain.vp(51).
+# ** Warning: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v(397): (vopt-2241) Connection width does not match width of port 'ldo_ctrl'. The port definition is at: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/modelsim10.2c/ddc_e2_source_codes/ddc_e2_dly_chain.vp(51).
+# ** Warning: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v(395): (vopt-2241) Connection width does not match width of port 'ldo_ctrl'. The port definition is at: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/modelsim10.2c/ddc_e2_source_codes/ddc_e2_dly_chain.vp(51).
+# ** Warning: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v(394): (vopt-2241) Connection width does not match width of port 'ldo_ctrl'. The port definition is at: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/modelsim10.2c/ddc_e2_source_codes/ddc_e2_dly_chain.vp(51).
+# ** Warning: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v(393): (vopt-2241) Connection width does not match width of port 'ldo_ctrl'. The port definition is at: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/modelsim10.2c/ddc_e2_source_codes/ddc_e2_dly_chain.vp(51).
+# ** Warning: ./../../example_design/rtl/adc/adc_ctrl.v(281): (vopt-2241) Connection width does not match width of port 'ALARM'. The port definition is at: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_ADC_E2.v(80).
+# ** Warning: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DRM36K_E1.v(765): (vopt-2250) Function "mem_read_a" has no return value assignment.
+# ** Warning: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DRM36K_E1.v(765): (vopt-2250) Function "mem_read_a" has no return value assignment.
+# ** Warning: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DRM36K_E1.v(765): (vopt-2250) Function "mem_read_a" has no return value assignment.
+# ** Warning: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DRM36K_E1.v(765): (vopt-2250) Function "mem_read_a" has no return value assignment.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=35.
+# //  ModelSim SE-64 2020.4 Oct 13 2020
+# //
+# //  Copyright 1991-2020 Mentor Graphics Corporation
+# //  All Rights Reserved.
+# //
+# //  ModelSim SE-64 and its associated documentation contain trade
+# //  secrets and commercial or financial information that are the property of
+# //  Mentor Graphics Corporation and are privileged, confidential,
+# //  and exempt from disclosure under the Freedom of Information Act,
+# //  5 U.S.C. Section 552. Furthermore, this information
+# //  is prohibited from disclosure under the Trade Secrets Act,
+# //  18 U.S.C. Section 1905.
+# //
+# Loading sv_std.std
+# Loading work.ddr3_test_top_tb_v_unit(fast)
+# Loading work.ddr3_test_top_tb(fast)
+# Loading work.GTP_DDC_E2(fast)
+# Loading work.GTP_OSERDES_E2(fast)
+# Loading work.GTP_OSERDES_E2(fast__1)
+# Loading work.GTP_IODELAY_E2(fast)
+# Loading work.GTP_ISERDES_E2(fast)
+# Loading work.ips2t_data_fifo(fast)
+# Loading work.ddr3(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain0 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 393
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain1 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 394
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain2 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 395
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain3 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 397
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain4 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 740
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain5 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 741
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain0 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 393
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain1 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 394
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain2 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 395
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain3 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 397
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain4 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 740
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain5 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 741
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain0 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 393
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain1 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 394
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain2 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 395
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain3 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 397
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain4 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 740
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain5 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 741
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain0 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 393
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain1 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 394
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain2 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 395
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain3 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 397
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain4 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 740
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/<protected>/dly_chain5 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 741
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain0 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 393
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain1 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 394
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain2 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 395
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain3 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 397
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain4 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 740
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain5 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 741
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain0 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 393
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain1 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 394
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain2 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 395
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain3 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 397
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain4 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 740
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain5 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 741
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain0 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 393
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain1 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 394
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain2 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 395
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain3 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 397
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain4 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 740
+# ** Warning: (vsim-3015) [PCDPC] - Port size (2) does not match connection size (1) for port 'ldo_ctrl'. The port definition is at: nofile(51).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/ddrphy_slice_top/<protected>/<protected>/<protected>/dly_chain5 File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_DDC_E2.v Line: 741
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'rst_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(97).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[0]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'ck'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(98).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[0]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'ck_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(99).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[0]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'cke'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(100).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[0]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'cs_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(101).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[0]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'ras_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(102).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[0]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'cas_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(103).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[0]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'we_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(104).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[0]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (3) does not match connection size (6) for port 'ba'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(106).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[0]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (15) does not match connection size (30) for port 'addr'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(107).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[0]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'odt'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(112).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[0]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'rst_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(97).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[1]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'ck'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(98).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[1]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'ck_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(99).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[1]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'cke'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(100).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[1]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'cs_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(101).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[1]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'ras_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(102).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[1]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'cas_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(103).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[1]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'we_n'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(104).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[1]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (3) does not match connection size (6) for port 'ba'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(106).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[1]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (15) does not match connection size (30) for port 'addr'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(107).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[1]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (2) for port 'odt'. The port definition is at: ./../../example_design/bench/mem/ddr3.v(112).
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb/i_mem[1]/mem_core File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 154
+# ** Warning: (vsim-PLI-3003) [TOFD] - System task or function '$fsdbDumpfile' is not defined.
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 269
+# ** Warning: (vsim-PLI-3003) [TOFD] - System task or function '$fsdbDumpvars' is not defined.
+#    Time: 0 fs  Iteration: 0  Instance: /ddr3_test_top_tb File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 270
+# run 20us
+# ** Error (suppressible): (vsim-12023) Cannot execute undefined system task/function '$fsdbDumpfile'
+#    Time: 0 fs  Iteration: 0  Process: /ddr3_test_top_tb/#INITIAL#0 File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 269
+# ** Error (suppressible): (vsim-12023) Cannot execute undefined system task/function '$fsdbDumpvars'
+#    Time: 0 fs  Iteration: 0  Process: /ddr3_test_top_tb/#INITIAL#0 File: ./../../example_design/bench/ddr3_tb/ddr3_test_top_tb.v Line: 270
+# ** Warning: (vsim-3534) [FOFIR] - Failed to open file "design.txt" for reading.
+# No such file or directory. (errno = ENOENT)    : D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/modelsim10.2c/adc_e2_source_codes/adc_e2_ana_core.vp(51)
+#    Time: 0 fs  Iteration: 0  Protected: /ddr3_test_top_tb/u_ddr/u_adc_ctrl/adc_select/u_adc/ADC_ANALOG_TOP/<protected>
+#  *** Warning: The analog data file design.txt for ADC instance was not found. Use the SIM_MONITOR_FILE parameter to specify the analog data file name or use the default name: design.txt.
+# 
+# ** Warning: (vsim-3534) [FOFIR] - Failed to open file "design.txt" for reading.
+# No such file or directory. (errno = ENOENT)    : D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/modelsim10.2c/adc_e2_source_codes/adc_e2_ana_core.vp(51)
+#    Time: 0 fs  Iteration: 0  Protected: /ddr3_test_top_tb/u_ddr/u_adc_ctrl/adc_select/u_adc/ADC_ANALOG_TOP/<protected>
+#  *** Warning: The analog data file design.txt for ADC instance was not found. Use the SIM_MONITOR_FILE parameter to specify the analog data file name or use the default name: design.txt.
+# 
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 2  Process: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll/<anonymous> File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 964
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 2  Process: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll/<anonymous> File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 965
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226
+# ** Error (suppressible): (vsim-8630) Infinity results from division operation.
+#    Time: 76 ns  Iteration: 3  Instance: /ddr3_test_top_tb/u_ddr/I_ips_ddr_top/u_ddrphy_top/rst_clk_gpll/u_gpll File: D:/pango/PDS_2025.2-ads/arch/vendor/pango/verilog/simulation/GTP_GPLL.v Line: 1226

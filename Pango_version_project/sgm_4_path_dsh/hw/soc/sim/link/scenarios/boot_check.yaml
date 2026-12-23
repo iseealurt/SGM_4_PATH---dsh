@@ -1,0 +1,10 @@
+schema: soclink/scenario/1
+name: boot_check
+description: >-
+  M0a bring-up: real soc_top RTL + hwsim shims boot in Verilator; PLL/DDR locks and
+  ddr_init_done rise; the UART command shell answers PING with OK PONG.
+profile: raw_axiram
+kind: boot_check
+limits:
+  max_sim_time_ms: 5
+  max_wall_s: 300

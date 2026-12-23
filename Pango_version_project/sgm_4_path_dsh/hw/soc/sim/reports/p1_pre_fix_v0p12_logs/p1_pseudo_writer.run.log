@@ -1,0 +1,62 @@
+=== P1-05 soc_pseudo_writer cocotb test ===
+time_utc=2026-12-22T04:41:04+00:00
+seed=20261222
+here=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb/p1_pseudo_writer
+rtl_dir=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/rtl
+build_dir=/root/sgm_sim/p1/p1_pseudo_writer/sim_build
+sources=soc_pseudo_writer.sv
+/root/sgm_sim/p1/p1_pseudo_writer/sim_build/sources/soc_pseudo_writer.sv:185: sorry: constant selects in always_* processes are not currently supported (all bits will be included).
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 20261222
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_pseudo_writer.test_full_frame_bit_exact (1/2)
+    28.00ns INFO     cocotb.soc_pseudo_writer           stimulus built in 0.3s; mask_words=2400
+5268524.00ns INFO     cocotb.soc_pseudo_writer           full frame: cycles=658562 pops=307200 pin=307199 (60.9s)
+5268524.00ns INFO     cocotb.soc_pseudo_writer           CHECK done_pulse_seen PASS cycles=658562 done=1 err=0
+5268524.00ns INFO     cocotb.soc_pseudo_writer           CHECK busy_seen_during_run PASS
+5268524.00ns INFO     cocotb.soc_pseudo_writer           CHECK busy_low_after_done PASS
+5268524.00ns INFO     cocotb.soc_pseudo_writer           CHECK r_pop_count_307200 PASS pops=307200 pin=307199
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK done_returns_low PASS
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK no_activity_after_done PASS bursts=2400 reads=2880 wbeats=19200
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK frame_ar_count_2880 PASS got=2880
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK frame_ar_addr_seq PASS bad=0 first_bad=None
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK frame_ar_format PASS bad=0
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK frame_aw_count_2400 PASS got=2400
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK frame_aw_addr_seq PASS bad=0 first_bad=None
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK frame_aw_format PASS bad=0
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK frame_wbeat_count_19200 PASS got=19200
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK frame_wstrb_all PASS bad=0
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK frame_wlast_pattern PASS bad=0
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK frame_aw_4k_boundary PASS bad=0
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK frame_pixel_exact PASS bad_words=0 written=19200 extra=0 first_bad=[]
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK frame_pixel_valid_and_zero_mix PASS valid_px=65048 zero_px=242152
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK frame_jet32_all_d_covered PASS distinct_d=32
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK frame_mr_win_high_d_indices PASS hit_indices=31/31 candidates=1632 missing=[]
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK frame_d_saturation_covered PASS hits=3053
+5268652.00ns INFO     cocotb.soc_pseudo_writer           CHECK golden_consistent_with_cocotb_lib_jet32 PASS table=32 entries, disparity_index checked
+5268652.00ns INFO     cocotb.soc_pseudo_writer           SIM_END_NS 5268652
+5268652.00ns INFO     cocotb.regression                  test_pseudo_writer.test_full_frame_bit_exact passed
+5268652.00ns INFO     cocotb.regression                  running test_pseudo_writer.test_axi_error_injection (2/2)
+                                                            RRESP!=OKAY, RLAST=0, BRESP!=OKAY -> err=1, busy=0, stop; done not set.
+5269064.00ns INFO     cocotb.soc_pseudo_writer           CHECK rresp_slverr PASS cycles=16 err=1 busy=0 done=0 reads=3 bursts=0 wbeats=0
+5269400.00ns INFO     cocotb.soc_pseudo_writer           CHECK rlast_low PASS cycles=6 err=1 busy=0 done=0 reads=1 bursts=0
+5274232.00ns INFO     cocotb.soc_pseudo_writer           CHECK bresp_slverr PASS cycles=568 err=1 busy=0 done=0 bursts=2 wbeats=16 reads=6 bresp=2
+5285704.00ns INFO     cocotb.soc_pseudo_writer           CHECK rresp_decerr_midrow PASS cycles=1398 err=1 busy=0 done=0 reads=11 bursts=5 wbeats=40
+5285736.00ns INFO     cocotb.soc_pseudo_writer           CHECK reset_clears_err PASS
+5285736.00ns INFO     cocotb.soc_pseudo_writer           SIM_END_NS 5285736
+5285736.00ns INFO     cocotb.regression                  test_pseudo_writer.test_axi_error_injection passed
+5285736.00ns INFO     cocotb.regression                  ******************************************************************************************************
+                                                        ** TEST                                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ******************************************************************************************************
+                                                        ** test_pseudo_writer.test_full_frame_bit_exact   PASS     5268652.00          58.82      89573.97  **
+                                                        ** test_pseudo_writer.test_axi_error_injection    PASS       17084.00           0.18      93068.97  **
+                                                        ******************************************************************************************************
+                                                        ** TESTS=2 PASS=2 FAIL=0 SKIP=0                            5285736.00          59.00      89583.59  **
+                                                        ******************************************************************************************************
+tests=2 failures=0
+TEST_RESULT P1-05 PASS seed=20261222 cycles=5285736 wall_s=62.71 test=p1_pseudo_writer

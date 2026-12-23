@@ -1,0 +1,20 @@
+schema: soclink/scenario/1
+name: e2e_raw_3pairs
+description: >-
+  M1 basic data link: 3 distinct left/right image pairs driven as DVP frames into the real
+  soc_top, displayed via RAW -> frame_mgr -> display -> rgb2tmds/tmds_encoder, captured at
+  the 10-bit TMDS symbol tap and reconstructed into full 1920x1080 display frames.
+  Step mode: pair k+1 is only fed after pair k was observed on HDMI. Checks: left/right
+  RAW regions bit-exact vs golden, strict pair order after collapsing repeats, all other
+  pixels (incl. v1 pseudo region) black, 1080p frame shape.
+profile: raw_axiram
+kind: e2e_raw
+inputs:
+  left:  [assets/left_A.png, assets/left_B.png, assets/left_C.png]
+  right: [assets/right_A.png, assets/right_B.png, assets/right_C.png]
+cameras:
+  pclk_hz: 74250000
+  warmup_frames: 10
+limits:
+  max_wall_s: 1200
+  max_sim_time_ms: 400

@@ -1,0 +1,16 @@
+# cocotb P1 regression results
+# timestamp_utc: 2026-12-23T09:12:29Z (finished 2026-12-23T09:29:22Z, wall_s=1013.1)
+# host: LAPTOP-QBQJLQPJ  cwd: /mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb
+# seed: 20261222  command: python3 lib/run_p1.py --seed 20261222
+# format: TEST_RESULT <id> PASS|FAIL|MISSING seed=<seed> cycles=<sim ns> wall_s=<s> test=<dir>
+TEST_RESULT P1-01 PASS seed=20261222 cycles=1000560 wall_s=6.57 test=p1_sccb_init
+TEST_RESULT P1-02 PASS seed=20261222 cycles=8707295 wall_s=66.01 test=p1_dvp_capture
+TEST_RESULT P1-03 PASS seed=20261222 cycles=10161296 wall_s=103.14 test=p1_cam_dma
+TEST_RESULT P1-04 PASS seed=20261222 cycles=51180 wall_s=2.95 test=p1_frame_mgr
+TEST_RESULT P1-05 PASS seed=20261222 cycles=5285736 wall_s=53.59 test=p1_pseudo_writer
+TEST_RESULT P1-06 PASS seed=20261222 cycles=40804640 wall_s=291.53 test=p1_lut_loader
+TEST_RESULT P1-07 PASS seed=20261222 cycles=411416280 wall_s=305.57 test=p1_uart_cmd
+TEST_RESULT P1-08 PASS seed=20261222 cycles=54326058 wall_s=166.40 test=p1_display
+TEST_RESULT P1-09 PASS seed=20261222 cycles=17436751 wall_s=15.36 test=p1_misc
+# summary: total=9 pass=9 fail=0 missing=0 seed=20261222 timestamp_utc=2026-12-23T09:29:22Z
+# gate_p1: PASS

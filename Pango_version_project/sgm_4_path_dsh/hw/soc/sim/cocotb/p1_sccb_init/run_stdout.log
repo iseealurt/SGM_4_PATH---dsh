@@ -1,0 +1,228 @@
+=== P1-01 soc_sccb_wr + soc_ov5640_init cocotb regression ===
+seed=20261222 default_seed=20261222 cocotb=2.1.0 python=3.12.3
+test_dir=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb/p1_sccb_init
+rtl_dir=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/rtl
+build_root=/root/sgm_sim/p1/p1_sccb_init/sim_build
+
+--- [sccb_fast] build hdl_toplevel=soc_sccb_wr parameters={'TICK_DIV': 4} ---
+--- [sccb_fast] run cocotb test_module=test_sccb_wr ---
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 20261222
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_sccb_wr.test_sccb_wr_protocol (1/1)
+     0.00ns INFO     cocotb.soc_sccb_wr                 seed=20261222 TICK_DIV=4 clk_period=10ns
+    85.00ns INFO     cocotb.soc_sccb_wr                 CHECK reset_idle_outputs PASS
+  6155.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn1_start_condition PASS
+  6155.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn1_bytes_78_addrhi_addrlo_data PASS
+  6155.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn1_ack_all_four_bytes PASS
+  6155.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn1_nack_flag_low PASS
+  6155.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn1_busy_high_during_txn PASS
+  6155.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn1_done_one_cycle_pulse_busy_low PASS
+  6155.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn1_36_scl_bit_clocks PASS
+  6155.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn1_scl_period_4_ticks PASS
+  6155.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn1_scl_high_2_ticks PASS
+  6155.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn1_scl_low_2_ticks PASS
+  6155.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn1_open_drain_master_releases_sda_for_ack PASS
+  6155.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn1_open_drain_oe_high_line_low PASS
+  6155.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn1_lines_released_after_txn PASS
+ 12225.00ns INFO     cocotb.soc_sccb_wr                 CHECK nack_txn_all_four_bytes_still_sent PASS
+ 12225.00ns INFO     cocotb.soc_sccb_wr                 CHECK nack_txn_ninth_clock_high_for_all_bytes PASS
+ 12225.00ns INFO     cocotb.soc_sccb_wr                 CHECK nack_txn_nack_flag_high PASS
+ 12225.00ns INFO     cocotb.soc_sccb_wr                 CHECK nack_txn_busy_low_at_done PASS
+ 12225.00ns INFO     cocotb.soc_sccb_wr                 CHECK nack_txn_done_still_pulses PASS
+ 12225.00ns INFO     cocotb.soc_sccb_wr                 CHECK nack_txn_lines_released_after_txn PASS
+ 18295.00ns INFO     cocotb.soc_sccb_wr                 CHECK partial_nack_bytes PASS
+ 18295.00ns INFO     cocotb.soc_sccb_wr                 CHECK partial_nack_only_data_byte_nacked PASS
+ 18295.00ns INFO     cocotb.soc_sccb_wr                 CHECK partial_nack_flag_sticky_any_byte PASS
+ 28335.00ns INFO     cocotb.soc_sccb_wr                 CHECK start_while_busy_ignored_single_txn PASS
+ 28335.00ns INFO     cocotb.soc_sccb_wr                 CHECK start_while_busy_original_payload_kept PASS
+ 28335.00ns INFO     cocotb.soc_sccb_wr                 CHECK start_while_busy_nack_cleared_by_new_txn PASS
+ 28335.00ns INFO     cocotb.soc_sccb_wr                 CHECK all_txns_accounted PASS
+ 28335.00ns INFO     cocotb.soc_sccb_wr                 CHECK no_transaction_bytes_lost PASS
+ 28335.00ns INFO     cocotb.soc_sccb_wr                 n_txns=4 ids=[0, 1, 2, 3]
+ 28335.00ns INFO     cocotb.soc_sccb_wr                 ALL 28 CHECKS PASSED
+ 28335.00ns INFO     cocotb.regression                  test_sccb_wr.test_sccb_wr_protocol passed
+ 28335.00ns INFO     cocotb.regression                  ********************************************************************************************
+                                                        ** TEST                                STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ********************************************************************************************
+                                                        ** test_sccb_wr.test_sccb_wr_protocol   PASS       28335.00           0.13     215412.95  **
+                                                        ********************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                    28335.00           0.13     214726.19  **
+                                                        ********************************************************************************************
+RESULT [sccb_fast] test_sccb_wr_protocol: PASS
+
+--- [sccb_250k] build hdl_toplevel=soc_sccb_wr parameters={'TICK_DIV': 100} ---
+--- [sccb_250k] run cocotb test_module=test_sccb_250k ---
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 20261222
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_sccb_250k.test_sccb_wr_250khz_default_divider (1/1)
+     0.00ns INFO     cocotb.soc_sccb_wr                 seed=20261222 TICK_DIV=100 (RTL default) clk=100MHz
+150125.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn_bytes PASS
+150125.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn_all_ack PASS
+150125.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn_nack_flag_low PASS
+150125.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn_36_scl_bit_clocks PASS
+150125.00ns INFO     cocotb.soc_sccb_wr                 CHECK scl_period_exactly_4000ns PASS
+150125.00ns INFO     cocotb.soc_sccb_wr                 CHECK scl_high_exactly_2000ns PASS
+150125.00ns INFO     cocotb.soc_sccb_wr                 CHECK scl_low_exactly_2000ns PASS
+150125.00ns INFO     cocotb.soc_sccb_wr                 CHECK scl_frequency_250khz PASS
+150125.00ns INFO     cocotb.soc_sccb_wr                 CHECK scl_minmax_period_within_1pct PASS
+150125.00ns INFO     cocotb.soc_sccb_wr                 CHECK txn_duration_reasonable_150us PASS
+150125.00ns INFO     cocotb.soc_sccb_wr                 SCL avg period=4000.0ns freq=250000.0Hz txn_ns=150025 cycles=15002
+150125.00ns INFO     cocotb.soc_sccb_wr                 ALL 10 CHECKS PASSED
+150125.00ns INFO     cocotb.regression                  test_sccb_250k.test_sccb_wr_250khz_default_divider passed
+150125.00ns INFO     cocotb.regression                  ************************************************************************************************************
+                                                        ** TEST                                                STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ************************************************************************************************************
+                                                        ** test_sccb_250k.test_sccb_wr_250khz_default_divider   PASS      150125.00           0.69     216537.91  **
+                                                        ************************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                                   150125.00           0.69     216378.69  **
+                                                        ************************************************************************************************************
+RESULT [sccb_250k] test_sccb_wr_250khz_default_divider: PASS
+
+--- [ov5640_init] build hdl_toplevel=soc_ov5640_init parameters={'CLK_HZ': 1000000, 'RST_LOW_US': 10, 'RST_WAIT_US': 20, 'WR_GAP_US': 2, 'RESET_GAP_US': 6, 'RETRY_MAX': 3} ---
+--- [ov5640_init] run cocotb test_module=test_ov5640_init ---
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 20261222
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_ov5640_init.test_table_source_matches_golden_anchors (1/5)
+                                                            Static sanity of the parsed table (anchors also checked by the old SV TB).
+     0.00ns INFO     cocotb.soc_ov5640_init             CHECK table_has_254_entries PASS
+     0.00ns INFO     cocotb.soc_ov5640_init             CHECK table_indices_0_to_253 PASS
+     0.00ns INFO     cocotb.soc_ov5640_init             CHECK table_entry0_3103_11 PASS
+     0.00ns INFO     cocotb.soc_ov5640_init             CHECK table_entry1_3008_82_sw_reset PASS
+     0.00ns INFO     cocotb.soc_ov5640_init             CHECK table_entry253_3821_00 PASS
+     0.00ns INFO     cocotb.soc_ov5640_init             CHECK table_single_sw_reset_entry PASS
+     0.00ns INFO     cocotb.soc_ov5640_init             ALL 6 CHECKS PASSED
+     0.00ns INFO     cocotb.regression                  test_ov5640_init.test_table_source_matches_golden_anchors passed
+     0.00ns INFO     cocotb.regression                  running test_ov5640_init.test_init_happy_path_254_entries (2/5)
+     0.00ns INFO     cocotb.soc_ov5640_init             seed=20261222 init happy path: 254 entries, accelerated params RST_LOW=10 RST_WAIT=20 GAP=2 RESET_GAP=6
+    70.00ns INFO     cocotb.soc_ov5640_init             CHECK init_idle_outputs PASS
+   190.00ns INFO     cocotb.soc_ov5640_init             CHECK cam_rst_n_rises_after_rst_low PASS
+   190.00ns INFO     cocotb.soc_ov5640_init             cam_rst_n rise after start: 115 ns = 11.5 clk
+   190.00ns INFO     cocotb.soc_ov5640_init             CHECK rst_low_phase_length_matches_param PASS
+   190.00ns INFO     cocotb.soc_ov5640_init             CHECK busy_high_during_init PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             init finished after 39649 cycles, 396620 ns, txns=254
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK done_is_1 PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK error_is_0 PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK busy_is_0_after_done PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK cam_rst_n_stays_1 PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK idle_lines_released_after_done PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK 254_start_conditions PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK 254_stop_conditions PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK events_alternate_start_stop PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK init_tx_count PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK init_all_entries_addr_data_match_table PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK init_all_acks_match_expectation PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK init_all_txns_4_bytes PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK init_master_releases_sda_on_each_ack PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK init_36_scl_bit_clocks_each PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK first_entry_3103_11 PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK last_entry_3821_00 PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK scl_36_bit_clocks_for_all_254_txns PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK scl_period_4_clk_for_all_254_txns PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK scl_high_2_clk_for_all_254_txns PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             START->START normal gap=1560ns reset-entry gap=1600ns
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK start_interval_normal_constant PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK reset_gap_after_3008_82_is_4_clk_longer PASS
+396695.00ns INFO     cocotb.soc_ov5640_init             start->first SCCB START: 360 ns = 36.0 clk
+396695.00ns INFO     cocotb.soc_ov5640_init             CHECK reset_wait_phase_before_first_write PASS
+401695.00ns INFO     cocotb.soc_ov5640_init             CHECK done_stays_1 PASS
+401695.00ns INFO     cocotb.soc_ov5640_init             CHECK error_stays_0 PASS
+401695.00ns INFO     cocotb.soc_ov5640_init             CHECK no_activity_after_done PASS
+401695.00ns INFO     cocotb.soc_ov5640_init             CHECK cam_rst_n_stays_1_after_done PASS
+401695.00ns INFO     cocotb.soc_ov5640_init             ALL 30 CHECKS PASSED
+401695.00ns INFO     cocotb.regression                  test_ov5640_init.test_init_happy_path_254_entries passed
+401695.00ns INFO     cocotb.regression                  running test_ov5640_init.test_init_nack_permanent_error (3/5)
+                                                            Entry 3 is never ACKed -> RETRY_MAX=3 attempts, then error=1; nothing else written.
+401695.00ns INFO     cocotb.soc_ov5640_init             init NACK permanent: slave ACKs only tx 0..2; entry 3 retried RETRY_MAX times
+411500.00ns INFO     cocotb.soc_ov5640_init             CHECK error_is_1_after_retries_exhausted PASS
+411500.00ns INFO     cocotb.soc_ov5640_init             CHECK done_is_0_on_error PASS
+411500.00ns INFO     cocotb.soc_ov5640_init             CHECK busy_is_0_on_error PASS
+411500.00ns INFO     cocotb.soc_ov5640_init             CHECK cam_rst_n_low_on_error PASS
+411500.00ns INFO     cocotb.soc_ov5640_init             CHECK pins_released_on_error PASS
+411500.00ns INFO     cocotb.soc_ov5640_init             CHECK total_attempts_3_good_plus_retrymax_nack PASS
+411500.00ns INFO     cocotb.soc_ov5640_init             CHECK retry_sequence_0_1_2_then_entry3_x3 PASS
+411500.00ns INFO     cocotb.soc_ov5640_init             CHECK nack_attempts_are_pin_level_nacked PASS
+415520.00ns INFO     cocotb.soc_ov5640_init             CHECK error_stays_1_sticky PASS
+415520.00ns INFO     cocotb.soc_ov5640_init             CHECK no_writes_after_error PASS
+415520.00ns INFO     cocotb.soc_ov5640_init             CHECK done_never_asserted PASS
+415520.00ns INFO     cocotb.soc_ov5640_init             ALL 11 CHECKS PASSED
+415520.00ns INFO     cocotb.regression                  test_ov5640_init.test_init_nack_permanent_error passed
+415520.00ns INFO     cocotb.regression                  running test_ov5640_init.test_init_nack_retry_then_recover (4/5)
+                                                            NACK 2 attempts of entry 10 (3rd succeeds = RETRY_MAX) and 1 attempt of entry 200.
+415520.00ns INFO     cocotb.soc_ov5640_init             init NACK recover: NACK tx ids {10,11,202}, all other attempts ACK
+816895.00ns INFO     cocotb.soc_ov5640_init             CHECK recover_done_1 PASS
+816895.00ns INFO     cocotb.soc_ov5640_init             CHECK recover_error_0 PASS
+816895.00ns INFO     cocotb.soc_ov5640_init             CHECK recover_busy_0 PASS
+816895.00ns INFO     cocotb.soc_ov5640_init             CHECK recover_cam_rst_n_1 PASS
+816895.00ns INFO     cocotb.soc_ov5640_init             CHECK recover_tx_count PASS
+816895.00ns INFO     cocotb.soc_ov5640_init             CHECK recover_all_entries_addr_data_match_table PASS
+816895.00ns INFO     cocotb.soc_ov5640_init             CHECK recover_all_acks_match_expectation PASS
+816895.00ns INFO     cocotb.soc_ov5640_init             CHECK recover_all_txns_4_bytes PASS
+816895.00ns INFO     cocotb.soc_ov5640_init             CHECK recover_master_releases_sda_on_each_ack PASS
+816895.00ns INFO     cocotb.soc_ov5640_init             CHECK recover_36_scl_bit_clocks_each PASS
+816895.00ns INFO     cocotb.soc_ov5640_init             CHECK nacked_attempts_have_nack_acks PASS
+816895.00ns INFO     cocotb.soc_ov5640_init             CHECK successful_retry_attempts_acked PASS
+816895.00ns INFO     cocotb.soc_ov5640_init             CHECK entry10_written_three_times_same_addr PASS
+816895.00ns INFO     cocotb.soc_ov5640_init             CHECK entry200_written_twice_same_addr PASS
+816895.00ns INFO     cocotb.soc_ov5640_init             ALL 14 CHECKS PASSED
+816895.00ns INFO     cocotb.regression                  test_ov5640_init.test_init_nack_retry_then_recover passed
+816895.00ns INFO     cocotb.regression                  running test_ov5640_init.test_init_watchdog_timeout (5/5)
+                                                            Overall watchdog: tmr reaches TMR_LAST while not IDLE/DONE/ERR -> error=1, terminal.
+816895.00ns INFO     cocotb.soc_ov5640_init             init watchdog: preload internal tmr to TMR_LAST-5 during reset-low phase
+817025.00ns INFO     cocotb.soc_ov5640_init             CHECK no_error_before_watchdog PASS
+817026.00ns INFO     cocotb.soc_ov5640_init             CHECK watchdog_counter_deposit_supported PASS
+817100.00ns INFO     cocotb.soc_ov5640_init             CHECK watchdog_error_1 PASS
+817100.00ns INFO     cocotb.soc_ov5640_init             CHECK watchdog_done_0 PASS
+817100.00ns INFO     cocotb.soc_ov5640_init             CHECK watchdog_busy_0 PASS
+817100.00ns INFO     cocotb.soc_ov5640_init             CHECK watchdog_cam_rst_n_0 PASS
+817100.00ns INFO     cocotb.soc_ov5640_init             CHECK watchdog_pins_released PASS
+817100.00ns INFO     cocotb.soc_ov5640_init             CHECK watchdog_no_full_sequence_written PASS
+822100.00ns INFO     cocotb.soc_ov5640_init             CHECK watchdog_error_sticky PASS
+822100.00ns INFO     cocotb.soc_ov5640_init             CHECK watchdog_no_activity_after_error PASS
+822100.00ns INFO     cocotb.soc_ov5640_init             CHECK watchdog_done_never_set PASS
+822100.00ns INFO     cocotb.soc_ov5640_init             ALL 11 CHECKS PASSED
+822100.00ns INFO     cocotb.regression                  test_ov5640_init.test_init_watchdog_timeout passed
+822100.00ns INFO     cocotb.regression                  *******************************************************************************************************************
+                                                        ** TEST                                                       STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *******************************************************************************************************************
+                                                        ** test_ov5640_init.test_table_source_matches_golden_anchors   PASS           0.00           0.00          0.00  **
+                                                        ** test_ov5640_init.test_init_happy_path_254_entries           PASS      401695.00           2.16     186332.31  **
+                                                        ** test_ov5640_init.test_init_nack_permanent_error             PASS       13825.00           0.07     202225.60  **
+                                                        ** test_ov5640_init.test_init_nack_retry_then_recover          PASS      401375.00           1.90     211035.25  **
+                                                        ** test_ov5640_init.test_init_watchdog_timeout                 PASS        5205.00           0.02     249302.66  **
+                                                        *******************************************************************************************************************
+                                                        ** TESTS=5 PASS=5 FAIL=0 SKIP=0                                          822100.00           4.15     198109.32  **
+                                                        *******************************************************************************************************************
+RESULT [ov5640_init] test_table_source_matches_golden_anchors: PASS
+RESULT [ov5640_init] test_init_happy_path_254_entries: PASS
+RESULT [ov5640_init] test_init_nack_permanent_error: PASS
+RESULT [ov5640_init] test_init_nack_retry_then_recover: PASS
+RESULT [ov5640_init] test_init_watchdog_timeout: PASS
+
+=== P1-01 summary ===
+  sccb_fast    test_sccb_wr_protocol            PASS
+  sccb_250k    test_sccb_wr_250khz_default_divider PASS
+  ov5640_init  test_table_source_matches_golden_anchors PASS
+  ov5640_init  test_init_happy_path_254_entries PASS
+  ov5640_init  test_init_nack_permanent_error   PASS
+  ov5640_init  test_init_nack_retry_then_recover PASS
+  ov5640_init  test_init_watchdog_timeout       PASS
+  testcases=7 passed=7 sim_ns=1000560
+TEST_RESULT P1-01 PASS seed=20261222 cycles=1000560 wall_s=6.57 test=p1_sccb_init

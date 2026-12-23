@@ -1,0 +1,482 @@
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 20261222
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_p0_smoke.test_env_versions_and_import (1/5)
+                                                            cocotb 2.1.0 + cocotbext-axi 0.1.28 imports and factory surface.
+     0.00ns INFO     test                               P0 env: cocotb=2.1.0 cocotbext-axi=0.1.28
+     0.00ns INFO     cocotb.regression                  test_p0_smoke.test_env_versions_and_import passed
+     0.00ns INFO     cocotb.regression                  running test_p0_smoke.test_clock_reset_counter (2/5)
+                                                            Clock (10 ns period), async active-low reset, free-running counter, Timer.
+   431.00ns INFO     test                               clock/reset/counter OK: 20 clocks = 210 ns, 123.456 ns Timer exact
+   431.00ns INFO     cocotb.regression                  test_p0_smoke.test_clock_reset_counter passed
+   431.00ns INFO     cocotb.regression                  running test_p0_smoke.test_axi_ram_256bit_dut_master (3/5)
+                                                            DUT 256-bit/30-bit AXI4 master -> cocotbext-axi AxiRam + AxiMonitor.
+   482.00ns WARNING  gpi                                VPI: Not able to map type vpiFunction(20) to object.
+   482.00ns WARNING  gpi                                Unable to create bfm_word via any registered implementation
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          AXI slave model (write)
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          cocotbext-axi version 0.1.28
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          Copyright (c) 2021-2025 Alex Forencich
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          https://github.com/alexforencich/cocotbext-axi
+   482.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/stream.py:115: DeprecationWarning: Use `handle.set(Immediate(...))` or `handle.value = Immediate(...)` instead.
+                                                          self.ready.setimmediatevalue(self._ready_init)
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          Reset de-asserted
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          Reset de-asserted
+   482.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/stream.py:120: DeprecationWarning: Use `handle.set(Immediate(...))` or `handle.value = Immediate(...)` instead.
+                                                          self.valid.setimmediatevalue(self._valid_init)
+   482.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/stream.py:133: DeprecationWarning: Use `handle.set(Immediate(...))` or `handle.value = Immediate(...)` instead.
+                                                          s.setimmediatevalue(v)
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          Reset de-asserted
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          AXI slave model configuration:
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            Address width: 30 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            ID width: 8 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            Byte size: 8 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            Data width: 256 bits (32 bytes)
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          AXI slave model signals:
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            awaddr width: 30 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            awburst width: 2 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            awcache: not present
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            awid width: 8 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            awlen width: 8 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            awlock: not present
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            awprot: not present
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            awqos: not present
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            awready width: 1 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            awregion: not present
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            awsize width: 3 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            awuser: not present
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            awvalid width: 1 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            wdata width: 256 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            wlast width: 1 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            wready width: 1 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            wstrb width: 32 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            wuser: not present
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            wvalid width: 1 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            bid width: 8 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            bready width: 1 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            bresp width: 2 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            buser: not present
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            bvalid width: 1 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          Reset de-asserted
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          AXI slave model (read)
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          cocotbext-axi version 0.1.28
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          Copyright (c) 2021-2025 Alex Forencich
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          https://github.com/alexforencich/cocotbext-axi
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          Reset de-asserted
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          Reset de-asserted
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          AXI slave model configuration:
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            Address width: 30 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            ID width: 8 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            Byte size: 8 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            Data width: 256 bits (32 bytes)
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          AXI slave model signals:
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            araddr width: 30 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            arburst width: 2 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            arcache: not present
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            arid width: 8 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            arlen width: 8 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            arlock: not present
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            arprot: not present
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            arqos: not present
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            arready width: 1 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            arregion: not present
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            arsize width: 3 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            aruser: not present
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            arvalid width: 1 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            rdata width: 256 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            rid width: 8 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            rlast width: 1 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            rready width: 1 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            rresp width: 2 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            ruser: not present
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi            rvalid width: 1 bits
+   482.00ns INFO     cocotb.p0_smoke_dut.m_axi          Reset de-asserted
+   482.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/reset.py:59: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(reset_signal)
+   521.00ns INFO     cocotb.p0_smoke_dut.m_axi          Write burst awid: 0x11 awaddr: 0x00000100 awlen: 7 awsize: 5 awprot: 0
+   631.00ns INFO     cocotb.p0_smoke_dut.m_axi          Read burst arid: 0x22 araddr: 0x00000100 arlen: 7 arsize: 5 arprot: 0
+   722.00ns INFO     test                               AxiRam 256-bit: 1 AW burst (len=7) + 1 AR burst (len=7) verified, 256 bytes at 0x100 match
+   722.00ns INFO     cocotb.regression                  test_p0_smoke.test_axi_ram_256bit_dut_master passed
+   722.00ns INFO     cocotb.regression                  running test_p0_smoke.test_axi_master_and_axil_master (4/5)
+                                                            cocotbext AxiMaster (256-bit) -> DUT AXI4 slave RAM; AxiLiteMaster -> DUT CSRs.
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          AXI master (write)
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          cocotbext-axi version 0.1.28
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          Copyright (c) 2020-2025 Alex Forencich
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          https://github.com/alexforencich/cocotbext-axi
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset de-asserted
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset de-asserted
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset de-asserted
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          AXI master configuration:
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            Address width: 30 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            ID width: 8 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            Byte size: 8 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            Data width: 256 bits (32 bytes)
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            Max burst size: 5 (32 bytes)
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            Max burst length: 256 cycles (8192 bytes)
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          AXI master signals:
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            awaddr width: 30 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            awburst width: 2 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            awcache: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            awid width: 8 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            awlen width: 8 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            awlock: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            awprot: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            awqos: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            awready width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            awregion: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            awsize width: 3 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            awuser: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            awvalid width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            wdata width: 256 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            wlast width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            wready width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            wstrb width: 32 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            wuser: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            wvalid width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            bid width: 8 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            bready width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            bresp width: 2 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            buser: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            bvalid width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset de-asserted
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          AXI master (read)
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          cocotbext-axi version 0.1.28
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          Copyright (c) 2020-2025 Alex Forencich
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          https://github.com/alexforencich/cocotbext-axi
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset de-asserted
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset de-asserted
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          AXI master configuration:
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            Address width: 30 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            ID width: 8 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            Byte size: 8 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            Data width: 256 bits (32 bytes)
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            Max burst size: 5 (32 bytes)
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            Max burst length: 256 cycles (8192 bytes)
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          AXI master signals:
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            araddr width: 30 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            arburst width: 2 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            arcache: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            arid width: 8 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            arlen width: 8 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            arlock: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            arprot: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            arqos: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            arready width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            arregion: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            arsize width: 3 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            aruser: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            arvalid width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            rdata width: 256 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            rid width: 8 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            rlast width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            rready width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            rresp width: 2 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            ruser: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi            rvalid width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset de-asserted
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         AXI lite master (write)
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         cocotbext-axi version 0.1.28
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         Copyright (c) 2020-2025 Alex Forencich
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         https://github.com/alexforencich/cocotbext-axi
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset de-asserted
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset de-asserted
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset de-asserted
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         AXI lite master configuration:
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           Address width: 8 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           Byte size: 8 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           Data width: 32 bits (4 bytes)
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         AXI lite master signals:
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           awaddr width: 8 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           awprot: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           awready width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           awvalid width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           wdata width: 32 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           wready width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           wstrb width: 4 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           wvalid width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           bready width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           bresp width: 2 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           bvalid width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset de-asserted
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         AXI lite master (read)
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         cocotbext-axi version 0.1.28
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         Copyright (c) 2020-2025 Alex Forencich
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         https://github.com/alexforencich/cocotbext-axi
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset de-asserted
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset de-asserted
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         AXI lite master configuration:
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           Address width: 8 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           Byte size: 8 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           Data width: 32 bits (4 bytes)
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         AXI lite master signals:
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           araddr width: 8 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           arprot: not present
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           arready width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           arvalid width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           rdata width: 32 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           rready width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           rresp width: 2 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil           rvalid width: 1 bits
+   773.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset de-asserted
+   833.00ns INFO     cocotb.p0_smoke_dut.s_axi          Write start addr: 0x00000040 awid: 0x0 prot: 2 data: 15 66 60 f5 d7 87 0e 95 f8 6c 6b 9e 5c 27 61 2c 23 b9 2d 04 a0 bc 00 1f 06 b7 ea a9 90 a2 bc 6d da fd cf 30 fe a4 10 4c 4d 39 fd c4 4c ff 6f f2 2d 6d 6a 78 bc a2 14 68 c5 42 80 6c 1e 35 6b a2
+   833.00ns INFO     cocotb.p0_smoke_dut.s_axi          Write burst start awid: 0x0 awaddr: 0x00000040 awlen: 1 awsize: 5 awprot: 2
+   882.00ns INFO     cocotb.p0_smoke_dut.s_axi          Write burst complete bid: 0x0 bresp: 0
+   882.00ns INFO     cocotb.p0_smoke_dut.s_axi          Write complete addr: 0x00000040 prot: 2 resp: 0 length: 64
+   882.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axi_master.py:630: DeprecationWarning: The data field will be removed in a future release.
+                                                          cmd.event.set(write_resp)
+   882.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axi_master.py:423: DeprecationWarning: The data field will be removed in a future release.
+                                                          return event.data
+   882.00ns INFO     cocotb.p0_smoke_dut.s_axi          Read start addr: 0x00000040 arid: 0x0 prot: 2
+   882.00ns INFO     cocotb.p0_smoke_dut.s_axi          Read burst start arid: 0x0 araddr: 0x00000040 arlen: 1 arsize: 5 arprot: 2
+   922.00ns INFO     cocotb.p0_smoke_dut.s_axi          Read burst complete rid: 0x0 rresp: 0
+   922.00ns INFO     cocotb.p0_smoke_dut.s_axi          Read complete addr: 0x00000040 prot: 2 resp: 0 data: 15 66 60 f5 d7 87 0e 95 f8 6c 6b 9e 5c 27 61 2c 23 b9 2d 04 a0 bc 00 1f 06 b7 ea a9 90 a2 bc 6d da fd cf 30 fe a4 10 4c 4d 39 fd c4 4c ff 6f f2 2d 6d 6a 78 bc a2 14 68 c5 42 80 6c 1e 35 6b a2
+   922.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axi_master.py:1030: DeprecationWarning: The data field will be removed in a future release.
+                                                          cmd.event.set(read_resp)
+   922.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axi_master.py:834: DeprecationWarning: The data field will be removed in a future release.
+                                                          return event.data
+   922.00ns INFO     cocotb.p0_smoke_dut.s_axi          Write start addr: 0x00000080 awid: 0x1 prot: 2 data: 6c 1c 05 bc 7f 0e 76 54 6d 66 a4 a5 80 88 c0 d4 e7 f1 d8 ee e0 0a 61 29 e5 13 52 fe e2 d8 4b c3
+   922.00ns INFO     cocotb.p0_smoke_dut.s_axi          Write burst start awid: 0x1 awaddr: 0x00000080 awlen: 0 awsize: 5 awprot: 2
+   962.00ns INFO     cocotb.p0_smoke_dut.s_axi          Write burst complete bid: 0x1 bresp: 0
+   962.00ns INFO     cocotb.p0_smoke_dut.s_axi          Write complete addr: 0x00000080 prot: 2 resp: 0 length: 32
+   962.00ns INFO     cocotb.p0_smoke_dut.s_axi          Read start addr: 0x00000080 arid: 0x1 prot: 2
+   962.00ns INFO     cocotb.p0_smoke_dut.s_axi          Read burst start arid: 0x1 araddr: 0x00000080 arlen: 0 arsize: 5 arprot: 2
+   992.00ns INFO     cocotb.p0_smoke_dut.s_axi          Read burst complete rid: 0x1 rresp: 0
+   992.00ns INFO     cocotb.p0_smoke_dut.s_axi          Read complete addr: 0x00000080 prot: 2 resp: 0 data: 6c 1c 05 bc 7f 0e 76 54 6d 66 a4 a5 80 88 c0 d4 e7 f1 d8 ee e0 0a 61 29 e5 13 52 fe e2 d8 4b c3
+   992.00ns INFO     cocotb.p0_smoke_dut.s_axi          Read start addr: 0x00000040 arid: 0x2 prot: 2
+   992.00ns INFO     cocotb.p0_smoke_dut.s_axi          Read burst start arid: 0x2 araddr: 0x00000040 arlen: 1 arsize: 5 arprot: 2
+  1032.00ns INFO     cocotb.p0_smoke_dut.s_axi          Read burst complete rid: 0x2 rresp: 0
+  1032.00ns INFO     cocotb.p0_smoke_dut.s_axi          Read complete addr: 0x00000040 prot: 2 resp: 0 data: 15 66 60 f5 d7 87 0e 95 f8 6c 6b 9e 5c 27 61 2c 23 b9 2d 04 a0 bc 00 1f 06 b7 ea a9 90 a2 bc 6d da fd cf 30 fe a4 10 4c 4d 39 fd c4 4c ff 6f f2 2d 6d 6a 78 bc a2 14 68 c5 42 80 6c 1e 35 6b a2
+  1032.00ns INFO     cocotb.p0_smoke_dut.s_axi          Write start addr: 0x00000120 awid: 0x2 prot: 2 data: 68 65 6c 6c 6f 20 70 30
+  1032.00ns INFO     cocotb.p0_smoke_dut.s_axi          Write burst start awid: 0x2 awaddr: 0x00000120 awlen: 0 awsize: 5 awprot: 2
+  1072.00ns INFO     cocotb.p0_smoke_dut.s_axi          Write burst complete bid: 0x2 bresp: 0
+  1072.00ns INFO     cocotb.p0_smoke_dut.s_axi          Write complete addr: 0x00000120 prot: 2 resp: 0 length: 8
+  1072.00ns INFO     cocotb.p0_smoke_dut.s_axi          Read start addr: 0x00000120 arid: 0x3 prot: 2
+  1072.00ns INFO     cocotb.p0_smoke_dut.s_axi          Read burst start arid: 0x3 araddr: 0x00000120 arlen: 0 arsize: 5 arprot: 2
+  1102.00ns INFO     cocotb.p0_smoke_dut.s_axi          Read burst complete rid: 0x3 rresp: 0
+  1102.00ns INFO     cocotb.p0_smoke_dut.s_axi          Read complete addr: 0x00000120 prot: 2 resp: 0 data: 68 65 6c 6c 6f 20 70 30
+  1102.00ns INFO     cocotb.p0_smoke_dut.s_axil         Write start addr: 0x00000000 prot: 2 data: ef be ad de
+  1132.00ns INFO     cocotb.p0_smoke_dut.s_axil         Write complete addr: 0x00000000 prot: 2 resp: 0 length: 4
+  1132.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axil_master.py:336: DeprecationWarning: The data field will be removed in a future release.
+                                                          cmd.event.set(write_resp)
+  1132.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axil_master.py:205: DeprecationWarning: The data field will be removed in a future release.
+                                                          return event.data
+  1132.00ns INFO     cocotb.p0_smoke_dut.s_axil         Read start addr: 0x00000000 prot: 2 length: 4
+  1162.00ns INFO     cocotb.p0_smoke_dut.s_axil         Read complete addr: 0x00000000 prot: 2 resp: 0 data: ef be ad de
+  1162.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axil_master.py:572: DeprecationWarning: The data field will be removed in a future release.
+                                                          cmd.event.set(read_resp)
+  1162.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axil_master.py:457: DeprecationWarning: The data field will be removed in a future release.
+                                                          return event.data
+  1162.00ns INFO     cocotb.p0_smoke_dut.s_axil         Write start addr: 0x00000000 prot: 2 data: 44 33 22 11
+  1192.00ns INFO     cocotb.p0_smoke_dut.s_axil         Write complete addr: 0x00000000 prot: 2 resp: 0 length: 4
+  1192.00ns INFO     cocotb.p0_smoke_dut.s_axil         Read start addr: 0x00000000 prot: 2 length: 4
+  1222.00ns INFO     cocotb.p0_smoke_dut.s_axil         Read complete addr: 0x00000000 prot: 2 resp: 0 data: 44 33 22 11
+  1222.00ns INFO     cocotb.p0_smoke_dut.s_axil         Read start addr: 0x00000008 prot: 2 length: 4
+  1252.00ns INFO     cocotb.p0_smoke_dut.s_axil         Read complete addr: 0x00000008 prot: 2 resp: 0 data: 34 12 5a 5a
+  1252.00ns INFO     cocotb.p0_smoke_dut.s_axil         Read start addr: 0x00000004 prot: 2 length: 4
+  1282.00ns INFO     cocotb.p0_smoke_dut.s_axil         Read complete addr: 0x00000004 prot: 2 resp: 0 data: 2f 00 00 00
+  1282.00ns INFO     cocotb.p0_smoke_dut.s_axil         Write start addr: 0x00000004 prot: 2 data: 00 00 00 00
+  1312.00ns INFO     cocotb.p0_smoke_dut.s_axil         Write complete addr: 0x00000004 prot: 2 resp: 0 length: 4
+  1312.00ns INFO     cocotb.p0_smoke_dut.s_axil         Read start addr: 0x00000004 prot: 2 length: 4
+  1342.00ns INFO     cocotb.p0_smoke_dut.s_axil         Read complete addr: 0x00000004 prot: 2 resp: 0 data: 35 00 00 00
+  1342.00ns INFO     cocotb.p0_smoke_dut.s_axil         Read start addr: 0x00000024 prot: 2 length: 4
+  1372.00ns INFO     cocotb.p0_smoke_dut.s_axil         Read complete addr: 0x00000024 prot: 2 resp: 0 data: 24 00 ad de
+  1423.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset asserted
+  1423.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/stream.py:156: DeprecationWarning: `task.kill()` is deprecated in favor of `task.cancel()`
+                                                          self._run_cr.kill()
+  1423.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset asserted
+  1423.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset asserted
+  1423.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset asserted
+  1423.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axi_master.py:434: DeprecationWarning: `task.kill()` is deprecated in favor of `task.cancel()`
+                                                          self._process_write_cr.kill()
+  1423.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axi_master.py:437: DeprecationWarning: `task.kill()` is deprecated in favor of `task.cancel()`
+                                                          self._process_write_resp_cr.kill()
+  1423.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axi_master.py:132: DeprecationWarning: `task.kill()` is deprecated in favor of `task.cancel()`
+                                                          self._cr.kill()
+  1423.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset asserted
+  1423.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset asserted
+  1423.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset asserted
+  1423.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axi_master.py:845: DeprecationWarning: `task.kill()` is deprecated in favor of `task.cancel()`
+                                                          self._process_read_cr.kill()
+  1423.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axi_master.py:848: DeprecationWarning: `task.kill()` is deprecated in favor of `task.cancel()`
+                                                          self._process_read_resp_cr.kill()
+  1423.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset asserted
+  1423.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset asserted
+  1423.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset asserted
+  1423.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset asserted
+  1423.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axil_master.py:214: DeprecationWarning: `task.kill()` is deprecated in favor of `task.cancel()`
+                                                          self._process_write_cr.kill()
+  1423.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axil_master.py:217: DeprecationWarning: `task.kill()` is deprecated in favor of `task.cancel()`
+                                                          self._process_write_resp_cr.kill()
+  1423.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset asserted
+  1423.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset asserted
+  1423.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset asserted
+  1423.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axil_master.py:466: DeprecationWarning: `task.kill()` is deprecated in favor of `task.cancel()`
+                                                          self._process_read_cr.kill()
+  1423.00ns WARNING  py.warnings                        /usr/local/lib/python3.12/dist-packages/cocotbext/axi/axil_master.py:469: DeprecationWarning: `task.kill()` is deprecated in favor of `task.cancel()`
+                                                          self._process_read_resp_cr.kill()
+  1424.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset de-asserted
+  1424.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset de-asserted
+  1424.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset de-asserted
+  1424.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset de-asserted
+  1424.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset de-asserted
+  1424.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset de-asserted
+  1424.00ns INFO     cocotb.p0_smoke_dut.s_axi          Reset de-asserted
+  1424.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset de-asserted
+  1424.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset de-asserted
+  1424.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset de-asserted
+  1424.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset de-asserted
+  1424.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset de-asserted
+  1424.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset de-asserted
+  1424.00ns INFO     cocotb.p0_smoke_dut.s_axil         Reset de-asserted
+  1453.00ns INFO     test                               AxiMaster 256-bit: 3 writes / 4 reads OK; AxiLiteMaster CSRs OK; monitor errors=0
+  1453.00ns INFO     cocotb.regression                  test_p0_smoke.test_axi_master_and_axil_master passed
+  1453.00ns INFO     cocotb.regression                  running test_p0_smoke.test_explicit_mapping_wiring (5/5)
+                                                            Explicit signal mapping (canonical -> DUT attribute names) for AXI4 and AXI-Lite.
+  1504.00ns INFO     cocotb.p0_smoke_dut                AXI master (write)
+  1504.00ns INFO     cocotb.p0_smoke_dut                cocotbext-axi version 0.1.28
+  1504.00ns INFO     cocotb.p0_smoke_dut                Copyright (c) 2020-2025 Alex Forencich
+  1504.00ns INFO     cocotb.p0_smoke_dut                https://github.com/alexforencich/cocotbext-axi
+  1504.00ns INFO     cocotb.p0_smoke_dut.               Reset de-asserted
+  1504.00ns INFO     cocotb.p0_smoke_dut.               Reset de-asserted
+  1504.00ns INFO     cocotb.p0_smoke_dut.               Reset de-asserted
+  1504.00ns INFO     cocotb.p0_smoke_dut                AXI master configuration:
+  1504.00ns INFO     cocotb.p0_smoke_dut                  Address width: 30 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  ID width: 8 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  Byte size: 8 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  Data width: 256 bits (32 bytes)
+  1504.00ns INFO     cocotb.p0_smoke_dut                  Max burst size: 5 (32 bytes)
+  1504.00ns INFO     cocotb.p0_smoke_dut                  Max burst length: 256 cycles (8192 bytes)
+  1504.00ns INFO     cocotb.p0_smoke_dut                AXI master signals:
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awaddr width: 30 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awburst width: 2 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awcache: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awid width: 8 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awlen width: 8 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awlock: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awprot: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awqos: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awready width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awregion: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awsize width: 3 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awuser: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awvalid width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  wdata width: 256 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  wlast width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  wready width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  wstrb width: 32 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  wuser: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  wvalid width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  bid width: 8 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  bready width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  bresp width: 2 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  buser: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  bvalid width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                Reset de-asserted
+  1504.00ns INFO     cocotb.p0_smoke_dut                AXI master (read)
+  1504.00ns INFO     cocotb.p0_smoke_dut                cocotbext-axi version 0.1.28
+  1504.00ns INFO     cocotb.p0_smoke_dut                Copyright (c) 2020-2025 Alex Forencich
+  1504.00ns INFO     cocotb.p0_smoke_dut                https://github.com/alexforencich/cocotbext-axi
+  1504.00ns INFO     cocotb.p0_smoke_dut.               Reset de-asserted
+  1504.00ns INFO     cocotb.p0_smoke_dut.               Reset de-asserted
+  1504.00ns INFO     cocotb.p0_smoke_dut                AXI master configuration:
+  1504.00ns INFO     cocotb.p0_smoke_dut                  Address width: 30 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  ID width: 8 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  Byte size: 8 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  Data width: 256 bits (32 bytes)
+  1504.00ns INFO     cocotb.p0_smoke_dut                  Max burst size: 5 (32 bytes)
+  1504.00ns INFO     cocotb.p0_smoke_dut                  Max burst length: 256 cycles (8192 bytes)
+  1504.00ns INFO     cocotb.p0_smoke_dut                AXI master signals:
+  1504.00ns INFO     cocotb.p0_smoke_dut                  araddr width: 30 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  arburst width: 2 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  arcache: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  arid width: 8 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  arlen width: 8 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  arlock: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  arprot: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  arqos: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  arready width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  arregion: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  arsize width: 3 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  aruser: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  arvalid width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  rdata width: 256 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  rid width: 8 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  rlast width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  rready width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  rresp width: 2 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  ruser: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  rvalid width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                Reset de-asserted
+  1504.00ns INFO     cocotb.p0_smoke_dut                AXI lite master (write)
+  1504.00ns INFO     cocotb.p0_smoke_dut                cocotbext-axi version 0.1.28
+  1504.00ns INFO     cocotb.p0_smoke_dut                Copyright (c) 2020-2025 Alex Forencich
+  1504.00ns INFO     cocotb.p0_smoke_dut                https://github.com/alexforencich/cocotbext-axi
+  1504.00ns INFO     cocotb.p0_smoke_dut.               Reset de-asserted
+  1504.00ns INFO     cocotb.p0_smoke_dut.               Reset de-asserted
+  1504.00ns INFO     cocotb.p0_smoke_dut.               Reset de-asserted
+  1504.00ns INFO     cocotb.p0_smoke_dut                AXI lite master configuration:
+  1504.00ns INFO     cocotb.p0_smoke_dut                  Address width: 8 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  Byte size: 8 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  Data width: 32 bits (4 bytes)
+  1504.00ns INFO     cocotb.p0_smoke_dut                AXI lite master signals:
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awaddr width: 8 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awprot: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awready width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  awvalid width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  wdata width: 32 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  wready width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  wstrb width: 4 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  wvalid width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  bready width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  bresp width: 2 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  bvalid width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                Reset de-asserted
+  1504.00ns INFO     cocotb.p0_smoke_dut                AXI lite master (read)
+  1504.00ns INFO     cocotb.p0_smoke_dut                cocotbext-axi version 0.1.28
+  1504.00ns INFO     cocotb.p0_smoke_dut                Copyright (c) 2020-2025 Alex Forencich
+  1504.00ns INFO     cocotb.p0_smoke_dut                https://github.com/alexforencich/cocotbext-axi
+  1504.00ns INFO     cocotb.p0_smoke_dut.               Reset de-asserted
+  1504.00ns INFO     cocotb.p0_smoke_dut.               Reset de-asserted
+  1504.00ns INFO     cocotb.p0_smoke_dut                AXI lite master configuration:
+  1504.00ns INFO     cocotb.p0_smoke_dut                  Address width: 8 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  Byte size: 8 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  Data width: 32 bits (4 bytes)
+  1504.00ns INFO     cocotb.p0_smoke_dut                AXI lite master signals:
+  1504.00ns INFO     cocotb.p0_smoke_dut                  araddr width: 8 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  arprot: not present
+  1504.00ns INFO     cocotb.p0_smoke_dut                  arready width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  arvalid width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  rdata width: 32 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  rready width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  rresp width: 2 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                  rvalid width: 1 bits
+  1504.00ns INFO     cocotb.p0_smoke_dut                Reset de-asserted
+  1554.00ns INFO     cocotb.p0_smoke_dut                Write start addr: 0x00000140 awid: 0x0 prot: 2 data: 05 12 1f 2c 39 46 53 60 6d 7a 87 94 a1 ae bb c8 d5 e2 ef fc 09 16 23 30 3d 4a 57 64 71 7e 8b 98
+  1554.00ns INFO     cocotb.p0_smoke_dut                Write burst start awid: 0x0 awaddr: 0x00000140 awlen: 0 awsize: 5 awprot: 2
+  1593.00ns INFO     cocotb.p0_smoke_dut                Write burst complete bid: 0x0 bresp: 0
+  1593.00ns INFO     cocotb.p0_smoke_dut                Write complete addr: 0x00000140 prot: 2 resp: 0 length: 32
+  1593.00ns INFO     cocotb.p0_smoke_dut                Read start addr: 0x00000140 arid: 0x0 prot: 2
+  1593.00ns INFO     cocotb.p0_smoke_dut                Read burst start arid: 0x0 araddr: 0x00000140 arlen: 0 arsize: 5 arprot: 2
+  1623.00ns INFO     cocotb.p0_smoke_dut                Read burst complete rid: 0x0 rresp: 0
+  1623.00ns INFO     cocotb.p0_smoke_dut                Read complete addr: 0x00000140 prot: 2 resp: 0 data: 05 12 1f 2c 39 46 53 60 6d 7a 87 94 a1 ae bb c8 d5 e2 ef fc 09 16 23 30 3d 4a 57 64 71 7e 8b 98
+  1623.00ns INFO     cocotb.p0_smoke_dut                Write start addr: 0x00000000 prot: 2 data: be ba fe ca
+  1653.00ns INFO     cocotb.p0_smoke_dut                Write complete addr: 0x00000000 prot: 2 resp: 0 length: 4
+  1653.00ns INFO     cocotb.p0_smoke_dut                Read start addr: 0x00000000 prot: 2 length: 4
+  1683.00ns INFO     cocotb.p0_smoke_dut                Read complete addr: 0x00000000 prot: 2 resp: 0 data: be ba fe ca
+  1683.00ns INFO     test                               explicit mapping wiring OK (AXI4 256-bit write/read + AXI-Lite CSR)
+  1683.00ns INFO     cocotb.regression                  test_p0_smoke.test_explicit_mapping_wiring passed
+  1683.00ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                        ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *******************************************************************************************************
+                                                        ** test_p0_smoke.test_env_versions_and_import      PASS           0.00           0.00          0.00  **
+                                                        ** test_p0_smoke.test_clock_reset_counter          PASS         431.00           0.00     107190.87  **
+                                                        ** test_p0_smoke.test_axi_ram_256bit_dut_master    PASS         291.00           0.06       4971.99  **
+                                                        ** test_p0_smoke.test_axi_master_and_axil_master   PASS         731.00           0.15       4993.44  **
+                                                        ** test_p0_smoke.test_explicit_mapping_wiring      PASS         230.00           0.08       2723.19  **
+                                                        *******************************************************************************************************
+                                                        ** TESTS=5 PASS=5 FAIL=0 SKIP=0                                1683.00           0.30       5565.20  **
+                                                        *******************************************************************************************************

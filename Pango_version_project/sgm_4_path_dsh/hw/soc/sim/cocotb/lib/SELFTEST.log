@@ -1,0 +1,15 @@
+cocotb/lib selftest  2026-12-22 12:38:46  python=3.12.3  platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+lib dir: /mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb/lib
+PASS test_axi_vip_surface (0.26s)
+PASS test_crc32 (0.09s)
+PASS test_dvp (0.01s)
+PASS test_golden_display_and_export (3.60s)
+PASS test_golden_lut (2.29s)
+PASS test_golden_pseudo (2.33s)
+PASS test_golden_raw_corr (0.77s)
+PASS test_jet32 (0.01s)
+PASS test_sccb_slave (0.01s)
+PASS test_tmds_ref (0.14s)
+PASS test_uart_pure (0.01s)
+SELFTEST SUMMARY pass=11 fail=0 total=11 wall_s=9.51
+RESULT: PASS exit=0

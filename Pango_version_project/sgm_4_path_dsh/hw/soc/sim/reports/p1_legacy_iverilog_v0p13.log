@@ -1,0 +1,45 @@
+===== tb_sccb =====
+TB_SCCB first txn: nack=0 rx0=78 rx1=31 rx2=03 rx3=11
+TB_SCCB second txn (no ack): nack=1 busy=0
+TB_SCCB_PASS
+tb_sccb.sv:79: $finish called at 12355000 (1ps)
+===== tb_ov5640_init =====
+INFO: done=1 error=0 nstart=254 last=3821/00 cam_rst_n=1
+TB_OV5640_INIT_PASS
+tb_ov5640_init.sv:44: $finish called at 394095000 (1ps)
+===== tb_dvp_capture =====
+TB_DVP_CAPTURE_PASS (entries=7)
+tb_dvp_capture.sv:115: $finish called at 2884000 (1ps)
+===== tb_cam_dma =====
+INFO good frame: bursts=2400 wbeats=19200 last_addr=00595f00
+TB_CAM_DMA_PASS (good=3 bad=3 starve=1 bursts=12013 wbeats=96104 alloc_req=7)
+tb_cam_dma.sv:195: $finish called at 1980852000 (1ps)
+===== tb_frame_mgr =====
+INFO: first pair start, pseudo slot 0
+INFO: candidate launched: slots 2/2 pseudo 1
+TB_FRAME_MGR_PASS (paired=4 rej=1 dropbusy=1 sup=1 starve=1 start=2)
+tb_frame_mgr.sv:181: $finish called at 429000 (1ps)
+===== tb_rect_engine =====
+INFO pass0 done after 6663363 cycles
+INFO pass0 checks done (errors=0)
+INFO pass1 checks done (errors=0)
+INFO pass2 checks done (errors=0)
+TB_RECT_ENGINE_PASS
+tb_rect_engine.sv:224: $finish called at 159920812000 (1ps)
+===== tb_pseudo_writer =====
+INFO pseudo writer done after 658561 cycles, pin=307200 bursts=2400 wbeats=19200 rd=2880
+INFO pixel mismatches = 0
+TB_PSEUDO_WRITER_PASS
+tb_pseudo_writer.sv:200: $finish called at 5268572000 (1ps)
+===== tb_display =====
+INFO display counts: L=307200 R=307200 pseudo=5120 black=474881 errors=0
+INFO pseudo-area pixels seen: 5120
+TB_DISPLAY_PASS
+tb_display.sv:167: $finish called at 13443975000 (1ps)
+===== tb_lut_loader =====
+INFO lut loader: done=1 busy=0 lut_valid=1 err_hdr=0 err_crc=0 guard=1272065
+INFO bursts=2400 wbeats=38400 bad_len=0 bad_strb=0 bad_addr=0
+DBG hdr0..3=53 47 4c 54 crc_calc=7f2a3789 hcrc=80d5c876 ver=0001 hsize=0040 w=0280 h=01e0 fmt=0001 rsv0=0000
+DBG loff=01001000 lsize=00096000 lcrc=c656b350 roff=01097000 rsize=00096000 rcrc=c656b350 rsvd_ok=1 hdr_ok=1
+TB_LUT_LOADER_PASS
+tb_lut_loader.sv:87: $finish called at 10176588000 (1ps)

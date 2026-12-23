@@ -1,0 +1,8 @@
+# A6-formal: negative controls for the wrapper connection proof.
+# Each pair is deliberately WRONG; `sat -seq 1 -prove lhs rhs -verify` MUST fail
+# (exit code 1) and print a counterexample, proving the proof flow is not vacuous.
+axi_awready	u_ips_ddrc_top.axi_arready
+core_clk	u_ips_ddrc_top.rst_n
+axi_wdata	u_ips_ddrc_top.axi_rdata
+mem_ck	u_ddrphy_top.mem_ck_n
+u_ddrphy_top.dfi_reset_n	1'b0

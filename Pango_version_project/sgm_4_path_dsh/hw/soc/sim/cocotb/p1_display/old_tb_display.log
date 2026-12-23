@@ -1,0 +1,4 @@
+INFO display counts: L=307200 R=307200 pseudo=5120 black=474881 errors=0
+INFO pseudo-area pixels seen: 5120
+TB_DISPLAY_PASS
+tb_display.sv:167: $finish called at 13443975000 (1ps)

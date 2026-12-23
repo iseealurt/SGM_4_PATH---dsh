@@ -1,0 +1,113 @@
+=== P1-06 soc_lut_loader + soc_lut_preload_src cocotb test ===
+time_utc=2026-12-23T09:16:23+00:00
+seed=20261222
+here=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb/p1_lut_loader
+rtl_dir=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/rtl
+build_dir=/root/sgm_sim/p1/p1_lut_loader/sim_build
+build_preload=/root/sgm_sim/p1/p1_lut_loader/sim_build_preload
+--- build/run loader: toplevel=soc_lut_loader module=test_lut_loader sources=['soc_lut_loader.sv', 'soc_lut_preload_src.sv']
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 20261222
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_lut_loader.test_good_random_luts (1/3)
+                                                            Full random LUT_L/LUT_R images -> lut_valid=1, memory byte-exact.
+10176604.00ns INFO     cocotb.soc_lut_loader              good load finished in 1272066 cycles (73.3s)
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_done PASS cycles=1272066 done=1
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_lut_valid PASS
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_no_hdr_err PASS
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_no_crc_err PASS
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_busy_low PASS
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_flash_seq PASS addr_errors=0 bytes=1228864 exp=1228864 first_bad=None
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_burst_count PASS got=2400 exp=2400
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_wbeat_count PASS got=38400 exp=38400
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_awlen15 PASS bad=0
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_awsize5 PASS bad=0
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_awburst_incr PASS bad=0
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_awid PASS bad=0 exp_id=0x71
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_wstrb_all PASS bad=0
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_wlast_pattern PASS bad=0
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_addr_continuous PASS bad=0 first_bad=None
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_4k_boundary PASS bad=0
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_addr_align32 PASS bad=0
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK good_memory_byte_exact PASS word_mismatches=0 stray_writes=0 first_bad=None
+10176604.00ns INFO     cocotb.soc_lut_loader              CHECK golden_consistent_with_cocotb_lib_crc32 PASS lcrc=0xb2c90339 rcrc=0xe2ca1446
+10176604.00ns INFO     cocotb.soc_lut_loader              SIM_END_NS 10176604
+10176604.00ns INFO     cocotb.regression                  test_lut_loader.test_good_random_luts passed
+10176604.00ns INFO     cocotb.regression                  running test_lut_loader.test_bad_headers (2/3)
+                                                            Each header field defect -> lut_err_hdr=1, done=1, zero AXI writes.
+10177208.00ns INFO     cocotb.soc_lut_loader              CHECK hdr_magic PASS cycles=66 done=1 err_hdr=1 err_crc=0 lut_valid=0 bursts=0 wbeats=0 bytes=64
+10177816.00ns INFO     cocotb.soc_lut_loader              CHECK hdr_version PASS cycles=66 done=1 err_hdr=1 err_crc=0 lut_valid=0 bursts=0 wbeats=0 bytes=64
+10178424.00ns INFO     cocotb.soc_lut_loader              CHECK hdr_header_size PASS cycles=66 done=1 err_hdr=1 err_crc=0 lut_valid=0 bursts=0 wbeats=0 bytes=64
+10179032.00ns INFO     cocotb.soc_lut_loader              CHECK hdr_width PASS cycles=66 done=1 err_hdr=1 err_crc=0 lut_valid=0 bursts=0 wbeats=0 bytes=64
+10179640.00ns INFO     cocotb.soc_lut_loader              CHECK hdr_height PASS cycles=66 done=1 err_hdr=1 err_crc=0 lut_valid=0 bursts=0 wbeats=0 bytes=64
+10180248.00ns INFO     cocotb.soc_lut_loader              CHECK hdr_format PASS cycles=66 done=1 err_hdr=1 err_crc=0 lut_valid=0 bursts=0 wbeats=0 bytes=64
+10180856.00ns INFO     cocotb.soc_lut_loader              CHECK hdr_rsv0 PASS cycles=66 done=1 err_hdr=1 err_crc=0 lut_valid=0 bursts=0 wbeats=0 bytes=64
+10181464.00ns INFO     cocotb.soc_lut_loader              CHECK hdr_offset_l PASS cycles=66 done=1 err_hdr=1 err_crc=0 lut_valid=0 bursts=0 wbeats=0 bytes=64
+10182072.00ns INFO     cocotb.soc_lut_loader              CHECK hdr_size_l PASS cycles=66 done=1 err_hdr=1 err_crc=0 lut_valid=0 bursts=0 wbeats=0 bytes=64
+10182680.00ns INFO     cocotb.soc_lut_loader              CHECK hdr_offset_r PASS cycles=66 done=1 err_hdr=1 err_crc=0 lut_valid=0 bursts=0 wbeats=0 bytes=64
+10183288.00ns INFO     cocotb.soc_lut_loader              CHECK hdr_size_r PASS cycles=66 done=1 err_hdr=1 err_crc=0 lut_valid=0 bursts=0 wbeats=0 bytes=64
+10183896.00ns INFO     cocotb.soc_lut_loader              CHECK hdr_reserved PASS cycles=66 done=1 err_hdr=1 err_crc=0 lut_valid=0 bursts=0 wbeats=0 bytes=64
+10184504.00ns INFO     cocotb.soc_lut_loader              CHECK hdr_header_crc32 PASS cycles=66 done=1 err_hdr=1 err_crc=0 lut_valid=0 bursts=0 wbeats=0 bytes=64
+10184536.00ns INFO     cocotb.soc_lut_loader              CHECK hdr_err_sticky_until_reset PASS
+10184536.00ns INFO     cocotb.soc_lut_loader              SIM_END_NS 10184536
+10184536.00ns INFO     cocotb.regression                  test_lut_loader.test_bad_headers passed
+10184536.00ns INFO     cocotb.regression                  running test_lut_loader.test_bad_lut_crc (3/3)
+                                                            Corrupted LUT_L / LUT_R data, bad expected CRC, and AXI BRESP error.
+15273140.00ns INFO     cocotb.soc_lut_loader              CHECK crc_bad_lut_l_data PASS cycles=636066 err_crc=1 lut_valid=0 bursts=1200 wbeats=19200
+25449748.00ns INFO     cocotb.soc_lut_loader              CHECK crc_bad_lut_r_data PASS cycles=1272066 err_crc=1 lut_valid=0 bursts=2400 wbeats=38400
+30538356.00ns INFO     cocotb.soc_lut_loader              CHECK crc_bad_expected_l PASS cycles=636066 err_crc=1 lut_valid=0 bursts=1200
+30628004.00ns INFO     cocotb.soc_lut_loader              CHECK axi_bresp_slverr PASS cycles=11196 err_crc=1 lut_valid=0 bursts=21
+30628036.00ns INFO     cocotb.soc_lut_loader              CHECK reset_clears_sticky PASS
+30628036.00ns INFO     cocotb.soc_lut_loader              SIM_END_NS 30628036
+30628036.00ns INFO     cocotb.regression                  test_lut_loader.test_bad_lut_crc passed
+30628036.00ns INFO     cocotb.regression                  ***********************************************************************************************
+                                                        ** TEST                                   STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ***********************************************************************************************
+                                                        ** test_lut_loader.test_good_random_luts   PASS    10176604.00          70.21     144941.25  **
+                                                        ** test_lut_loader.test_bad_headers        PASS        7932.00           0.13      60984.85  **
+                                                        ** test_lut_loader.test_bad_lut_crc        PASS    20443500.00         144.83     141152.30  **
+                                                        ***********************************************************************************************
+                                                        ** TESTS=3 PASS=3 FAIL=0 SKIP=0                    30628036.00         215.18     142339.32  **
+                                                        ***********************************************************************************************
+--- loader: tests=3 failures=0 sim_ns=30628036
+--- build/run preload: toplevel=preload_tb_top module=test_lut_preload sources=['soc_lut_loader.sv', 'soc_lut_preload_src.sv', 'preload_tb_top.sv']
+/root/sgm_sim/p1/p1_lut_loader/sim_build_preload/sources/soc_lut_preload_src.sv:85: sorry: constant selects in always_* processes are not currently supported (all bits will be included).
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 20261222
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_lut_preload.test_preload_identity_lut (1/1)
+                                                            Full preload path: identity LUT, header from soc_lut_preload_src.
+     0.00ns INFO     cocotb.preload_tb_top              CHECK preload_header_golden_match PASS crc32(zeros)=0xc656b350 hdr_crc=0xc656b350
+10176604.00ns INFO     cocotb.preload_tb_top              preload load finished in 1272066 cycles, bytes=1228864
+10176604.00ns INFO     cocotb.preload_tb_top              CHECK preload_done PASS cycles=1272066
+10176604.00ns INFO     cocotb.preload_tb_top              CHECK preload_lut_valid PASS
+10176604.00ns INFO     cocotb.preload_tb_top              CHECK preload_no_hdr_err PASS
+10176604.00ns INFO     cocotb.preload_tb_top              CHECK preload_no_crc_err PASS
+10176604.00ns INFO     cocotb.preload_tb_top              CHECK preload_busy_low PASS
+10176604.00ns INFO     cocotb.preload_tb_top              CHECK preload_flash_seq PASS addr_errors=0 bytes=1228864 exp=1228864 first_bad=None
+10176604.00ns INFO     cocotb.preload_tb_top              CHECK preload_burst_count PASS got=2400
+10176604.00ns INFO     cocotb.preload_tb_top              CHECK preload_wbeat_count PASS got=38400
+10176604.00ns INFO     cocotb.preload_tb_top              CHECK preload_axi_format PASS {'len': 0, 'size': 0, 'burst': 0, 'id': 0, 'addr': 0, 'strb': 0, 'wlast': 0}
+10176604.00ns INFO     cocotb.preload_tb_top              CHECK preload_memory_identity PASS nonzero=0 missing=0 stray=0
+10176604.00ns INFO     cocotb.preload_tb_top              SIM_END_NS 10176604
+10176604.00ns INFO     cocotb.regression                  test_lut_preload.test_preload_identity_lut passed
+10176604.00ns INFO     cocotb.regression                  ****************************************************************************************************
+                                                        ** TEST                                        STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ****************************************************************************************************
+                                                        ** test_lut_preload.test_preload_identity_lut   PASS    10176604.00          60.86     167208.85  **
+                                                        ****************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                         10176604.00          60.86     167207.37  **
+                                                        ****************************************************************************************************
+--- preload: tests=1 failures=0 sim_ns=10176604
+tests=4 failures=0
+TEST_RESULT P1-06 PASS seed=20261222 cycles=40804640 wall_s=291.53 test=p1_lut_loader

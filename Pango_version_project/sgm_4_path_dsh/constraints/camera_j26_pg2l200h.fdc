@@ -1,0 +1,240 @@
+# Active camera electrical pin-constraint profile for PANGU 200K MINI / PG2L200H-6-FBB676, J26.
+# Signal-to-pin mapping: official PANGU mini-base pin map and MES50HP camera signal pin numbers (see camera_j26_pinmap.csv).
+# Electrical profile (user-approved, follows the public board-tested FZ-XiaoXi/DoubleCameraPG2L200H FDC):
+#   ALL 28 camera pins: PAP_IO_VCCIO=3.3, PAP_IO_STANDARD=LVCMOS33, PAP_IO_NONE=TRUE.
+#   Inputs data[7:0]/href/vref(VSYNC): registered in IO cell (PAP_IO_REGISTER=TRUE).
+#   Inputs pclk: clock inputs, not marked as data registers.
+#   Outputs rst/scl: DRIVE=4, SLEW=FAST.  Inout sda: DRIVE=4, SLEW=FAST.
+#   No pull-up/down attributes on camera pins: module already has 1.5 kohm I2C pullups to its own 2.8 V rail.
+# NOTES: Only electrical choices were borrowed from FZ; NO FZ pin locations, clocks, DDR or HDMI constraints were copied.
+# This file is for J26 on PANGU MINI; FZ used a different board. J20 must actually supply 3.3 V to L7 and the interface must be
+# validated on our board. FZ DVP clock/real-board notes do not automatically apply to our sensor configuration.
+
+# cmr_1_din[7]  (J26 pin 3)
+define_attribute {p:cmr_1_din[7]} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_1_din[7]} {PAP_IO_LOC} {AC23}
+define_attribute {p:cmr_1_din[7]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_1_din[7]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_1_din[7]} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_1_din[7]} {PAP_IO_NONE} {TRUE}
+
+# cmr_1_i2c_sda  (J26 pin 4)
+define_attribute {p:cmr_1_i2c_sda} {PAP_IO_DIRECTION} {INOUT}
+define_attribute {p:cmr_1_i2c_sda} {PAP_IO_LOC} {AC22}
+define_attribute {p:cmr_1_i2c_sda} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_1_i2c_sda} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_1_i2c_sda} {PAP_IO_DRIVE} {4}
+define_attribute {p:cmr_1_i2c_sda} {PAP_IO_SLEW} {FAST}
+define_attribute {p:cmr_1_i2c_sda} {PAP_IO_NONE} {TRUE}
+
+# cmr_1_din[5]  (J26 pin 5)
+define_attribute {p:cmr_1_din[5]} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_1_din[5]} {PAP_IO_LOC} {AD26}
+define_attribute {p:cmr_1_din[5]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_1_din[5]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_1_din[5]} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_1_din[5]} {PAP_IO_NONE} {TRUE}
+
+# cmr_1_i2c_scl  (J26 pin 6)
+define_attribute {p:cmr_1_i2c_scl} {PAP_IO_DIRECTION} {OUTPUT}
+define_attribute {p:cmr_1_i2c_scl} {PAP_IO_LOC} {AD25}
+define_attribute {p:cmr_1_i2c_scl} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_1_i2c_scl} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_1_i2c_scl} {PAP_IO_DRIVE} {4}
+define_attribute {p:cmr_1_i2c_scl} {PAP_IO_SLEW} {FAST}
+define_attribute {p:cmr_1_i2c_scl} {PAP_IO_NONE} {TRUE}
+
+# cmr_1_din[4]  (J26 pin 7)
+define_attribute {p:cmr_1_din[4]} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_1_din[4]} {PAP_IO_LOC} {AD24}
+define_attribute {p:cmr_1_din[4]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_1_din[4]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_1_din[4]} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_1_din[4]} {PAP_IO_NONE} {TRUE}
+
+# cmr_1_din[0]  (J26 pin 8)
+define_attribute {p:cmr_1_din[0]} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_1_din[0]} {PAP_IO_LOC} {AD23}
+define_attribute {p:cmr_1_din[0]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_1_din[0]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_1_din[0]} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_1_din[0]} {PAP_IO_NONE} {TRUE}
+
+# cmr_1_href  (J26 pin 9)
+define_attribute {p:cmr_1_href} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_1_href} {PAP_IO_LOC} {AF20}
+define_attribute {p:cmr_1_href} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_1_href} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_1_href} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_1_href} {PAP_IO_NONE} {TRUE}
+
+# cmr_1_din[6]  (J26 pin 10)
+define_attribute {p:cmr_1_din[6]} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_1_din[6]} {PAP_IO_LOC} {AF19}
+define_attribute {p:cmr_1_din[6]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_1_din[6]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_1_din[6]} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_1_din[6]} {PAP_IO_NONE} {TRUE}
+
+# cmr_1_din[1]  (J26 pin 11)
+define_attribute {p:cmr_1_din[1]} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_1_din[1]} {PAP_IO_LOC} {AE20}
+define_attribute {p:cmr_1_din[1]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_1_din[1]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_1_din[1]} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_1_din[1]} {PAP_IO_NONE} {TRUE}
+
+# cmr_1_rst  (J26 pin 12)
+define_attribute {p:cmr_1_rst} {PAP_IO_DIRECTION} {OUTPUT}
+define_attribute {p:cmr_1_rst} {PAP_IO_LOC} {AD20}
+define_attribute {p:cmr_1_rst} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_1_rst} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_1_rst} {PAP_IO_DRIVE} {4}
+define_attribute {p:cmr_1_rst} {PAP_IO_SLEW} {FAST}
+define_attribute {p:cmr_1_rst} {PAP_IO_NONE} {TRUE}
+
+# cmr_1_din[2]  (J26 pin 13)
+define_attribute {p:cmr_1_din[2]} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_1_din[2]} {PAP_IO_LOC} {AF18}
+define_attribute {p:cmr_1_din[2]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_1_din[2]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_1_din[2]} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_1_din[2]} {PAP_IO_NONE} {TRUE}
+
+# cmr_1_din[3]  (J26 pin 14)
+define_attribute {p:cmr_1_din[3]} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_1_din[3]} {PAP_IO_LOC} {AE18}
+define_attribute {p:cmr_1_din[3]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_1_din[3]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_1_din[3]} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_1_din[3]} {PAP_IO_NONE} {TRUE}
+
+# cmr_1_vref  (J26 pin 17)
+define_attribute {p:cmr_1_vref} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_1_vref} {PAP_IO_LOC} {AB20}
+define_attribute {p:cmr_1_vref} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_1_vref} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_1_vref} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_1_vref} {PAP_IO_NONE} {TRUE}
+
+# cmr_1_pclk  (J26 pin 18)
+define_attribute {p:cmr_1_pclk} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_1_pclk} {PAP_IO_LOC} {AA20}
+define_attribute {p:cmr_1_pclk} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_1_pclk} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_1_pclk} {PAP_IO_NONE} {TRUE}
+
+# cmr_2_i2c_sda  (J26 pin 20)
+define_attribute {p:cmr_2_i2c_sda} {PAP_IO_DIRECTION} {INOUT}
+define_attribute {p:cmr_2_i2c_sda} {PAP_IO_LOC} {AC17}
+define_attribute {p:cmr_2_i2c_sda} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_2_i2c_sda} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_2_i2c_sda} {PAP_IO_DRIVE} {4}
+define_attribute {p:cmr_2_i2c_sda} {PAP_IO_SLEW} {FAST}
+define_attribute {p:cmr_2_i2c_sda} {PAP_IO_NONE} {TRUE}
+
+# cmr_2_din[7]  (J26 pin 21)
+define_attribute {p:cmr_2_din[7]} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_2_din[7]} {PAP_IO_LOC} {AC16}
+define_attribute {p:cmr_2_din[7]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_2_din[7]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_2_din[7]} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_2_din[7]} {PAP_IO_NONE} {TRUE}
+
+# cmr_2_din[6]  (J26 pin 22)
+define_attribute {p:cmr_2_din[6]} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_2_din[6]} {PAP_IO_LOC} {AB16}
+define_attribute {p:cmr_2_din[6]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_2_din[6]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_2_din[6]} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_2_din[6]} {PAP_IO_NONE} {TRUE}
+
+# cmr_2_i2c_scl  (J26 pin 23)
+define_attribute {p:cmr_2_i2c_scl} {PAP_IO_DIRECTION} {OUTPUT}
+define_attribute {p:cmr_2_i2c_scl} {PAP_IO_LOC} {W15}
+define_attribute {p:cmr_2_i2c_scl} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_2_i2c_scl} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_2_i2c_scl} {PAP_IO_DRIVE} {4}
+define_attribute {p:cmr_2_i2c_scl} {PAP_IO_SLEW} {FAST}
+define_attribute {p:cmr_2_i2c_scl} {PAP_IO_NONE} {TRUE}
+
+# cmr_2_din[3]  (J26 pin 24)
+define_attribute {p:cmr_2_din[3]} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_2_din[3]} {PAP_IO_LOC} {W14}
+define_attribute {p:cmr_2_din[3]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_2_din[3]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_2_din[3]} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_2_din[3]} {PAP_IO_NONE} {TRUE}
+
+# cmr_2_din[1]  (J26 pin 25)
+define_attribute {p:cmr_2_din[1]} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_2_din[1]} {PAP_IO_LOC} {AE26}
+define_attribute {p:cmr_2_din[1]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_2_din[1]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_2_din[1]} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_2_din[1]} {PAP_IO_NONE} {TRUE}
+
+# cmr_2_din[2]  (J26 pin 26)
+define_attribute {p:cmr_2_din[2]} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_2_din[2]} {PAP_IO_LOC} {AE25}
+define_attribute {p:cmr_2_din[2]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_2_din[2]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_2_din[2]} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_2_din[2]} {PAP_IO_NONE} {TRUE}
+
+# cmr_2_din[4]  (J26 pin 27)
+define_attribute {p:cmr_2_din[4]} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_2_din[4]} {PAP_IO_LOC} {AF25}
+define_attribute {p:cmr_2_din[4]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_2_din[4]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_2_din[4]} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_2_din[4]} {PAP_IO_NONE} {TRUE}
+
+# cmr_2_din[5]  (J26 pin 29)
+define_attribute {p:cmr_2_din[5]} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_2_din[5]} {PAP_IO_LOC} {AF23}
+define_attribute {p:cmr_2_din[5]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_2_din[5]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_2_din[5]} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_2_din[5]} {PAP_IO_NONE} {TRUE}
+
+# cmr_2_din[0]  (J26 pin 31)
+define_attribute {p:cmr_2_din[0]} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_2_din[0]} {PAP_IO_LOC} {AD19}
+define_attribute {p:cmr_2_din[0]} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_2_din[0]} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_2_din[0]} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_2_din[0]} {PAP_IO_NONE} {TRUE}
+
+# cmr_2_pclk  (J26 pin 32)
+define_attribute {p:cmr_2_pclk} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_2_pclk} {PAP_IO_LOC} {AC19}
+define_attribute {p:cmr_2_pclk} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_2_pclk} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_2_pclk} {PAP_IO_NONE} {TRUE}
+
+# cmr_2_href  (J26 pin 33)
+define_attribute {p:cmr_2_href} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_2_href} {PAP_IO_LOC} {AE21}
+define_attribute {p:cmr_2_href} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_2_href} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_2_href} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_2_href} {PAP_IO_NONE} {TRUE}
+
+# cmr_2_vref  (J26 pin 34)
+define_attribute {p:cmr_2_vref} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmr_2_vref} {PAP_IO_LOC} {AD21}
+define_attribute {p:cmr_2_vref} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_2_vref} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_2_vref} {PAP_IO_REGISTER} {TRUE}
+define_attribute {p:cmr_2_vref} {PAP_IO_NONE} {TRUE}
+
+# cmr_2_rst  (J26 pin 35)
+define_attribute {p:cmr_2_rst} {PAP_IO_DIRECTION} {OUTPUT}
+define_attribute {p:cmr_2_rst} {PAP_IO_LOC} {AF22}
+define_attribute {p:cmr_2_rst} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmr_2_rst} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmr_2_rst} {PAP_IO_DRIVE} {4}
+define_attribute {p:cmr_2_rst} {PAP_IO_SLEW} {FAST}
+define_attribute {p:cmr_2_rst} {PAP_IO_NONE} {TRUE}
+

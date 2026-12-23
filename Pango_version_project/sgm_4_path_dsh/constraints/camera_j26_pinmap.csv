@@ -1,0 +1,35 @@
+cam_mes_signal,mes50hp_40pin_pin,j26_40pin_pin,pg2l200h_loc,direction,mes50hp_fdc_literal_iostandard,mes50hp_pcf_iostandard,notes
+cmr_1_din[7],3,3,AC23,input,LVCMOS12,LVCMOS12,MES50HP J8 pin3 to J26 pin3
+cmr_1_i2c_sda,4,4,AC22,inout,LVCMOS33,LVCMOS33,
+cmr_1_din[5],5,5,AD26,input,LVCMOS12,LVCMOS12,
+cmr_1_i2c_scl,6,6,AD25,output,LVCMOS33,LVCMOS33,FZ board-tested profile uses output SCL; MES50HP reference used inout
+cmr_1_din[4],7,7,AD24,input,LVCMOS12,LVCMOS12,
+cmr_1_din[0],8,8,AD23,input,LVCMOS12,LVCMOS12,
+cmr_1_href,9,9,AF20,input,LVCMOS33,LVCMOS33,
+cmr_1_din[6],10,10,AF19,input,LVCMOS12,LVCMOS12,
+cmr_1_din[1],11,11,AE20,input,LVCMOS12,LVCMOS12,
+cmr_1_rst,12,12,AD20,output,LVCMOS33,LVCMOS33,
+cmr_1_din[2],13,13,AF18,input,LVCMOS12,LVCMOS12,
+cmr_1_din[3],14,14,AE18,input,LVCMOS12,LVCMOS12,
+cmr_1_vref,17,17,AB20,input,LVCMOS33,LVCMOS33,
+cmr_1_pclk,18,18,AA20,input,LVCMOS33,LVCMOS33,
+cmr_2_i2c_sda,20,20,AC17,inout,LVCMOS33,LVCMOS33,
+cmr_2_din[7],21,21,AC16,input,LVCMOS12,LVCMOS12,
+cmr_2_din[6],22,22,AB16,input,LVCMOS12,LVCMOS12,
+cmr_2_i2c_scl,23,23,W15,output,LVCMOS33,LVCMOS33,FZ board-tested profile uses output SCL; MES50HP reference used inout
+cmr_2_din[3],24,24,W14,input,LVCMOS12,LVCMOS12,
+cmr_2_din[1],25,25,AE26,input,LVCMOS12,LVCMOS12,
+cmr_2_din[2],26,26,AE25,input,LVCMOS12,LVCMOS12,
+cmr_2_din[4],27,27,AF25,input,LVCMOS12,LVCMOS12,
+cmr_2_din[5],29,29,AF23,input,LVCMOS12,LVCMOS12,
+cmr_2_din[0],31,31,AD19,input,LVCMOS12,LVCMOS12,
+cmr_2_pclk,32,32,AC19,input,LVCMOS33,LVCMOS33,
+cmr_2_href,33,33,AE21,input,LVCMOS33,LVCMOS33,
+cmr_2_vref,34,34,AD21,input,LVCMOS33,LVCMOS33,
+cmr_2_rst,35,35,AF22,output,LVCMOS33,LVCMOS33,
+spare_ex_io_7n,15,15,AF17,unused,,,MES50HP unused
+spare_ex_io_7p,16,16,AE17,unused,,,MES50HP unused
+spare_ex_io_14n,19,19,AD17,unused,,,MES50HP unused
+spare_ex_io_4p,28,28,AF24,unused,,,MES50HP unused
+spare_ex_io_6p,30,30,AE23,unused,,,MES50HP unused
+spare_ex_io_1p,36,36,AE22,unused,,,MES50HP unused

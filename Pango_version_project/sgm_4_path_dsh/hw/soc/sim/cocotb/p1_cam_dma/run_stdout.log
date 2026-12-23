@@ -1,0 +1,266 @@
+=== P1-03 soc_cam_dma + AXI4 write memory cocotb regression ===
+seed=20261222 default_seed=20261222 cocotb=2.1.0 python=3.12.3
+test_dir=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb/p1_cam_dma
+rtl_dir=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/rtl
+build_root=/root/sgm_sim/p1/p1_cam_dma/sim_build
+
+--- [dma] build hdl_toplevel=soc_cam_dma parameters={'CAM_BASE': 4194304, 'AXI_ID': 98} (soc_cam_dma CAM_BASE=0x40_0000 AXI_ID=0x62 (camera-2 params in soc_top)) ---
+--- [dma] run cocotb test_module=test_cam_dma ---
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.12/dist-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 20261222
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_cam_dma.test_good_frames_slot_cycle_and_alloc (1/6)
+                                                            5 good frames -> slots 0,1,2,3,0; one denied frame (slot READY) -> ev_starve, then release and retry.
+     0.00ns INFO     cocotb.soc_cam_dma                 seed=20261222 good frames: slots 0..3 cycle, READY-slot alloc denial, release+retry
+    68.00ns INFO     cocotb.soc_cam_dma                 CHECK reset_outputs_idle PASS
+    68.00ns INFO     cocotb.soc_cam_dma                 CHECK initial_slots_all_FREE PASS
+520476.00ns INFO     cocotb.soc_cam_dma                 CHECK seq0_ev_good_pulsed_seq0_slot0 PASS
+520476.00ns INFO     cocotb.soc_cam_dma                 CHECK seq0_frame_seq_and_slot_outputs PASS
+520476.00ns INFO     cocotb.soc_cam_dma                 CHECK seq0_alloc_req_once_cur_seq0_cur_slot0_granted PASS
+520476.00ns INFO     cocotb.soc_cam_dma                 CHECK seq0_2400_AW_19200_W_2400_B PASS
+520476.00ns INFO     cocotb.soc_cam_dma                 CHECK seq0_burst_addresses_slot0_base_plus_jx256 PASS
+520476.00ns INFO     cocotb.soc_cam_dma                 CHECK seq0_slot0_memory_bit_exact_19200_words PASS
+520476.00ns INFO     cocotb.soc_cam_dma                 CHECK seq0_slot0_state_READY_after_ev_good PASS
+520476.00ns INFO     cocotb.soc_cam_dma                 CHECK seq0_fifo_drained PASS
+1040876.00ns INFO     cocotb.soc_cam_dma                 CHECK seq1_ev_good_pulsed_seq1_slot1 PASS
+1040876.00ns INFO     cocotb.soc_cam_dma                 CHECK seq1_frame_seq_and_slot_outputs PASS
+1040876.00ns INFO     cocotb.soc_cam_dma                 CHECK seq1_alloc_req_once_cur_seq1_cur_slot1_granted PASS
+1040876.00ns INFO     cocotb.soc_cam_dma                 CHECK seq1_2400_AW_19200_W_2400_B PASS
+1040876.00ns INFO     cocotb.soc_cam_dma                 CHECK seq1_burst_addresses_slot1_base_plus_jx256 PASS
+1040876.00ns INFO     cocotb.soc_cam_dma                 CHECK seq1_slot1_memory_bit_exact_19200_words PASS
+1040876.00ns INFO     cocotb.soc_cam_dma                 CHECK seq1_slot1_state_READY_after_ev_good PASS
+1040876.00ns INFO     cocotb.soc_cam_dma                 CHECK seq1_fifo_drained PASS
+1561276.00ns INFO     cocotb.soc_cam_dma                 CHECK seq2_ev_good_pulsed_seq2_slot2 PASS
+1561276.00ns INFO     cocotb.soc_cam_dma                 CHECK seq2_frame_seq_and_slot_outputs PASS
+1561276.00ns INFO     cocotb.soc_cam_dma                 CHECK seq2_alloc_req_once_cur_seq2_cur_slot2_granted PASS
+1561276.00ns INFO     cocotb.soc_cam_dma                 CHECK seq2_2400_AW_19200_W_2400_B PASS
+1561276.00ns INFO     cocotb.soc_cam_dma                 CHECK seq2_burst_addresses_slot2_base_plus_jx256 PASS
+1561276.00ns INFO     cocotb.soc_cam_dma                 CHECK seq2_slot2_memory_bit_exact_19200_words PASS
+1561276.00ns INFO     cocotb.soc_cam_dma                 CHECK seq2_slot2_state_READY_after_ev_good PASS
+1561276.00ns INFO     cocotb.soc_cam_dma                 CHECK seq2_fifo_drained PASS
+2081676.00ns INFO     cocotb.soc_cam_dma                 CHECK seq3_ev_good_pulsed_seq3_slot3 PASS
+2081676.00ns INFO     cocotb.soc_cam_dma                 CHECK seq3_frame_seq_and_slot_outputs PASS
+2081676.00ns INFO     cocotb.soc_cam_dma                 CHECK seq3_alloc_req_once_cur_seq3_cur_slot3_granted PASS
+2081676.00ns INFO     cocotb.soc_cam_dma                 CHECK seq3_2400_AW_19200_W_2400_B PASS
+2081676.00ns INFO     cocotb.soc_cam_dma                 CHECK seq3_burst_addresses_slot3_base_plus_jx256 PASS
+2081676.00ns INFO     cocotb.soc_cam_dma                 CHECK seq3_slot3_memory_bit_exact_19200_words PASS
+2081676.00ns INFO     cocotb.soc_cam_dma                 CHECK seq3_slot3_state_READY_after_ev_good PASS
+2081676.00ns INFO     cocotb.soc_cam_dma                 CHECK seq3_fifo_drained PASS
+2081676.00ns INFO     cocotb.soc_cam_dma                 CHECK after_4_good_slots_0_3_READY PASS
+2081676.00ns INFO     cocotb.soc_cam_dma                 CHECK counts_after_4_good_good4_bad0_starve0 PASS
+2081676.00ns INFO     cocotb.soc_cam_dma                 CHECK err_output_0_after_good_frames PASS
+2238076.00ns INFO     cocotb.soc_cam_dma                 CHECK seq4_slot0_READY_alloc_denied_ev_starve PASS
+2238076.00ns INFO     cocotb.soc_cam_dma                 CHECK seq4_denied_request_logged_cur_seq4_slot0_ungranted PASS
+2238076.00ns INFO     cocotb.soc_cam_dma                 CHECK seq4_denied_whole_frame_dropped_no_AXI_bursts_no_W_beats PASS
+2238076.00ns INFO     cocotb.soc_cam_dma                 CHECK seq4_denied_not_counted_as_ev_bad_or_good PASS
+2238076.00ns INFO     cocotb.soc_cam_dma                 CHECK seq4_denied_frame_seq_slot_unchanged_3_3 PASS
+2238076.00ns INFO     cocotb.soc_cam_dma                 CHECK seq4_denied_slot0_still_READY PASS
+2238076.00ns INFO     cocotb.soc_cam_dma                 CHECK release_slot0_to_FREE PASS
+2758476.00ns INFO     cocotb.soc_cam_dma                 CHECK seq4_retry_ev_good_seq4_slot0 PASS
+2758476.00ns INFO     cocotb.soc_cam_dma                 CHECK seq4_retry_outputs_4_0 PASS
+2758476.00ns INFO     cocotb.soc_cam_dma                 CHECK seq4_retry_alloc_granted PASS
+2758476.00ns INFO     cocotb.soc_cam_dma                 CHECK seq4_retry_2400_AW_19200_W PASS
+2758476.00ns INFO     cocotb.soc_cam_dma                 CHECK seq4_retry_burst_addresses_slot0 PASS
+2758476.00ns INFO     cocotb.soc_cam_dma                 CHECK seq4_retry_slot0_overwritten_new_golden_bit_exact PASS
+2758476.00ns INFO     cocotb.soc_cam_dma                 CHECK seq4_retry_slot0_READY_again PASS
+2758476.00ns INFO     cocotb.soc_cam_dma                 CHECK total_12000_AW_96000_W_12000_B_12000_WLAST PASS
+2758476.00ns INFO     cocotb.soc_cam_dma                 CHECK all_12000_bursts_AWLEN7_AWSIZE5_INCR_ID62_WSTRB_all_8beats_B_OKAY PASS
+2758476.00ns INFO     cocotb.soc_cam_dma                 CHECK no_axi_field_violations PASS
+2758476.00ns INFO     cocotb.soc_cam_dma                 CHECK no_axi_protocol_errors PASS
+2758476.00ns INFO     cocotb.soc_cam_dma                 CHECK final_counts_good5_bad0_starve1 PASS
+2758476.00ns INFO     cocotb.soc_cam_dma                 CHECK alloc_requests_6_total_5_granted_1_denied PASS
+2758476.00ns INFO     cocotb.soc_cam_dma                 CHECK err_output_stays_0 PASS
+2758476.00ns INFO     cocotb.soc_cam_dma                 ALL 58 CHECKS PASSED
+2758476.00ns INFO     cocotb.regression                  test_cam_dma.test_good_frames_slot_cycle_and_alloc passed
+2758476.00ns INFO     cocotb.regression                  running test_cam_dma.test_bad_frames_not_published_and_alloc_denied (2/6)
+                                                            EOF count mismatches / overflow flag -> ev_bad, no publication, slot released; alloc denied drops frame.
+2758476.00ns INFO     cocotb.soc_cam_dma                 seed=20261222 bad frames: pix/lines/beats mismatch + overflow flag; alloc denied on FREE slot
+3278960.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_pix_mismatch_ev_bad_seq5_slot1 PASS
+3278960.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_pix_mismatch_not_published_no_ev_good_frame_seq_slot_unchanged PASS
+3278960.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_pix_mismatch_alloc_request_granted_once PASS
+3278960.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_pix_mismatch_slot1_released_FREE_by_ev_bad PASS
+3278960.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_pix_mismatch_rtl_wrote_2400_bursts_19200_beats_before_EOF PASS
+3278960.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_pix_mismatch_err_output_0_only_BRESP_sets_err PASS
+3278960.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_pix_mismatch_fifo_drained PASS
+3278960.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_pix_mismatch_slot1_written_data_unpublished_rtl_behavior PASS
+3799360.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_lines_mismatch_ev_bad_seq6_slot2 PASS
+3799360.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_lines_mismatch_not_published_no_ev_good_frame_seq_slot_unchanged PASS
+3799360.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_lines_mismatch_alloc_request_granted_once PASS
+3799360.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_lines_mismatch_slot2_released_FREE_by_ev_bad PASS
+3799360.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_lines_mismatch_rtl_wrote_2400_bursts_19200_beats_before_EOF PASS
+3799360.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_lines_mismatch_err_output_0_only_BRESP_sets_err PASS
+3799360.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_lines_mismatch_fifo_drained PASS
+3799360.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_lines_mismatch_slot2_written_data_unpublished_rtl_behavior PASS
+4319760.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_beats_mismatch_ev_bad_seq7_slot3 PASS
+4319760.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_beats_mismatch_not_published_no_ev_good_frame_seq_slot_unchanged PASS
+4319760.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_beats_mismatch_alloc_request_granted_once PASS
+4319760.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_beats_mismatch_slot3_released_FREE_by_ev_bad PASS
+4319760.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_beats_mismatch_rtl_wrote_2400_bursts_19200_beats_before_EOF PASS
+4319760.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_beats_mismatch_err_output_0_only_BRESP_sets_err PASS
+4319760.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_beats_mismatch_fifo_drained PASS
+4319760.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_beats_mismatch_slot3_written_data_unpublished_rtl_behavior PASS
+4840160.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_overflow_flag_ev_bad_seq8_slot0 PASS
+4840160.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_overflow_flag_not_published_no_ev_good_frame_seq_slot_unchanged PASS
+4840160.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_overflow_flag_alloc_request_granted_once PASS
+4840160.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_overflow_flag_slot0_released_FREE_by_ev_bad PASS
+4840160.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_overflow_flag_rtl_wrote_2400_bursts_19200_beats_before_EOF PASS
+4840160.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_overflow_flag_err_output_0_only_BRESP_sets_err PASS
+4840160.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_overflow_flag_fifo_drained PASS
+4840160.00ns INFO     cocotb.soc_cam_dma                 CHECK bad_overflow_flag_slot0_written_data_unpublished_rtl_behavior PASS
+4840160.00ns INFO     cocotb.soc_cam_dma                 CHECK counts_good0_bad4_starve0 PASS
+4840160.00ns INFO     cocotb.soc_cam_dma                 CHECK all_slots_FREE_after_4_bad_frames PASS
+4996560.00ns INFO     cocotb.soc_cam_dma                 CHECK alloc_denied_FREE_slot_ev_starve_seq9_slot1 PASS
+4996560.00ns INFO     cocotb.soc_cam_dma                 CHECK alloc_denied_no_AXI_bursts_no_W_beats_frame_dropped PASS
+4996560.00ns INFO     cocotb.soc_cam_dma                 CHECK alloc_denied_not_counted_ev_bad_or_good PASS
+4996560.00ns INFO     cocotb.soc_cam_dma                 CHECK alloc_denied_request_logged_cur_seq9_slot1_ungranted PASS
+4996560.00ns INFO     cocotb.soc_cam_dma                 CHECK alloc_denied_slot1_remains_FREE PASS
+4996560.00ns INFO     cocotb.soc_cam_dma                 CHECK alloc_denied_frame_seq_slot_outputs_unchanged PASS
+5516960.00ns INFO     cocotb.soc_cam_dma                 CHECK recovery_after_deny_ev_good_seq9_slot1 PASS
+5516960.00ns INFO     cocotb.soc_cam_dma                 CHECK recovery_outputs_frame_seq9_slot1 PASS
+5516960.00ns INFO     cocotb.soc_cam_dma                 CHECK recovery_2400_AW_19200_W_2400_B PASS
+5516960.00ns INFO     cocotb.soc_cam_dma                 CHECK recovery_burst_addresses_slot1 PASS
+5516960.00ns INFO     cocotb.soc_cam_dma                 CHECK recovery_slot1_memory_bit_exact_19200_words PASS
+5516960.00ns INFO     cocotb.soc_cam_dma                 CHECK recovery_slot1_READY PASS
+5516960.00ns INFO     cocotb.soc_cam_dma                 CHECK total_12000_AW_96000_W_12000_B PASS
+5516960.00ns INFO     cocotb.soc_cam_dma                 CHECK all_12000_bursts_well_formed_B_OKAY PASS
+5516960.00ns INFO     cocotb.soc_cam_dma                 CHECK no_axi_field_violations PASS
+5516960.00ns INFO     cocotb.soc_cam_dma                 CHECK no_axi_protocol_errors PASS
+5516960.00ns INFO     cocotb.soc_cam_dma                 CHECK final_counts_good1_bad4_starve1 PASS
+5516960.00ns INFO     cocotb.soc_cam_dma                 ALL 51 CHECKS PASSED
+5516960.00ns INFO     cocotb.regression                  test_cam_dma.test_bad_frames_not_published_and_alloc_denied passed
+5516960.00ns INFO     cocotb.regression                  running test_cam_dma.test_premature_eof_mid_burst_zero_pad (3/6)
+                                                            100 beats then EOF in the middle of an 8-beat burst: remaining 4 W beats zero-padded, ev_bad, slot freed, next frame good.
+5516960.00ns INFO     cocotb.soc_cam_dma                 seed=20261222 premature EOF after 100 beats: zero-pad + ev_bad + recovery
+5521444.00ns INFO     cocotb.soc_cam_dma                 CHECK premature_eof_ev_bad_seq2_slot2 PASS
+5521444.00ns INFO     cocotb.soc_cam_dma                 CHECK premature_eof_13_bursts_104_W_beats_13_WLAST_13_B PASS
+5521444.00ns INFO     cocotb.soc_cam_dma                 CHECK premature_eof_first_100_beats_bit_exact_golden PASS
+5521444.00ns INFO     cocotb.soc_cam_dma                 CHECK premature_eof_remaining_4_beats_of_burst_zero_padded PASS
+5521444.00ns INFO     cocotb.soc_cam_dma                 CHECK premature_eof_slot2_released_FREE PASS
+5521444.00ns INFO     cocotb.soc_cam_dma                 CHECK premature_eof_not_published PASS
+5521444.00ns INFO     cocotb.soc_cam_dma                 CHECK premature_eof_fifo_drained PASS
+5521444.00ns INFO     cocotb.soc_cam_dma                 CHECK premature_eof_13_bursts_well_formed PASS
+6041844.00ns INFO     cocotb.soc_cam_dma                 CHECK recover_after_premature_eof_ev_good_seq2_slot2 PASS
+6041844.00ns INFO     cocotb.soc_cam_dma                 CHECK recover_outputs_frame_seq2_slot2 PASS
+6041844.00ns INFO     cocotb.soc_cam_dma                 CHECK recover_2413_total_AW_19304_W_2413_B PASS
+6041844.00ns INFO     cocotb.soc_cam_dma                 CHECK recover_burst_addresses_slot2 PASS
+6041844.00ns INFO     cocotb.soc_cam_dma                 CHECK recover_slot2_memory_bit_exact_new_golden PASS
+6041844.00ns INFO     cocotb.soc_cam_dma                 CHECK all_2413_bursts_well_formed_B_OKAY PASS
+6041844.00ns INFO     cocotb.soc_cam_dma                 CHECK no_axi_field_violations PASS
+6041844.00ns INFO     cocotb.soc_cam_dma                 CHECK no_axi_protocol_errors PASS
+6041844.00ns INFO     cocotb.soc_cam_dma                 CHECK final_counts_good1_bad1_starve0 PASS
+6041844.00ns INFO     cocotb.soc_cam_dma                 ALL 17 CHECKS PASSED
+6041844.00ns INFO     cocotb.regression                  test_cam_dma.test_premature_eof_mid_burst_zero_pad passed
+6041844.00ns INFO     cocotb.regression                  running test_cam_dma.test_sof_restart_mid_frame_alloc_handshake (4/6)
+                                                            New SOF mid-frame (no EOF): ev_bad with the OLD seq/slot, then the new frame does a normal alloc handshake.
+6041844.00ns INFO     cocotb.soc_cam_dma                 seed=20261222 new SOF mid-frame (FIXED): ev_bad old seq6/slot2, new frame 7/3 via D_ALLOC handshake
+6566328.00ns INFO     cocotb.soc_cam_dma                 CHECK sof_restart_events_bad_then_good PASS
+6566328.00ns INFO     cocotb.soc_cam_dma                 CHECK sof_restart_ev_bad_pulse_carries_OLD_cur_seq6_cur_slot2 PASS
+6566328.00ns INFO     cocotb.soc_cam_dma                 CHECK sof_restart_ev_good_seq7_slot3_outputs PASS
+6566328.00ns INFO     cocotb.soc_cam_dma                 CHECK sof_restart_TWO_alloc_requests_old6_2_and_new7_3_each_granted PASS
+6566328.00ns INFO     cocotb.soc_cam_dma                 CHECK sof_restart_new_frame_alloc_req_AFTER_old_ev_bad PASS
+6566328.00ns INFO     cocotb.soc_cam_dma                 CHECK sof_restart_2413_AW_19304_W_2413_B PASS
+6566328.00ns INFO     cocotb.soc_cam_dma                 CHECK sof_restart_slot2_first_100_beats_golden_then_4_zero_pad PASS
+6566328.00ns INFO     cocotb.soc_cam_dma                 CHECK sof_restart_slot3_memory_bit_exact_beatsB PASS
+6566328.00ns INFO     cocotb.soc_cam_dma                 CHECK sof_restart_frame_mgr_old_slot2_FREE_new_slot3_READY_no_leak PASS
+6566328.00ns INFO     cocotb.soc_cam_dma                 CHECK sof_restart_no_axi_field_violations PASS
+6566328.00ns INFO     cocotb.soc_cam_dma                 CHECK sof_restart_no_protocol_errors PASS
+7086728.00ns INFO     cocotb.soc_cam_dma                 CHECK after_sof_restart_normal_frame_alloc_and_publish PASS
+7086728.00ns INFO     cocotb.soc_cam_dma                 CHECK after_sof_restart_outputs_8_0 PASS
+7086728.00ns INFO     cocotb.soc_cam_dma                 CHECK after_sof_restart_burst_addresses_slot0 PASS
+7086728.00ns INFO     cocotb.soc_cam_dma                 CHECK after_sof_restart_slot0_memory_bit_exact_beatsC PASS
+7086728.00ns INFO     cocotb.soc_cam_dma                 CHECK after_sof_restart_4813_AW_4813_B PASS
+7086728.00ns INFO     cocotb.soc_cam_dma                 CHECK all_4813_bursts_well_formed_B_OKAY PASS
+7086728.00ns INFO     cocotb.soc_cam_dma                 CHECK final_counts_good2_bad1_starve0 PASS
+7086728.00ns INFO     cocotb.soc_cam_dma                 ALL 18 CHECKS PASSED
+7086728.00ns INFO     cocotb.regression                  test_cam_dma.test_sof_restart_mid_frame_alloc_handshake passed
+7086728.00ns INFO     cocotb.regression                  running test_cam_dma.test_sof_restart_alloc_denied_and_drop_resync (5/6)
+                                                            Mid-frame new SOF whose alloc is denied -> ev_starve + D_DROP; D_DROP resyncs when it meets a new SOF.
+7086728.00ns INFO     cocotb.soc_cam_dma                 seed=20261222 mid-frame SOF with denied alloc (ev_starve/D_DROP) + D_DROP resync on a new SOF
+7607212.00ns INFO     cocotb.soc_cam_dma                 CHECK setup_good_seq3_slot3_READY PASS
+7607212.00ns INFO     cocotb.soc_cam_dma                 CHECK setup_good_2400_AW_19200_W PASS
+7767612.00ns INFO     cocotb.soc_cam_dma                 CHECK deny_events_good_then_bad6_2_then_starve7_3 PASS
+7767612.00ns INFO     cocotb.soc_cam_dma                 CHECK deny_requests_3_3_granted_6_2_granted_7_3_denied PASS
+7767612.00ns INFO     cocotb.soc_cam_dma                 CHECK deny_frame6_ev_bad_carries_OLD_seq6_slot2 PASS
+7767612.00ns INFO     cocotb.soc_cam_dma                 CHECK deny_only_13_bursts_for_frame6_no_bursts_for_denied_frame7 PASS
+7767612.00ns INFO     cocotb.soc_cam_dma                 CHECK deny_slot2_released_FREE_slot3_still_READY_no_leak PASS
+7767612.00ns INFO     cocotb.soc_cam_dma                 CHECK deny_slot3_content_untouched_still_beats3 PASS
+7767612.00ns INFO     cocotb.soc_cam_dma                 CHECK deny_slot2_partial_frame6_100_beats_golden_then_4_zero_pad PASS
+7767612.00ns INFO     cocotb.soc_cam_dma                 CHECK deny_frame_seq_slot_outputs_still_from_good_seq3 PASS
+7767612.00ns INFO     cocotb.soc_cam_dma                 CHECK deny_fifo_drained_after_D_DROP PASS
+8288012.00ns INFO     cocotb.soc_cam_dma                 CHECK setup_good_seq1_slot1_READY PASS
+8808412.00ns INFO     cocotb.soc_cam_dma                 CHECK drop_resync_events_starve5_1_then_good8_0 PASS
+8808412.00ns INFO     cocotb.soc_cam_dma                 CHECK drop_resync_requests_5_1_denied_then_8_0_granted PASS
+8808412.00ns INFO     cocotb.soc_cam_dma                 CHECK drop_resync_new_frame_alloc_req_after_old_ev_starve PASS
+8808412.00ns INFO     cocotb.soc_cam_dma                 CHECK drop_resync_outputs_seq8_slot0 PASS
+8808412.00ns INFO     cocotb.soc_cam_dma                 CHECK drop_resync_total_7213_AW_57704_W_7213_B PASS
+8808412.00ns INFO     cocotb.soc_cam_dma                 CHECK drop_resync_frame8_burst_addresses_slot0 PASS
+8808412.00ns INFO     cocotb.soc_cam_dma                 CHECK drop_resync_slot0_memory_bit_exact_beats8 PASS
+8808412.00ns INFO     cocotb.soc_cam_dma                 CHECK drop_resync_slot1_content_untouched_still_beats1 PASS
+8808412.00ns INFO     cocotb.soc_cam_dma                 CHECK drop_resync_slot_states_slot0_READY_slot1_READY_slot3_READY_no_leak PASS
+8808412.00ns INFO     cocotb.soc_cam_dma                 CHECK drop_resync_fifo_drained PASS
+8808412.00ns INFO     cocotb.soc_cam_dma                 CHECK final_counts_good3_bad1_starve2 PASS
+8808412.00ns INFO     cocotb.soc_cam_dma                 CHECK all_7213_bursts_well_formed_B_OKAY_no_slverr PASS
+8808412.00ns INFO     cocotb.soc_cam_dma                 CHECK no_axi_field_violations PASS
+8808412.00ns INFO     cocotb.soc_cam_dma                 CHECK no_axi_protocol_errors PASS
+8808412.00ns INFO     cocotb.soc_cam_dma                 ALL 26 CHECKS PASSED
+8808412.00ns INFO     cocotb.regression                  test_cam_dma.test_sof_restart_alloc_denied_and_drop_resync passed
+8808412.00ns INFO     cocotb.regression                  running test_cam_dma.test_bresp_error_sticky_and_backpressure (6/6)
+                                                            BRESP SLVERR on one burst: err=1 sticky, frame ev_bad not published; next good frame publishes; AXI stalls.
+8808412.01ns INFO     cocotb.soc_cam_dma                 seed=20261222 BRESP SLVERR on burst 10 + AW/W backpressure, sticky err
+9484896.01ns INFO     cocotb.soc_cam_dma                 CHECK bresp_err_ev_bad_seq5_slot1 PASS
+9484896.01ns INFO     cocotb.soc_cam_dma                 CHECK bresp_err_err_output_1 PASS
+9484896.01ns INFO     cocotb.soc_cam_dma                 CHECK bresp_err_not_published PASS
+9484896.01ns INFO     cocotb.soc_cam_dma                 CHECK bresp_err_frame_still_2400_AW_19200_W_2400_B PASS
+9484896.01ns INFO     cocotb.soc_cam_dma                 CHECK bresp_err_only_burst10_slverr_others_okay PASS
+9484896.01ns INFO     cocotb.soc_cam_dma                 CHECK bresp_err_slot1_released_FREE PASS
+9484896.01ns INFO     cocotb.soc_cam_dma                 CHECK bresp_err_slot1_data_was_written_but_unpublished PASS
+9484896.01ns INFO     cocotb.soc_cam_dma                 CHECK bresp_err_bursts_fields_well_formed_except_slverr PASS
+10161296.01ns INFO     cocotb.soc_cam_dma                 CHECK after_bresp_err_good_frame_publishes_seq6_slot2 PASS
+10161296.01ns INFO     cocotb.soc_cam_dma                 CHECK after_bresp_err_err_output_remains_1_sticky PASS
+10161296.01ns INFO     cocotb.soc_cam_dma                 CHECK after_bresp_err_2400_AW_19200_W_2400_B PASS
+10161296.01ns INFO     cocotb.soc_cam_dma                 CHECK after_bresp_err_burst_addresses_slot2 PASS
+10161296.01ns INFO     cocotb.soc_cam_dma                 CHECK after_bresp_err_slot2_memory_bit_exact PASS
+10161296.01ns INFO     cocotb.soc_cam_dma                 CHECK after_bresp_err_slot2_READY PASS
+10161296.01ns INFO     cocotb.soc_cam_dma                 CHECK backpressure_was_actually_exercised PASS
+10161296.01ns INFO     cocotb.soc_cam_dma                 CHECK no_protocol_errors_payload_stable_under_backpressure PASS
+10161296.01ns INFO     cocotb.soc_cam_dma                 CHECK no_axi_field_violations PASS
+10161296.01ns INFO     cocotb.soc_cam_dma                 CHECK all_4800_bursts_well_formed_1_slverr PASS
+10161296.01ns INFO     cocotb.soc_cam_dma                 CHECK final_counts_good1_bad1_starve0 PASS
+10161296.01ns INFO     cocotb.soc_cam_dma                 CHECK alloc_requests_2_both_granted PASS
+10161296.01ns INFO     cocotb.soc_cam_dma                 backpressure: aw_stall_cycles=4801 w_stall_cycles=33600
+10161296.01ns INFO     cocotb.soc_cam_dma                 ALL 20 CHECKS PASSED
+10161296.01ns INFO     cocotb.regression                  test_cam_dma.test_bresp_error_sticky_and_backpressure passed
+10161296.01ns INFO     cocotb.regression                  *********************************************************************************************************************
+                                                        ** TEST                                                         STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *********************************************************************************************************************
+                                                        ** test_cam_dma.test_good_frames_slot_cycle_and_alloc            PASS     2758476.00          26.27     104996.12  **
+                                                        ** test_cam_dma.test_bad_frames_not_published_and_alloc_denied   PASS     2758484.00          26.23     105173.96  **
+                                                        ** test_cam_dma.test_premature_eof_mid_burst_zero_pad            PASS      524884.00           4.84     108436.39  **
+                                                        ** test_cam_dma.test_sof_restart_mid_frame_alloc_handshake       PASS     1044884.00           9.77     106957.43  **
+                                                        ** test_cam_dma.test_sof_restart_alloc_denied_and_drop_resync    PASS     1721684.00          16.56     103996.39  **
+                                                        ** test_cam_dma.test_bresp_error_sticky_and_backpressure         PASS     1352884.00          13.56      99792.02  **
+                                                        *********************************************************************************************************************
+                                                        ** TESTS=6 PASS=6 FAIL=0 SKIP=0                                          10161296.01          97.22     104514.11  **
+                                                        *********************************************************************************************************************
+--- [dma] test wall time 103.0 s ---
+RESULT [dma] test_good_frames_slot_cycle_and_alloc: PASS
+RESULT [dma] test_bad_frames_not_published_and_alloc_denied: PASS
+RESULT [dma] test_premature_eof_mid_burst_zero_pad: PASS
+RESULT [dma] test_sof_restart_mid_frame_alloc_handshake: PASS
+RESULT [dma] test_sof_restart_alloc_denied_and_drop_resync: PASS
+RESULT [dma] test_bresp_error_sticky_and_backpressure: PASS
+
+=== P1-03 summary ===
+  test_good_frames_slot_cycle_and_alloc                PASS
+  test_bad_frames_not_published_and_alloc_denied       PASS
+  test_premature_eof_mid_burst_zero_pad                PASS
+  test_sof_restart_mid_frame_alloc_handshake           PASS
+  test_sof_restart_alloc_denied_and_drop_resync        PASS
+  test_bresp_error_sticky_and_backpressure             PASS
+  testcases=6 passed=6 sim_ns=10161296
+TEST_RESULT P1-03 PASS seed=20261222 cycles=10161296 wall_s=103.14 test=p1_cam_dma

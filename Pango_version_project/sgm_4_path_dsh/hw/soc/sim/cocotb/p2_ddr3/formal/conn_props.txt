@@ -1,0 +1,147 @@
+# A6-formal: wrapper connection properties for plaintext ddr3_std.v (default parameters)
+# with ips2l_mcdq_wrapper_v1_9 and ddr3_std_ddrphy_top replaced by unconstrained stubs.
+# Each non-comment line: <lhs-signal> <rhs-signal-or-constant>
+# Proven with: sat -seq 1 -prove <lhs> <rhs> -verify
+# after: read_verilog -formal -sv <stubs> rtl/ips2l_rst_sync_v1_3.v ddr3_std.v
+#        hierarchy -check -top ddr3_std; proc; async2sync; dffunmap; flatten
+#
+# ===== A. clocks / resets (hierarchy wiring, NOT reset-timing behaviour) =====
+core_clk	u_ddrphy_top.ddrphy_sysclk
+u_ips_ddrc_top.clk	u_ddrphy_top.ddrphy_sysclk
+u_ddrc_rstn_sync.clk	u_ddrphy_top.ddrphy_sysclk
+u_ddrphy_top.ref_clk	ref_clk
+u_ddrphy_top.ddr_rstn	resetn
+u_ddrc_rstn_sync.rst_n	resetn
+u_ips_ddrc_top.rst_n	u_ddrc_rstn_sync.sig_synced
+u_ddrc_rstn_sync.sig_async	1'b1
+pll_lock	u_ddrphy_top.pll_lock
+phy_pll_lock	u_ddrphy_top.phy_pll_lock
+gpll_lock	u_ddrphy_top.gpll_lock
+rst_gpll_lock	u_ddrphy_top.rst_gpll_lock
+ddrphy_cpd_lock	u_ddrphy_top.ddrphy_cpd_lock
+#
+# ===== B. mcdq controller wrapper (u_ips_ddrc_top): status + AXI write channel =====
+u_ips_ddrc_top.phy_init_done	u_ddrphy_top.dfi_init_complete
+ddr_init_done	u_ips_ddrc_top.ddr_init_done
+u_ips_ddrc_top.axi_awaddr	axi_awaddr
+u_ips_ddrc_top.axi_awid	axi_awid
+u_ips_ddrc_top.axi_awlen	axi_awlen
+u_ips_ddrc_top.axi_awsize	axi_awsize
+u_ips_ddrc_top.axi_awburst	axi_awburst
+axi_awready	u_ips_ddrc_top.axi_awready
+u_ips_ddrc_top.axi_awvalid	axi_awvalid
+u_ips_ddrc_top.axi_wdata	axi_wdata
+u_ips_ddrc_top.axi_wstrb	axi_wstrb
+u_ips_ddrc_top.axi_wlast	axi_wlast
+u_ips_ddrc_top.axi_wvalid	axi_wvalid
+axi_wready	u_ips_ddrc_top.axi_wready
+u_ips_ddrc_top.axi_bready	axi_bready
+axi_bid	u_ips_ddrc_top.axi_bid
+axi_bresp	u_ips_ddrc_top.axi_bresp
+axi_bvalid	u_ips_ddrc_top.axi_bvalid
+#
+# ===== B. mcdq controller wrapper: AXI read channel =====
+u_ips_ddrc_top.axi_araddr	axi_araddr
+u_ips_ddrc_top.axi_arid	axi_arid
+u_ips_ddrc_top.axi_arlen	axi_arlen
+u_ips_ddrc_top.axi_arsize	axi_arsize
+u_ips_ddrc_top.axi_arburst	axi_arburst
+u_ips_ddrc_top.axi_arvalid	axi_arvalid
+axi_arready	u_ips_ddrc_top.axi_arready
+u_ips_ddrc_top.axi_rready	axi_rready
+axi_rdata	u_ips_ddrc_top.axi_rdata
+axi_rvalid	u_ips_ddrc_top.axi_rvalid
+axi_rlast	u_ips_ddrc_top.axi_rlast
+axi_rid	u_ips_ddrc_top.axi_rid
+axi_rresp	u_ips_ddrc_top.axi_rresp
+#
+# ===== B. mcdq controller wrapper: APB + DFI + ties =====
+u_ips_ddrc_top.apb_clk	apb_clk
+u_ips_ddrc_top.apb_rst_n	apb_rst_n
+u_ips_ddrc_top.apb_sel	apb_sel
+u_ips_ddrc_top.apb_enable	apb_enable
+u_ips_ddrc_top.apb_addr	apb_addr
+u_ips_ddrc_top.apb_write	apb_write
+apb_ready	u_ips_ddrc_top.apb_ready
+u_ips_ddrc_top.apb_wdata	apb_wdata
+apb_rdata	u_ips_ddrc_top.apb_rdata
+u_ips_ddrc_top.ddr_zqcs_req	1'b0
+u_ips_ddrc_top.dfi_phyupd_req	u_ddrphy_top.dfi_phyupd_req
+u_ips_ddrc_top.dfi_phyupd_ack	u_ddrphy_top.dfi_phyupd_ack
+u_ips_ddrc_top.dfi_address	u_ddrphy_top.dfi_address
+u_ips_ddrc_top.dfi_bank	u_ddrphy_top.dfi_bank
+u_ips_ddrc_top.dfi_cs_n	u_ddrphy_top.dfi_cs_n
+u_ips_ddrc_top.dfi_ras_n	u_ddrphy_top.dfi_ras_n
+u_ips_ddrc_top.dfi_cas_n	u_ddrphy_top.dfi_cas_n
+u_ips_ddrc_top.dfi_we_n	u_ddrphy_top.dfi_we_n
+u_ips_ddrc_top.dfi_cke	u_ddrphy_top.dfi_cke
+u_ips_ddrc_top.dfi_odt	u_ddrphy_top.dfi_odt
+u_ips_ddrc_top.dfi_wrdata	u_ddrphy_top.dfi_wrdata
+u_ips_ddrc_top.dfi_wrdata_en	u_ddrphy_top.dfi_wrdata_en
+u_ips_ddrc_top.dfi_wrdata_mask	u_ddrphy_top.dfi_wrdata_mask
+u_ips_ddrc_top.dfi_rddata	u_ddrphy_top.dfi_rddata
+u_ips_ddrc_top.dfi_rddata_valid	u_ddrphy_top.dfi_rddata_valid
+u_ddrphy_top.dfi_reset_n	1'b1
+u_ddrphy_top.force_samp_position	1'b0
+u_ddrphy_top.wrlvl_en	1'b1
+u_ddrphy_top.init_wrlvl_step	32'h00000000
+#
+# ===== C. DRAM pins (top <-> ddrphy) =====
+mem_cs_n	u_ddrphy_top.mem_cs_n
+mem_rst_n	u_ddrphy_top.mem_rst_n
+mem_ck	u_ddrphy_top.mem_ck
+mem_ck_n	u_ddrphy_top.mem_ck_n
+mem_cke	u_ddrphy_top.mem_cke
+mem_ras_n	u_ddrphy_top.mem_ras_n
+mem_cas_n	u_ddrphy_top.mem_cas_n
+mem_we_n	u_ddrphy_top.mem_we_n
+mem_odt	u_ddrphy_top.mem_odt
+mem_a	u_ddrphy_top.mem_a
+mem_ba	u_ddrphy_top.mem_ba
+mem_dqs	u_ddrphy_top.mem_dqs
+mem_dqs_n	u_ddrphy_top.mem_dqs_n
+mem_dq	u_ddrphy_top.mem_dq
+mem_dm	u_ddrphy_top.mem_dm
+#
+# ===== D. debug / calibration / update inputs to ddrphy =====
+u_ddrphy_top.dbg_gate_start	dbg_gate_start
+u_ddrphy_top.dbg_cpd_start	dbg_cpd_start
+u_ddrphy_top.dbg_ddrphy_rst_n	dbg_ddrphy_rst_n
+u_ddrphy_top.dbg_gpll_scan_rst	dbg_gpll_scan_rst
+u_ddrphy_top.samp_position_dyn_adj	samp_position_dyn_adj
+u_ddrphy_top.init_samp_position_even	init_samp_position_even
+u_ddrphy_top.wrcal_position_dyn_adj	wrcal_position_dyn_adj
+u_ddrphy_top.init_wrcal_position	init_wrcal_position
+u_ddrphy_top.force_read_clk_ctrl	force_read_clk_ctrl
+u_ddrphy_top.init_slip_step	init_slip_step
+u_ddrphy_top.init_read_clk_ctrl	init_read_clk_ctrl
+u_ddrphy_top.ck_dly_en	ck_dly_en
+u_ddrphy_top.init_ck_dly_step	init_ck_dly_step
+u_ddrphy_top.debug_cpd_offset_adj	debug_cpd_offset_adj
+u_ddrphy_top.debug_cpd_offset_dir	debug_cpd_offset_dir
+u_ddrphy_top.debug_cpd_offset	debug_cpd_offset
+#
+# ===== D. debug / calibration / status outputs from ddrphy =====
+debug_calib_ctrl	u_ddrphy_top.debug_calib_ctrl
+dbg_slice_status	u_ddrphy_top.dbg_slice_status
+dbg_slice_state	u_ddrphy_top.dbg_slice_state
+dbg_dll_upd_state	u_ddrphy_top.dbg_dll_upd_state
+debug_data	u_ddrphy_top.debug_data
+debug_gpll_dps_phase	u_ddrphy_top.debug_gpll_dps_phase
+dbg_rst_dps_state	u_ddrphy_top.dbg_rst_dps_state
+dbg_tran_err_rst_cnt	u_ddrphy_top.dbg_tran_err_rst_cnt
+dbg_ddrphy_init_fail	u_ddrphy_top.dbg_ddrphy_init_fail
+debug_dps_cnt_dir0	u_ddrphy_top.debug_dps_cnt_dir0
+debug_dps_cnt_dir1	u_ddrphy_top.debug_dps_cnt_dir1
+ck_dly_set_bin	u_ddrphy_top.ck_dly_set_bin
+dq_idly_bin	u_ddrphy_top.dq_idly_bin
+dq_odly_bin	u_ddrphy_top.dq_odly_bin
+align_error	u_ddrphy_top.align_error
+debug_rst_state	u_ddrphy_top.debug_rst_state
+debug_cpd_state	u_ddrphy_top.debug_cpd_state
+#
+# ===== D. internal-only debug wires driven by ddrphy outputs (not top ports) =====
+ck_step_ov_warning	u_ddrphy_top.ck_step_ov_warning
+wl_step_ov_warning	u_ddrphy_top.wl_step_ov_warning
+rstclk_phase_adj_cnt	u_ddrphy_top.rstclk_phase_adj_cnt
+debug_check_out_sync_point_state	u_ddrphy_top.debug_check_out_sync_point_state

@@ -1,0 +1,16 @@
+=== S0 backend=icarus start=2026-12-22T06:00:55Z host_python=3.12.3 ===
+ip_root=/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/ipcore/ddr3_std
+sources=118 includes=['/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/ipcore/ddr3_std', '/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/ipcore/ddr3_std/rtl/ddrphy']
+defines={'den4096Mb': 1, 'x16': 1, 'sg187E': 1} build_args=['-g2012'] build_dir=/root/sgm_sim/p2_ddr3/icarus_build
+BUILD FAILED backend=icarus after 1.67 s: RuntimeError: Command failed with return code: 2
+Traceback (most recent call last):
+  File "/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cocotb/p2_ddr3/run.py", line 253, in run_backend
+    runner.build(
+  File "/usr/local/lib/python3.12/dist-packages/cocotb_tools/runner.py", line 471, in build
+    self._execute(cmds, cwd=self.cwd)
+  File "/usr/local/lib/python3.12/dist-packages/cocotb_tools/runner.py", line 726, in _execute
+    self._execute_cmds(cmds, cwd, f)
+  File "/usr/local/lib/python3.12/dist-packages/cocotb_tools/runner.py", line 744, in _execute_cmds
+    raise RuntimeError(
+RuntimeError: Command failed with return code: 2
+=== S0 backend=icarus end=2026-12-22T06:00:56Z build=FAIL reason=ENCRYPTED_IP ===

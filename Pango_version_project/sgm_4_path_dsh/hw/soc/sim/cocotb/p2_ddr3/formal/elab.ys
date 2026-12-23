@@ -1,0 +1,12 @@
+# Yosys elaboration for the plaintext ddr3_std.v wrapper connection proofs.
+# Work dir layout (staged by the caller, e.g. ~/sgm_sim/p2/formal_lead):
+#   ddr3_std.v  define.vh  rtl/ips2l_rst_sync_v1_3.v  stubs/*.v
+# Stubs replace the encrypted submodules (ips2l_mcdq_wrapper_v1_9,
+# ddr3_std_ddrphy_top) with (* blackbox *) modules (outputs = unconstrained).
+read_verilog -formal -sv -I. stubs/ips2l_mcdq_wrapper_v1_9_stub.v stubs/ddr3_std_ddrphy_top_stub.v rtl/ips2l_rst_sync_v1_3.v ddr3_std.v
+hierarchy -check -top ddr3_std
+proc
+async2sync
+dffunmap
+flatten
+write_rtlil elab3.il

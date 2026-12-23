@@ -1,0 +1,31 @@
+=== S0 compile probes (2026-12-22T05:51:25Z) ===
+tools: Icarus Verilog version 12.0 (stable) (); Verilator 5.020 2024-01-01 rev (Debian 5.020-1)
+--- A. iverilog encrypted .vp (mcdq axi mc) ---
+rtl/mcdq/axi/ips2l_mcdq_axi_mc_v1_6.vp:11: syntax error
+I give up.
+rc=2
+--- B. iverilog plaintext wrapper only (encrypted submodules missing) ---
+ddr3_std.v:406: error: Unknown module type: ips2l_mcdq_wrapper_v1_9
+ddr3_std_ddrphy_top.v:465: error: Unknown module type: GTP_CLKBUFM
+ddr3_std_ddrphy_top.v:478: error: Unknown module type: ips2l_ddrphy_rst_clk_phase_adj_v1_14
+rtl/pll/ips2l_ddrphy_gpll_v1_3.v:104: error: Unknown module type: GTP_GPLL
+ddr3_std_ddrphy_top.v:522: error: Unknown module type: GTP_CLKBUFG
+rtl/pll/ips2l_ddrphy_gpll_v1_3.v:104: error: Unknown module type: GTP_GPLL
+rc=23
+--- C. verilator encrypted .vp ---
+%Error-BADSTDPRAGMA: rtl/mcdq/axi/ips2l_mcdq_axi_mc_v1_6.vp:3:17: Unknown '`pragma protect' error
+    3 | `pragma protect author="default" 
+      |                 ^~~~~~~~~~~~~~~~
+                     ... For error description see https://verilator.org/warn/BADSTDPRAGMA?v=5.020
+%Error-BADSTDPRAGMA: rtl/mcdq/axi/ips2l_mcdq_axi_mc_v1_6.vp:4:17: Unknown '`pragma protect' error
+rc=1
+--- D. verilator plaintext wrapper only ---
+%Error: rtl/pll/ips2l_ddrphy_gpll_v1_3.v:44:1: Cannot find file containing module: 'GTP_GPLL'
+%Error: ddr3_std_ddrphy_top.v:465:1: Cannot find file containing module: 'GTP_CLKBUFM'
+%Error: ddr3_std_ddrphy_top.v:471:1: Cannot find file containing module: 'ips2l_ddrphy_rst_clk_phase_adj_v1_14'
+%Error: ddr3_std_ddrphy_top.v:522:1: Cannot find file containing module: 'GTP_CLKBUFG'
+%Error: ddr3_std_ddrphy_top.v:564:1: Cannot find file containing module: 'ips2l_ddrphy_gpll_phase_v1_0'
+%Error: ddr3_std_ddrphy_top.v:573:1: Cannot find file containing module: 'GTP_CLKBUFG'
+%Error: ddr3_std_ddrphy_top.v:580:1: Cannot find file containing module: 'GTP_CLKPD'
+%Error: ddr3_std_ddrphy_top.v:600:1: Cannot find file containing module: 'ips2l_ddrphy_cpd_lock_v1_0'
+rc=1
