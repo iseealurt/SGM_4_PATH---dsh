@@ -1,0 +1,9 @@
+{
+  "name": "@local/pdsflow-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "pdsflow MCP bridge (config-only bundle): exposes mcp__pdsflow__pdsflow_* tools via @deepseek-ai/dsh-mcp-client",
+  "files": ["cordis.patch.yml"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}
