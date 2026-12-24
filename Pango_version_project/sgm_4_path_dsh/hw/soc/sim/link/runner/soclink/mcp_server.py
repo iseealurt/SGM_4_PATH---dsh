@@ -14,7 +14,7 @@ import sys
 import time
 import traceback
 
-from . import __version__, build, paths, scenario
+from . import __version__, artifacts, build, paths, scenario, validate
 from .jobs import TERMINAL, JobManager
 
 SERVER_NAME = "soclink"
@@ -27,7 +27,11 @@ INSTRUCTIONS = (
     "status 'running' if its wait timeout elapses; then call link_wait). Never use shell sleep "
     "or polling loops. Check link_result / link_log for details. Memory model: AXI_RAM; "
     "Gate E (DDR3 IP equivalence, including latency distribution) is pending until "
-    "MEM_EQUIVALENCE.md exists - conclusions are about the AXI_RAM model only."
+    "MEM_EQUIVALENCE.md exists - conclusions are about the AXI_RAM model only. "
+    "Artifacts: link_list_artifacts / link_read_artifact inspect a job's files (text only), "
+    "link_get_frame_image renders golden/captured/diff 640x480 PNGs into the job dir, "
+    "link_validate_scenario pre-checks a scenario without building or simulating, and "
+    "link_cleanup_jobs prunes old job dirs (dry-run unless apply=true; active jobs are never removed)."
 )
 
 _manager: JobManager | None = None
@@ -84,6 +88,32 @@ _TOOLS: list[dict] = [
      "inputSchema": {"type": "object", "properties": {"job_id": {"type": "string"}}, "required": ["job_id"], "additionalProperties": False}},
     {"name": "link_list_jobs", "description": "List recent jobs (newest first).",
      "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "default": 20, "minimum": 1, "maximum": 100}}, "additionalProperties": False}},
+    {"name": "link_list_artifacts", "description": "List files in a job's artifact directory (name, size, type text/binary, ext, modified; count and total bytes). Rejects invalid or unknown job ids.",
+     "inputSchema": {"type": "object", "properties": {
+         "job_id": {"type": "string", "description": "Job id returned by link_run / link_list_jobs."}
+     }, "required": ["job_id"], "additionalProperties": False}},
+    {"name": "link_read_artifact", "description": "Safely read a UTF-8 text artifact from a job's artifact directory (relative name; path traversal outside the job dir is rejected). Returns at most max_bytes bytes; larger files are flagged truncated=true. Binary/non-UTF-8 files return an error.",
+     "inputSchema": {"type": "object", "properties": {
+         "job_id": {"type": "string"},
+         "name": {"type": "string", "description": "Artifact path relative to the job directory (e.g. result.json, sim.log, meta.json)."},
+         "max_bytes": {"type": "integer", "default": 65536, "minimum": 256, "maximum": 262144}
+     }, "required": ["job_id", "name"], "additionalProperties": False}},
+    {"name": "link_validate_scenario", "description": "Read-only validation of a scenario: YAML load, supported kind/profile, input image presence + 640x480 RGB PNG check, left/right pair counts, golden RGB565 CRC32s and build cache status. Never builds or simulates.",
+     "inputSchema": {"type": "object", "properties": {
+         "scenario": {"type": "string", "description": "Scenario name from link_list_scenarios (e.g. boot_check, e2e_raw_3pairs)."}
+     }, "required": ["scenario"], "additionalProperties": False}},
+    {"name": "link_get_frame_image", "description": "Render one e2e frame as a 640x480 RGB PNG under the job artifact dir (frameimg_<side>_<pair>_<mode>.png) and return its path. mode='golden': the job's frames_<side>.hex pair slice (fallback: input PNG from meta.json); 'captured': cap_<side>_<pair>.hex; 'diff': same pixels grayscale, mismatching RGB565 pixels red, plus mismatches/total.",
+     "inputSchema": {"type": "object", "properties": {
+         "job_id": {"type": "string"},
+         "pair": {"type": "integer", "minimum": 0, "description": "0-based pair index listed in the job's meta.json."},
+         "side": {"type": "string", "enum": ["left", "right"]},
+         "mode": {"type": "string", "enum": ["golden", "captured", "diff"], "default": "diff"}
+     }, "required": ["job_id", "pair", "side"], "additionalProperties": False}},
+    {"name": "link_cleanup_jobs", "description": "Prune old job directories under artifacts/jobs. Keeps the newest `keep` job dirs and never deletes non-terminal jobs or dirs without a readable job.json. apply=false (default) is a dry run: returns would_delete[{job_id,size_bytes,status}], kept, skipped and freed_bytes estimate. apply=true deletes candidates and reports actual freed bytes. freed_bytes is an estimate for dry-run runs and actual removed bytes for apply=true.",
+     "inputSchema": {"type": "object", "properties": {
+         "keep": {"type": "integer", "default": 5, "minimum": 1, "maximum": 500, "description": "Number of newest job directories to keep (>= 1)."},
+         "apply": {"type": "boolean", "default": False, "description": "false (default): dry run, delete nothing; true: actually delete candidate directories."}
+     }, "additionalProperties": False}},
 ]
 
 
@@ -257,10 +287,102 @@ def _h_jobs(args):
     return ("\n".join(lines) if lines else "(no jobs)"), {"jobs": js}
 
 
+def _h_list_artifacts(args):
+    try:
+        obj = artifacts.list_artifacts(args.get("job_id"))
+    except artifacts.ArtifactError as e:
+        raise ToolError(e.code, e.message)
+    lines = [f"{f['name']} {f['size']} {f['type']}" for f in obj["files"]]
+    text = f"job {obj['job_id']}: {obj['count']} files, {obj['total_bytes']} bytes"
+    if lines:
+        text += "\n" + "\n".join(lines)
+    return text, obj
+
+
+def _h_read_artifact(args):
+    try:
+        obj = artifacts.read_artifact(args.get("job_id"), args.get("name"), args.get("max_bytes", 65536))
+    except artifacts.ArtifactError as e:
+        raise ToolError(e.code, e.message)
+    return obj["content"], obj
+
+
+def _h_validate_scenario(args):
+    name = args.get("scenario")
+    if not isinstance(name, str) or not name.strip():
+        raise ToolError("BAD_REQUEST", "scenario is required")
+    try:
+        obj = validate.validate_scenario(name)
+    except scenario.ScenarioError as e:
+        raise ToolError("BAD_REQUEST", str(e))
+    except ValueError as e:
+        raise ToolError("BAD_REQUEST", str(e))
+    text = (f"{'OK' if obj['ok'] else 'INVALID'} scenario={obj['scenario']} kind={obj['kind']} "
+            f"profile={obj['profile']} pairs={obj['npairs']} inputs={obj['expected_inputs']} "
+            f"problems={len(obj['problems'])}")
+    if obj["problems"]:
+        text += "\n" + "\n".join("- " + p for p in obj["problems"])
+    return text, obj
+
+
+def _h_frame_image(args):
+    try:
+        obj = artifacts.frame_image(args.get("job_id"), args.get("pair"), args.get("side"),
+                                    args.get("mode", "diff"))
+    except artifacts.ArtifactError as e:
+        raise ToolError(e.code, e.message)
+    text = f"{obj['mode']} {obj['side']}[{obj['pair']}] -> {obj['path']} ({obj['width']}x{obj['height']})"
+    if "mismatches" in obj:
+        text += f" mismatches={obj['mismatches']}/{obj['total']}"
+    return text, obj
+
+
+def _as_bool(v, default=False):
+    if v is None:
+        return default
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, str):
+        s = v.strip().lower()
+        if s in ("true", "1", "yes"):
+            return True
+        if s in ("false", "0", "no"):
+            return False
+    if isinstance(v, int) and v in (0, 1):
+        return bool(v)
+    raise ToolError("BAD_REQUEST", f"apply must be a boolean (got {v!r})")
+
+
+def _h_cleanup_jobs(args):
+    keep = args.get("keep", 5)
+    apply = _as_bool(args.get("apply", False), False)
+    mgr = _mgr()
+
+    def live_status(jid):
+        j = mgr.get(jid)
+        return j.get("status") if isinstance(j, dict) else None
+
+    try:
+        obj = artifacts.cleanup_jobs(keep=keep, apply=apply, live_status=live_status)
+    except artifacts.ArtifactError as e:
+        raise ToolError(e.code, e.message)
+    if apply:
+        text = (f"cleanup applied: keep={obj['keep']} deleted={obj['deleted_count']} "
+                f"freed_bytes={obj['freed_bytes']} kept={len(obj['kept'])} skipped={len(obj['skipped'])}")
+    else:
+        text = (f"cleanup dry-run: keep={obj['keep']} would_delete={obj['would_delete_count']} "
+                f"freed_bytes_estimate={obj['freed_bytes_estimate']} kept={len(obj['kept'])} "
+                f"skipped={len(obj['skipped'])}")
+    return text, obj
+
+
 _HANDLERS = {
     "link_health": _h_health, "link_list_profiles": _h_profiles, "link_list_scenarios": _h_scenarios,
     "link_run": _h_run, "link_wait": _h_wait, "link_status": _h_status, "link_result": _h_result,
     "link_log": _h_log, "link_cancel": _h_cancel, "link_list_jobs": _h_jobs,
+    "link_list_artifacts": _h_list_artifacts, "link_read_artifact": _h_read_artifact,
+    "link_validate_scenario": _h_validate_scenario, "link_get_frame_image": _h_frame_image,
+    "link_cleanup_jobs": _h_cleanup_jobs,
 }
 
 
