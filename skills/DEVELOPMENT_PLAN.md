@@ -156,3 +156,10 @@
 3. `soclink` 结果可继续看图/查 artifacts；清理默认 dry-run 不误删证据。
 4. Skills 索引与当前工具/报告一致；所有新工具以离线 fixtures + 真实调用验证；解析失败不静默通过。
 5. 不引入自动硬件写操作；工具建设不阻塞 RTL/时序/上板验收主线。
+
+## 9. 执行状态（2026-12-24）
+
+- **迭代 A 已交付并安装**：`pdsflow` 0.1.0 MCP（`@local/pdsflow-mcp`，`mcp__pdsflow__pdsflow_*` 15 工具）已安装到 desktop profile；`selftest_offline.py` 69/69 PASS（v0.13/v0.14/v0.15-CLK1..4 报告、资源表、header-only/content-changed 位流样本、audit 状态优先级），`selftest_mcp.py` 13/13 PASS。真实受控调用：`pdsflow_build_start(project=soc_top, flow=synthesize, wait=false)` → job `20261224-120511-d9c3` → `passed`，exit 0，wall 330.0 s，`Process "Synthesize" done.`。
+- **注意**：在已有 PnR 产物的 `soc_top` 工程上执行 `-run synthesize` 会使下游 `prj_tasks/pnr_1` 产物被 PDS 视作过期并清理/移入 `bak`（实测 2026-12-24；顶层 `report_timing_v0p15_clk4.rtr`/`soc_top_v0p15_clk4.sbit` 与 release 副本仍在）。下一次 `pnr` 会从 compile 起完整重跑；不要仅凭 `prj_tasks` 目录缺失判断 v0.15 位流丢失。
+- **迭代 B 已交付**：`soclink` MCP 升级为 15 工具（新增 `link_list_artifacts`/`link_read_artifact`/`link_validate_scenario`/`link_get_frame_image`/`link_cleanup_jobs`），已重启 MCP 并实测（`e2e_raw_3pairs` 校验 ok、PASS job pair0 left diff `0/307200`、dry-run keep=5 列出 7 个旧 job/约 27.8 MB）。Skills：`pds-pg2l200h-build` 重写、`soc-project-handoff` 更新、新增 `verilator-modelsim-waveform`/`regression-triage`/`pin-fdc-validator` + `pin_fdc_validator.py`（实测 PASS errors=0）、README 与 soclink skill 更新。
+- **未做/待后续**：迭代 C（`unitreg`/`regressctl.py`）；迭代 D（`e2e_full_chain_3pairs`、可选波形导出、board UART MCP）；`pdsflow_publish_release`（P1 增强）尚未实现；真实 PnR 经 `pdsflow_build_start(flow="pnr")` 的完整 job 快照/compare 未在本次额外重跑（已有离线报告/sbit 覆盖解析与审计）。

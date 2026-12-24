@@ -13,6 +13,7 @@ MCP server `soclink`，由项目内 `hw/soc/sim/link/harness_bundle/cordis.patch
 - `link_run({scenario,timeout_s?,wait?})`：开始运行；默认server端阻塞至终态/超时，超时返回job_id则用`link_wait`，**不要shell sleep/轮询**。
 - `link_status` / `link_result({job_id,detail:"summary"|"full"})` / `link_log({job_id,max_bytes})`：非阻塞状态、结构化checks/指标、日志尾部。
 - `link_list_jobs({limit})` / `link_cancel({job_id})`。
+- **本轮新增（共 15 工具）**：`link_list_artifacts({job_id})`（列出 job 目录文件/大小/类型）；`link_read_artifact({job_id,name,max_bytes?})`（限长读文本，拒绝越权路径/二进制）；`link_validate_scenario({scenario})`（只读校验 YAML/图片640×480 RGB/CRCs/构建缓存，不跑仿真）；`link_get_frame_image({job_id,pair,side:"left"|"right",mode:"golden"|"captured"|"diff"})`（写 `frameimg_<side>_<pair>_<mode>.png` 到 job 目录，返回 640×480 路径与 mismatch 统计；diff 中相同像素灰度、不同像素红；golden 取自 `frames_<side>.hex`，缺失时回退输入 PNG）；`link_cleanup_jobs({keep=5,apply=false})`（默认 dry-run/不删；仅 apply=true 删最旧目录，绝不删 queued/running 或无可读 job.json 的目录）。实测 `e2e_raw_3pairs` 场景 ok、PASS job `20261223-203647-46a5` pair0 left diff 0/307200 mismatch、dry-run keep=5 列出 7 个旧 job（约 27.8 MB）。
 - `list_mcp_resources`等资源发现无用，soclink不声明资源。
 
 CLI等价（人类/CI）：在 `hw/soc/sim/link/runner` 下 `python -m soclink.cli run e2e_raw_3pairs`。文档在`../link/README.md`、`../link/SPEC.md`；注意该README可能被非UTF8工具保存导致PowerShell默认读乱码，可用Python按UTF-8解码或直接查`artifacts/jobs/<id>/result.json`。
