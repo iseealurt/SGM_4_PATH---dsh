@@ -32,7 +32,7 @@ M1 PASS 的准确表述：**在 AXI_RAM + latency profile 模型下，camera →
 1. **全链路验证**：等 SGM/rect/伪彩真实集成后做 `e2e_full_chain_3pairs`（见 `skills/DEVELOPMENT_PLAN.md` 迭代 D）：RAW 逐像素 + 伪彩区域 vs D64 golden + invalid/mask 黑 + pair 顺序/坏帧；先定义 golden 与采样点再扩 soclink。
 2. **真实 DDR3 / 时序**：按需跑 `hw/soc/sim/p2_ddr3/modelsim/` 的 P2 BFM/延迟回归、memlat 刷新；每次 PDS PnR 后逐项看 Setup/Hold/Recovery/Removal/MPW/Skew 与 PLL 资源（见 `skills/fpga-clock-skew-closure/SKILL.md`）。
 3. **上板 / P4**：需用户明确授权才烧录/JTAG/SPI/Flash；验证真实 DDR3、pin 级 TMDS、相机电气、UART 命令壳。工具建设不阻塞 RTL/时序/上板主线。
-4. **自动化**：`skills/DEVELOPMENT_PLAN.md` 的 A/B 已交付（pdsflow MCP、soclink artifacts/帧图/校验/清理、更新后的 PDS/handoff skills 与 waveform/regression/pin-fdc 新 skills）；`unitreg` 回归接口仍待做。按任务加载 `skills/README.md` 中的技能（回归选 `regression-triage`，看波形选 `verilator-modelsim-waveform`，改约束选 `pin-fdc-validator`）。
+4. **自动化**：`skills/DEVELOPMENT_PLAN.md` 的 A/B 已交付（pdsflow MCP、soclink artifacts/帧图/校验/清理、更新后的 PDS/handoff skills 与 waveform/regression/pin-fdc 新 skills）；迭代 C 的 `regressctl.py` CLI 已交付（P1/cam_tb/p0/rtlcheck/selftest；`unitreg` MCP 包装尚未做）。按任务加载 `skills/README.md` 中的技能（回归选 `regression-triage`，看波形选 `verilator-modelsim-waveform`，改约束选 `pin-fdc-validator`）。
 
 ## 接手步骤
 1. 读 `SOC_SPEC.md`（当前 v2.0）与 `MIGRATION_PG2L200H.md` 最新状态；再看最新报告/日志/代码。**事实优先级：最新报告/日志 > 代码/脚本 > skill/文档/会话叙述**。

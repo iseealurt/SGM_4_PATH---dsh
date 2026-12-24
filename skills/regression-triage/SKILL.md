@@ -44,6 +44,19 @@ make rtlcheck     # 参考模型 vs 真实 RTL（tmds/dvp/sccb）
 - 必须在 `cocotb/` 目录下用 `make`（Makefile 用 `CURDIR` 保留空格路径，不能用 `$(abspath)`）；构建目录在 WSL 内部 `~/sgm_sim/p1/<dir>/sim_build`（不在 `/mnt/e`）。
 - 单个 `run.py` 等价：`python3 p1_xxx/run.py --seed 20261222`（`p1_display` 可加 `--jobs 1`）。目录/全部耗时参考：`p1_display` 166–186 s；2026-12-23 全量 `make p1` wall_s=1013.1（更早 1064.8 s，按 ~1013–1065 s 预算）。
 
+## `regressctl.py`（统一回归 CLI，推荐优先用）
+`hw/soc/tools/regressctl.py` 在 Windows Python 3.9 下封装上述命令（WSL 内部执行），保留 `run.log` 并解析真实结果，**不硬编码 PASS**；job 运行在后台、事件驱动等待，产物在 `hw/soc/build/regress_jobs/<job_id>/`（不进 Git）。用法详见 `hw/soc/tools/REGRESSCTL.md`。
+```powershell
+$py='C:\Users\iseealurt\AppData\Local\Programs\Python\Python39\python.exe'
+& $py hw\soc\tools\regressctl.py list-suites --json
+& $py hw\soc\tools\regressctl.py run --kind cocotb --suite p1_dir --dir p1_display --seed 20261222 --wait --json
+& $py hw\soc\tools\regressctl.py run --kind iverilog --suite cam_tb --wait --json
+& $py hw\soc\tools\regressctl.py result <job_id> --json
+& $py hw\soc\tools\regressctl.py parse-existing --kind cocotb_p1 --path hw\soc\sim\cocotb\results_cocotb_p1.txt --json
+```
+- 实测（2026-12-24）：`p1_display` job `20261224-121749-c7dbe0` PASS wall 158.41 s / 4 testcases / 80 checks；`cam_tb` job `20261224-122050-83e1b5` PASS 9/9 wall 130.06 s；`p1_frame_mgr` PASS 7/7；`parse-existing` 对现有 `results_cocotb_p1.txt`（9/9）与 `cam_tb/results_iverilog.txt`（9/9）解析通过；超时/取消/队列合成测试通过。单 TB 选择尚未实现（`cam_tb` 总是 9 个）；全量 `p1`（~17 min）本次未重跑，解析器已用基线 + 失败样本验证。
+- 注意：实际运行会把 runner 自己的 `sim/cocotb/p1_*/run.log` 重写（Git 中为基线日志，跑完若要提交代码请避免误提交 generated log 差异）。
+
 **cam_tb（9 个 iverilog TB）**：`hw/soc/sim/cam_tb/run_all.sh` 把 RTL+TB 拷到 `~/sgm_sim/<t>/` 编译（`iverilog -g2012`）并 `vvp`。WSL 直接：
 ```bash
 bash "/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/cam_tb/run_all.sh" | tee results_iverilog.txt

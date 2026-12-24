@@ -39,6 +39,7 @@
 - **`pdsflow` MCP已安装并生效**：`mcp__pdsflow__pdsflow_*` 15工具（`pdsflow_health/list_projects/project_info/status/build_start/wait/log/cancel/list_jobs/timing_summary/resources/compare_runs/skew_detail/bitstream_info/audit`）；只读解析 + 受控 `synthesize`/`pnr` 构建；不自动烧录。用法见 [pdsflow README](../Pango_version_project/sgm_4_path_dsh/hw/soc/tools/pdsflow/README.md)。
 - `hw/soc/sim/cocotb`：P1 9目录/71 testcase，`make p1`、`make p1-dir DIR=...`。
 - `hw/soc/tools/pin_fdc_validator.py`：只读约束自查（重复LOC/缺LOC/VCCIO/IOSTANDARD/CSV/顶层端口覆盖），用法见 [pin-fdc-validator](pin-fdc-validator/SKILL.md)；不替代 PDS ConstraintEditor。
+- `hw/soc/tools/regressctl.py`：统一回归 CLI（P1 `p1`/`p1_dir`、`cam_tb`、`p0_smoke`/`rtlcheck`/`selftest`；后台 job + 结构化 result，不硬编码 PASS），用法见 [regression-triage](regression-triage/SKILL.md) 与 `hw/soc/tools/REGRESSCTL.md`。
 - 最新时序以 `hw/soc/build/soc_top` 下最新报告为准；截至2026-12-23晚已有 `report_timing_v0p15_clk4.rtr` 显示 `All Constraints Met.`（时钟树GTP_CLKBUFG优化后）；旧v0.13/v0.14的skew违例是历史，不是当前最终状态。不要把任何旧资源/时序数字写成当前结论。
 - 事实入口：[功能规格v2.0](../Pango_version_project/sgm_4_path_dsh/SOC_SPEC.md)、[迁移记录](../Pango_version_project/sgm_4_path_dsh/MIGRATION_PG2L200H.md)、[相机电气](../Pango_version_project/sgm_4_path_dsh/CAMERA_MODULE_INTERFACE.md)、[远端升级/PFlash分析](../Pango_version_project/sgm_4_path_dsh/REMOTE_UPGRADE_REVIEW.md)、[M1链路报告](../Pango_version_project/sgm_4_path_dsh/hw/soc/sim/reports/M1_RAW_E2E_REPORT.md)、[时钟树指南](../Pango_version_project/sgm_4_path_dsh/hw/soc/sim/reports/CLOCK_TREE_GUIDE.md)、[soclink](../Pango_version_project/sgm_4_path_dsh/hw/soc/sim/link/README.md)。
 
