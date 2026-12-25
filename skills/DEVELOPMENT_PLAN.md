@@ -164,3 +164,11 @@
 - **迭代 B 已交付**：`soclink` MCP 升级为 15 工具（新增 `link_list_artifacts`/`link_read_artifact`/`link_validate_scenario`/`link_get_frame_image`/`link_cleanup_jobs`），已重启 MCP 并实测（`e2e_raw_3pairs` 校验 ok、PASS job pair0 left diff `0/307200`、dry-run keep=5 列出 7 个旧 job/约 27.8 MB）。Skills：`pds-pg2l200h-build` 重写、`soc-project-handoff` 更新、新增 `verilator-modelsim-waveform`/`regression-triage`/`pin-fdc-validator` + `pin_fdc_validator.py`（实测 PASS errors=0）、README 与 soclink skill 更新。
 - **迭代 C CLI 已交付**：`hw/soc/tools/regressctl.py` + `REGRESSCTL.md`（纯 stdlib CLI，后台队列/事件等待/超时取消；`list-suites`、`run --kind cocotb|iverilog`、`status/wait/log/result/list-jobs/cancel/parse-existing`）。实测 `p1_display` job `20261224-121749-c7dbe0` PASS 158.41 s / 4 testcases / 80 checks；`cam_tb` job `20261224-122050-83e1b5` PASS 9/9 130.06 s；`p1_frame_mgr` PASS 7/7；现有 P1 9/9 与 cam_tb 9/9 基线经 `parse-existing` 解析通过；超时/取消/队列合成测试通过。`unitreg` MCP 包装与 `cam_tb` 单 TB 选择未做（CLI-only 按计划）。
 - **未做/待后续**：迭代 D（`e2e_full_chain_3pairs`、可选波形导出、board UART MCP）；`pdsflow_publish_release`（P1 增强）；`unitreg` MCP 包装；真实 PnR 经 `pdsflow_build_start(flow="pnr")` 的完整 job 快照/compare 未在本次额外重跑（已有离线报告/sbit 覆盖解析与审计）。
+
+### 2026-12-25 更新 — M2/M3 全链路与 PnR
+
+- **真实摄像对**：从用户 prototype HDMI 采集照片提取 `assets/real_left_640x480.png`/`real_right_640x480.png`；identity-LUT rect golden + stub/D64 golden 在 `assets/real_pair_golden.json`、`assets/real_pair_d64/`、`tools/real_pair_golden.py`。
+- **RTL 修复**：`soc_sgm_bridge.sv` boot-time auto-init 修复 `seq_busy` 含 `~sgm_ready` 的首帧 deadlock；raw_axiram idle stub 仍 init 失败、compute 保持 blocked；`boot_check`/`e2e_raw_3pairs`/`e2e_raw_real_1pair` 回归 PASS。
+- **迭代 D（提前完成核心）**：`full_stub` + `full_rtl` profiles；`e2e_full_stub_real_1pair` PASS（624.9s）、`e2e_full_stub_2pairs` PASS（1049.0s）、`e2e_full_rtl_1pair` 真实 D64 数值 PASS（1062.4s，PSEUDO CRC `7844cafb` 对上参考 golden）；报告 `hw/soc/sim/reports/M2_M3_FULL_CHAIN_REPORT.md`。
+- **新 PnR/位流**：`pdsflow` job `20261225-161243-f215` passed 1128.71s，`report_timing_v0p16_full.rtr` All Constraints Met、0 violated paths；sbit SHA `0C1FFDF39EFD78CC5F5B3EBD37593C6008F180177BCB44B654EAA5CDC19C8164`，release `hw/soc/release/v0p16_full/`。
+- **新发现待办**：计算负载下 display fetch underrun（部分帧右 RAW 约56行全零，标记 incomplete_frames；完整帧检查通过、最终收敛帧完整）——需后续性能修复（SGM input DMA burst、display 优先级/行缓冲、互联仲裁）；真实 DDR3 并发/pin级 TMDS/实板/QSPI 未做。

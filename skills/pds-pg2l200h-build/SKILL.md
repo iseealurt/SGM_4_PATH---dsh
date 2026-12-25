@@ -1,6 +1,6 @@
 ---
 name: pds-pg2l200h-build
-description: 用Pango PDS 2025.2命令行构建PG2L200H工程、检查编译/综合/布局布线/时序/资源，以及创建新批处理工程与诊断常见错误（当前基线 v0.15-CLK4）。
+description: 用Pango PDS 2025.2命令行构建PG2L200H工程、检查编译/综合/布局布线/时序/资源，以及创建新批处理工程与诊断常见错误（当前基线 v0.16-FULL）。
 ---
 
 # PDS PG2L200H Build
@@ -8,7 +8,11 @@ description: 用Pango PDS 2025.2命令行构建PG2L200H工程、检查编译/综
 > 本文是操作经验，**不是签核**。路径如无特别说明均相对 `Pango_version_project/sgm_4_path_dsh/`；先用最新报告/日志核实再引用数字。所有 `skills/**/SKILL.md` 均为合法 UTF-8 无 BOM（PowerShell 默认控制台显示乱码只是编码显示问题）。
 > 深度背景：`hw/soc/sim/reports/M1_RAW_E2E_REPORT.md`（§6 skew 根因、§7 时钟树迭代）、`hw/soc/sim/reports/CLOCK_TREE_GUIDE.md`、`skills/soclink-mcp-verification/SKILL.md`。
 
-## 当前基线：v0.15-CLK4（2026-12-23）——先看这里
+## 当前基线：v0.16-FULL（2026-12-25）——先看这里
+- **最新**：`report_timing_v0p16_full.rtr` = **All Constraints Met.**，0 violated paths；位流 `soc_top_v0p16_full.sbit`（SHA-256 `0C1FFDF39EFD78CC5F5B3EBD37593C6008F180177BCB44B654EAA5CDC19C8164`，PnR job `20261225-161243-f215`，1128.71s）；资源 CLMA 11,809/30,075（40%）、DRM 112/415、GPLL 4/10（余 6）、PPLL 2/10、HSSTLP 0/4；发布副本 `hw/soc/release/v0p16_full/`。包含 `soc_sgm_bridge.sv` boot-time auto-init 修复（此前 deadlock）。
+- 以下 v0.15-CLK4 是时钟树/时序历史基线，保留供对照；其位流不含 SGM auto-init 修复，不能作为当前全链路交付位流。
+
+## 历史基线：v0.15-CLK4（2026-12-23）
 - **时序**：`hw/soc/build/soc_top/report_timing_v0p15_clk4.rtr` = **`Design Summary : All Constraints Met.`**，0 violated paths。
 - **OSERDES OCLKDIV/SERCLK skew 已收敛**：OCLKDIV 支路 3 级串联 `GTP_CLKBUFG`（`u_disp_oclk_buf → u_disp_oclk_buf_dly → u_disp_oclk_buf_dly2`，v0.15-CLK4，`hw/soc/rtl/soc_top.sv`）。
   - 正向 `soc_pix_clk148m5 → soc_tmds_clk742m5`：Slow actual 0.048 / req 0.280 / **slack +0.232**；Fast actual 0.061 / req 0.163 / **slack +0.102**。反向：Slow **+0.137**、Fast **+0.723**。Skew Summary 0 failing。

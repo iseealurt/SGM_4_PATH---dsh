@@ -18,14 +18,20 @@ MCP server `soclink`，由项目内 `hw/soc/sim/link/harness_bundle/cordis.patch
 
 CLI等价（人类/CI）：在 `hw/soc/sim/link/runner` 下 `python -m soclink.cli run e2e_raw_3pairs`。文档在`../link/README.md`、`../link/SPEC.md`；注意该README可能被非UTF8工具保存导致PowerShell默认读乱码，可用Python按UTF-8解码或直接查`artifacts/jobs/<id>/result.json`。
 
-## 当前场景与范围（2026-12-23）
-- `boot_check`（M0a，raw_axiram）：复位/PLOCK/DDR init done/UI LED、UART PING→OK PONG、STATUS前缀；几ms仿真、wall约秒级。最近历史job PASS；结果以即时link_run为准。
-- `e2e_raw_3pairs`（M1，raw_axiram）：双路OV5640 DVP图像帧→RAW缓冲→frame_mgr→display→RGB565→TMDS符号编码，重建完整1920×1080 HDMI帧，核对左右区域逐像素bit-exact、pair顺序、非RAW/PSEUDO区黑、frame shape。典型约270s wall（4.5min）、108ms仿真；`timeout_s`给足（如900）并让server阻塞等待，勿开大量重复job。
-- `link_result`摘要含`status/verdict/checks`、`mem.equiv`、build hash/wall/sim时长；完整细节`detail:"full"`或读`link/artifacts/jobs/<job_id>/result.json`。
-- 场景定义是 `link/scenarios/*.yaml`；`raw_axiram`构建缓存由源hash决定，改了RTL会自动重编（具体看jobs.py/build.py）。
+## 当前场景与范围（2026-12-25）
+- Profiles：`raw_axiram`（idle SGM stub）、`full_stub`（协议合规确定性 SGM stub）、`full_rtl`（真实冻结 D64 SGM RTL + workspace `RTL/sgm_pango_ram*_sim.sv` 行为模型）。
+- `boot_check`（M0a，raw_axiram）：复位/PLOCK/DDR init done/UI LED、UART PING→OK PONG、STATUS前缀；几ms仿真、wall约10–20s。最近历史job PASS；结果以即时link_run为准。
+- `e2e_raw_3pairs`（M1，raw_axiram）：双路OV5640 DVP图像帧→RAW缓冲→frame_mgr→display→RGB565→TMDS符号编码，重建完整1920×1080 HDMI帧，核对左右区域逐像素bit-exact、pair顺序、非RAW/PSEUDO区黑、frame shape。约256–270s wall（4–4.5min）、108ms仿真；`e2e_raw_real_1pair` 用真实摄像对约80s。
+- **M2 全链路** `e2e_full_stub_real_1pair`（`full_stub`，真实摄像对 `assets/real_left_640x480.png`/`real_right_640x480.png`）：真实 rect（identity LUT）→ sgm_in_dma → bridge → 合规 stub → pseudo writer → display/TMDS。核对 RAW 逐像素、CORR gray+mask CRC、PSEUDO 逐像素/CRC vs stub 公式 golden、pseudo lag（`j_P<=i`，最终收敛）、`sgm_ready`/rect_done/sgm_started/sgm_done、错误位。实测 **PASS** job `20261225-160032-f4ec`，wall 624.9s，sim 258.13ms；PSEUDO CRC `d7e828e7`，valid 298595。
+- **M3 真实 SGM 全链路** `e2e_full_rtl_1pair`（`full_rtl`，真实摄像对）：真实 D64 `sgm_axil_top`，pseudo vs 独立参考模型 golden `verify.pseudo_crc32: ["7844cafb"]`。实测数值 **PASS** job `20261225-155110-d658`，wall 1062.4s，sim 274.79ms；pseudo CRC `7844cafb`、valid 301626。`e2e_full_stub_2pairs`（真实对+pair B）为长场景（~15–18min），按需异步跑。
+- 真实图像与 golden：`assets/real_pair_README.md`、`assets/real_pair_golden.json`、`assets/real_pair_d64/`、`hw/soc/tools/real_pair_golden.py`；离线 rect golden `tb_rect_engine` 验证通过。
+- 运行长场景：`wait=false`/CLI 后台启动，随后 `link_wait`；先重启/确认 soclink MCP 服务载入新 runner。`link_result`摘要含`status/verdict/checks`、build hash/wall/sim时长；完整细节`detail:"full"`或读 `link/artifacts/jobs/<job_id>/result.json`。
+- 场景定义 `link/scenarios/*.yaml`；构建缓存键含 profile+源 hash，改 RTL/stub 会自动重编（见 `build.py`）。完整链验证报告：`hw/soc/sim/reports/M2_M3_FULL_CHAIN_REPORT.md`。
 
 ## 重要边界
 - `ddr3_std_sim`是AXI_RAM+可调延迟模型，不是真实HMIC加密IP；`MEM_EQUIVALENCE.md`记录Gate E单master BFM范围，未证明8主并发排队/真实刷新/初始化延迟。任何通过只能表述为AXI_RAM模型/当前profile。
-- SGM是idle同端口stub（v1仅验camera→RAW→HDMI）；PSEUDO区域应黑。不能把e2e pass当SGM算法/伪彩正确。
+- `raw_axiram` 的 SGM 是 idle stub，PSEUDO 区域应黑；不能把 raw e2e pass 当 SGM 算法/伪彩正确。`full_stub` 验证 rect/桥/伪彩/所有权链路；`full_rtl` 才验证真实 D64 SGM 数值（与参考模型 golden 比）。
+- **已知性能缺口**：full_stub/full_rtl 计算活跃时，单条 display fetch 在部分帧上落后约56条右 RAW 全零行 → 记为 incomplete display frame（不是数据错误）；当前 golden 检查只用完整帧、最终收敛帧要求完整。修复方向：SGM input DMA 单 beat→burst、display fetch 优先级/行缓冲、interconnect 仲裁。报告见 M2_M3_FULL_CHAIN_REPORT §5。
+- **SGM boot-init 修复**：`soc_sgm_bridge.sv` 已在 reset 后自动 probe/config；旧 v0.15-CLK4 位流不包含此修复，需重新 PnR 后使用新位流（以 `pdsflow` 最新报告为准）。
 - `soc_ov5640_init_sim`为fast_shim；不验证真实SCCB上电时序/相机物理；Verilator二值无X；TMDS抓取在OSERDES前10-bit符号，输出串行器为桩，pin级742.5MHz串行未测。
 - 因此soclink适合快速数据链回归/缺陷复现；P1 cocotb（模块）与PDS时序报告、ModelSim DDR3 BFM是独立证据层，三者不能互相替代。

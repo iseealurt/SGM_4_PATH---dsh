@@ -8,14 +8,17 @@ description: 接手SGM PG2L200H整机SoC开发时先恢复事实、判断完成�
 ## 何时使用
 新 agent 接手、上下文压缩后恢复、或多个 agent 并行开发前。先读对“已完成 / 边界 / 下一步”，再动手。
 
-## 快速事实（2026-12-23 晚基线）
+## 快速事实（2026-12-25 基线）
 路径如无特别说明均相对项目根 `Pango_version_project/sgm_4_path_dsh/`。
 
-- **设计/时序**：soc_top **v0.15-CLK4**；`hw/soc/build/soc_top/report_timing_v0p15_clk4.rtr` = **`Design Summary : All Constraints Met.`**，0 violated paths；位流 `soc_top_v0p15_clk4.sbit`（SHA-256 `C1C7C98CD470B960FD882E03A9B2646671FF62F3D9BEF5A41374DBC8A024851F`）；资源 CLMA 11,284/30,075（38%）、DRM 113/415、GPLL 4/10（余 6）、PPLL 2/10、HSSTLP_PLL 0/4；发布副本 `hw/soc/release/v0p15_clk4/`。细节见 `skills/pds-pg2l200h-build/SKILL.md`、M1 报告 §7。
+- **设计/时序**：soc_top **v0.16-FULL**（2026-12-25，在 v0.15-CLK4 基础上含 `soc_sgm_bridge` boot-auto-init 修复）；`hw/soc/build/soc_top/report_timing_v0p16_full.rtr` = **`Design Summary : All Constraints Met.`**，0 violated paths；位流 `soc_top_v0p16_full.sbit`（SHA-256 `0C1FFDF39EFD78CC5F5B3EBD37593C6008F180177BCB44B654EAA5CDC19C8164`）；资源 CLMA 11,809/30,075（40%）、DRM 112/415、GPLL 4/10（余 6）、PPLL 2/10、HSSTLP_PLL 0/4；发布副本 `hw/soc/release/v0p16_full/`。`v0p15_clk4` 是前一版（不含 SGM auto-init），保留作历史。
 - **时钟树**：OCLKDIV 支路 3 级 `GTP_CLKBUFG`（`u_disp_oclk_buf → _dly → _dly2`）使 OSERDES OCLKDIV/SERCLK skew 收敛；架构/新增时钟域清单见 `hw/soc/sim/reports/CLOCK_TREE_GUIDE.md`。旧 v0.13/v0.14 的 skew −0.274/−0.198 是历史。
 - **M0a**：soclink `boot_check` PASS（Verilator + `hwsim/`，profile `raw_axiram`）：PLL/DDR lock、`led=0111`、UART `PING→OK PONG`、`STATUS?` 前缀。
 - **M0b / Gate E**：PASS（**测量范围内**）。`ddr3_std_sim` = AXI_RAM + 可调延迟层（按 class 的 `lat_profile_v1`，`+MEM_LAT_HEX=`）；对真实 DDR3 IP + 2×Micron 模型的 ModelSim 单 master BFM 延迟统计，16/16 行在容差内；`result.mem.equiv="verified"`。范围/残差（aw_to_w0 0→1 clk、rd len255 无 burst 内 stall、无 8-master 并发）见 `hw/soc/sim/link/mem_equiv/MEM_EQUIVALENCE.md` 与 `GATE_E_STATUS.json`。
 - **M1**：`e2e_raw_3pairs` **PASS**，最新 job `20261223-203647-46a5`（最终 CLK4 RTL；此前修复后首跑 `20261223-171226-c711`）：3 对图 A/B/C；左右 RAW 区域 RGB565 逐像素 **0 mismatch**（6/6 区域帧，各 307,200 px）；observed `[0,0,1,1,2]` → normalized `[0,1,2]`；每帧 active_pixels=2,073,600、lowbit_err=0、伪彩/其它区非黑=0、bad_frames=0。报告 `hw/soc/sim/reports/M1_RAW_E2E_REPORT.md`。
+- **M2 全链路（2026-12-25）**：新增 `full_stub` profile / `e2e_full_stub_real_1pair`；真实摄像对 `assets/real_left_640x480.png`/`real_right_640x480.png`（用户 PGL50 prototype 采集）经真实 rect(identity LUT)→sgm_in_dma→bridge→确定性合规 stub→pseudo_writer→HDMI。**PASS** 1pair job `20261225-160032-f4ec`（624.9s wall / 258.13ms sim）、**2pairs PASS** job `20261225-161220-f59d`（1049.0s / 424.67ms）：RECT CORR CRCs `daa69f98/210d6a19/da9318ce/210d6a19`；PSEUDO CRC `d7e828e7`、valid 298595 == golden；pseudo lag/收敛、stats/error 检查通过（`err_flags=0x0008` 仅 RAW_STARVE）。
+- **M3 真实 D64 SGM 全链路（2026-12-25）**：`full_rtl` profile（真实 11 个 `hw/sgm_d64/rtl` 文件 + `RTL/sgm_pango_ram*_sim.sv`）`e2e_full_rtl_1pair` 数值 **PASS** job `20261225-155110-d658`（1062.4s wall / 274.79ms sim）：PSEUDO CRC `7844cafb`、valid 301626 == 独立 D64 参考模型 golden（`Bench/datapath/ref_model.py`，已对固定 Adirondack golden bit-exact 校验；真实对输出在 `assets/real_pair_d64/`）。报告 `hw/soc/sim/reports/M2_M3_FULL_CHAIN_REPORT.md`。
+- **RTL 修复 v0.15→后续**：`soc_sgm_bridge.sv` 增加 boot-time auto-init（修复 `seq_busy` 含 `~sgm_ready` 导致真实 SGM 永不启动的 deadlock）；raw_axiram idle stub 仍 init 失败→compute 保持 blocked，M1 不变；`boot_check`/`e2e_raw_3pairs`/`e2e_raw_real_1pair` 修复后均 PASS。**已用 `pdsflow_build_start(flow="pnr")` 重跑签核**（job `20261225-161243-f215`，passed 1128.71s，All Constraints Met；新位流 `0C1FFDF3…C8164` 见 release `v0p16_full`）；旧 v0.15-CLK4 位流不含该修复。
 - **RTL 修复**：`soc_cam_dma` **v0.14-LINK** 增加 `D_FILL` + 8-beat prefill（`bbuf[0:7]`/`bcnt`），先收满 8 beat 再发 AW，避免单事务 `axi_interconnect` 被长期占写而饿死 `display_fetch`（修复前仅 ~205/480 行显示）。备份 `hw/soc/sim/link/artifacts/rtl_backup/soc_cam_dma.sv.orig_M0a`。
 - **回归基线**：P1 9/9 PASS（`hw/soc/sim/cocotb/results_cocotb_p1.txt`，seed 20261222，2026-12-23 汇总 wall_s=1013.1）；cam_tb 9/9 PASS（`hw/soc/sim/cam_tb/results_iverilog.txt`）；时钟树改动后 `p1_display`/`cam_tb tb_display`/`boot_check` 已复测（M1 §7.3）。
 - **工具**：`soclink` MCP 已安装（`mcp__soclink__link_*` 15 工具，含 artifacts/帧图/场景校验/清理），运行方式见 `skills/soclink-mcp-verification/SKILL.md`；`pdsflow` MCP 已安装（`mcp__pdsflow__pdsflow_*` 15 工具：受控构建/时序资源解析/对比/位流审计），见 `hw/soc/tools/pdsflow/README.md`；ModelSim license 已恢复（P2 BFM/延迟可用）；开源 Icarus/Verilator 编译不了加密 DDR3 `.vp`。
@@ -24,12 +27,13 @@ description: 接手SGM PG2L200H整机SoC开发时先恢复事实、判断完成�
 M1 PASS 的准确表述：**在 AXI_RAM + latency profile 模型下，camera → RAW → HDMI 基础链路逐像素/顺序通过**。尚未覆盖：
 - **真实 DDR3**：AXI_RAM 不是 HMIC_S 真实 IP；Gate E 只覆盖单 master、无并发、顺序 BFM（无 8-master 行/刷新调度差异；初始化时延不模拟）。
 - **SGM/rect/伪彩算法**：soclink v1 中 SGM 是 idle 同端口 stub，伪彩区域期望全黑；`e2e_raw` 通过 ≠ SGM/rect/伪彩正确。
+- **M2/M3 边界**：`full_stub` 验证控制/rect/pseudo 链路，`full_rtl` 验证真实 D64 数值；两者在当前仿真中发现 **display fetch 在计算负载下有 underrun**（部分帧右 RAW 约 56 行全零，记为 incomplete display frame；golden 只在完整帧上检查、最终收敛帧完整）。这仍是真实性能/仲裁缺口，尚未修复。LUT 为 identity（未做畸变校正）；ModelSim/实板 DDR3 并发、pin级 TMDS 未覆盖。
 - **相机初始化**：link bench 用 `soc_ov5640_init_sim.sv` fast SCCB shim；真实 254 项 SCCB 由 P1 `p1_sccb_init` 单独覆盖；相机物理/DVP 电气未上板。
 - **TMDS**：符号级抓取在 OSERDES 前 10-bit（经过真实 `rgb2tmds`/`tmds_encoder`），`outputserdes` 为桩，pin 级 742.5 MHz 串行未模拟/未测。
 - **板上**：最终位流**未烧录、未上板验证**；SCBV 等烧录前项未签；不要声称硬件验收通过。
 
 ## 下一步
-1. **全链路验证**：等 SGM/rect/伪彩真实集成后做 `e2e_full_chain_3pairs`（见 `skills/DEVELOPMENT_PLAN.md` 迭代 D）：RAW 逐像素 + 伪彩区域 vs D64 golden + invalid/mask 黑 + pair 顺序/坏帧；先定义 golden 与采样点再扩 soclink。
+1. **全链路后续**：M2/M3 已在真实对 1pair 上通过；待做 2pair 扩展、display fetch underrun 修复（burst/仲裁/行缓冲）、用新 RTL 重新 PnR 并生成新位流/时序报告，再考虑真实 DDR3 并发与上板。
 2. **真实 DDR3 / 时序**：按需跑 `hw/soc/sim/p2_ddr3/modelsim/` 的 P2 BFM/延迟回归、memlat 刷新；每次 PDS PnR 后逐项看 Setup/Hold/Recovery/Removal/MPW/Skew 与 PLL 资源（见 `skills/fpga-clock-skew-closure/SKILL.md`）。
 3. **上板 / P4**：需用户明确授权才烧录/JTAG/SPI/Flash；验证真实 DDR3、pin 级 TMDS、相机电气、UART 命令壳。工具建设不阻塞 RTL/时序/上板主线。
 4. **自动化**：`skills/DEVELOPMENT_PLAN.md` 的 A/B 已交付（pdsflow MCP、soclink artifacts/帧图/校验/清理、更新后的 PDS/handoff skills 与 waveform/regression/pin-fdc 新 skills）；迭代 C 的 `regressctl.py` CLI 已交付（P1/cam_tb/p0/rtlcheck/selftest；`unitreg` MCP 包装尚未做）。按任务加载 `skills/README.md` 中的技能（回归选 `regression-triage`，看波形选 `verilator-modelsim-waveform`，改约束选 `pin-fdc-validator`）。
