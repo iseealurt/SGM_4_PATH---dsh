@@ -19,7 +19,7 @@
 ### 1.3 已有可包装的脚本资产
 
 - `hw/soc/sim/cocotb/Makefile`：`make p1`、`make p1-dir DIR=...`、`rtlcheck`、`selftest`；9个P1模块回归，结果XML/日志/`results_cocotb_p1.txt`。适合做结构化回归接口。
-- `hw/soc/sim/link`：soclink MCP+CLI、场景YAML、Verilator WSL构建、结果JSON、`bench/wave_gui.ps1`波形查看。
+- `hw/soc/sim/link`：soclink MCP+CLI、场景YAML、Verilator WSL构建、结果JSON、`bench/wave_gui.sh`（WSL bash 单入口）波形查看。
 - `hw/soc/tools/gen_*.py`：OV5640表、LUT预装、命令壳源码生成；改生成器后必须重生成RTL并回归。
 - `hw/soc/build/soc_top`：PDS工程/历史位流/时序日志，以及`gui_rebuild_20261223/REBUILD_DIAGNOSIS.md`（本轮GUI重建审计方法）。
 - `hw/soc/sim/p2_ddr3/modelsim`：真实DDR3 IP ModelSim BFM/latency基线；`mem_equiv`有Gate E范围报告。可做回归包装但不是灵活快速单测首选。
@@ -68,7 +68,7 @@ PDS GUI CLI工程初始状态显示Outdated；只Run Generate Bitstream只换头
 - 文档向量数据库/RAG MCP：资料不到几MB，grep/read+明确索引足够。
 - IP Compiler全自动MCP：GUI/许可/新父目录陷阱多，生成IP是一次性低频；已有skill+computer-use。
 - 自动化烧录/读Flash/串口实物MCP：硬件路径/CS/电压仍待确认，误操作风险高；保持人工确认。
-- 独立波形MCP先不急：已有`bench/wave_gui.ps1`，若后续调试频繁可让soclink增加“导出某job某窗口波形PNG”只读工具，而不是启动GUI MCP。
+- 独立波形MCP先不急：已有`bench/wave_gui.sh`（WSL bash），若后续调试频繁可让soclink增加“导出某job某窗口波形PNG”只读工具，而不是启动GUI MCP。
 
 ## 6. 推荐顺序
 1) 已交付4个新skills，团队可立即使用；2) 开发并测试`pds_audit.py`及`pdsflow`只读审计/报告工具；3) 视PDS构建频率加后台启动/等待；4) 再封装P1回归`unitreg`；5) 最后按真实需求扩展soclink scenarios/波形导出。不要把工具构建优先于待验收的RTL/时序/硬件功能工作。

@@ -13,7 +13,7 @@
 | 最新 PDS 时序 | `v0.15-CLK4` | `hw/soc/build/soc_top/report_timing_v0p15_clk4.rtr`：**All Constraints Met.**，skew 全过；sbit SHA `C1C7C98C…851F`；GPLL 4/10（余 6）、PPLL 2/10、HSSTLP_PLL 0/4。旧 v0.13/v0.14 的 skew −0.274/−0.198 是历史 |
 | 已有 Skills | 10 个目录 | 既有 6 个 + 本轮前端 agent 新增 `pds-gui-rebuild-audit`、`soclink-mcp-verification`、`fpga-clock-skew-closure`、`remote-upgrade-flash-provisioning`；README 已更新 |
 | 需要清理的 skill | `pds-pg2l200h-build`、`soc-project-handoff` | `pds-pg2l200h-build` 正文停在 v0.13（232 行），仍写有“OSERDES skew 残差”“ModelSim vsim 无 license”等过时结论；ModelSim license 实际已恢复（P2 BFM 已实测），最新时钟树已收敛。**经检查所有 SKILL.md 均为合法 UTF-8**（PowerShell 默认控制台显示乱码 ≠ 文件损坏），只需内容更新，不需要按编码重写 |
-| 已有可包装脚本 | 全部保留 | `hw/soc/sim/cocotb/Makefile`（`make p1` 9 组约 1065 s、`make p1-dir DIR=p1_display` 约 186 s、`rtlcheck`、`selftest`）；`cam_tb/run_all.sh`（9 个 iverilog TB）；soclink CLI/YAML/JSON；`hw/soc/tools/gen_*.py`；P2 ModelSim BFM/延迟脚本；`bench/wave_gui.ps1`；PDS 工程/历史位流/GUI 重建审计 |
+| 已有可包装脚本 | 全部保留 | `hw/soc/sim/cocotb/Makefile`（`make p1` 9 组约 1065 s、`make p1-dir DIR=p1_display` 约 186 s、`rtlcheck`、`selftest`）；`cam_tb/run_all.sh`（9 个 iverilog TB）；soclink CLI/YAML/JSON；`hw/soc/tools/gen_*.py`；P2 ModelSim BFM/延迟脚本；`bench/wave_gui.sh`（WSL bash 单入口）+ `bench/wave.do.tpl`；PDS 工程/历史位流/GUI 重建审计 |
 | 未做 | 本次要补 | `pdsflow` MCP；`unitreg` 回归接口；旧 skill 更新与 `verilator-modelsim-waveform`/`regression-triage`/`pin-fdc-validator`；soclink 帧图/artifacts/cleanup 扩展；`e2e_full` 全链路（等 SGM/伪彩集成后） |
 
 ## 1. 决策与原则
@@ -92,7 +92,7 @@
 |---|---|---|
 | **重写** | `pds-pg2l200h-build` | 开头只放当前基线：`v0.15-CLK4 All Constraints Met`、最新 sbit SHA/报告/资源/耗时（`pnr` 约 25 min），链接 `CLOCK_TREE_GUIDE.md`/M1 §7/`pdsflow`；删除过时的“vsim 无 license”“skew 仍残差”；v0.2–v0.13 详细历史移入附录或归档；明确“所有 SKILL.md 为合法 UTF-8” |
 | **更新** | `soc-project-handoff` | 当前状态：M0a/M0b(Gate E 范围)/M1 完成、v0.15-CLK4 收敛；下一阶段 SGM/rect/伪彩全链路；边界（AXI_RAM/idle SGM/fast SCCB/TMDS 符号级）；指向新 skills/plan |
-| **新增** | `verilator-modelsim-waveform` | `wave_gui.ps1` 用法（`-Mode e2e|boot`、`-StartNs/-EndNs/-NoBuild/-Keep`）；默认 e2e 窗口 17.65–17.95 ms；GTKWave 在 WSLg 下空白的现象与规避；FST→VCD 清洗（`$var` 类型归一、去 `UART_BIT_NS` real 值）→ `vcd2wlf` → `vsim -view` 的流程；常用信号（DVP/DMA/display_fetch/disp_out/rgb2tmds）；临时文件清理与默认不改 RTL |
+| **新增** | `verilator-modelsim-waveform` | `wave_gui.sh` 单入口 bash 用法（`--mode e2e|boot`、`--start-ns/--end-ns/--no-build/--keep/--capture-only`），WSL bash 经 Windows interop 调 `vcd2wlf.exe`/`vsim.exe`；默认 e2e 窗口 17.65–17.95 ms；GTKWave 在 WSLg 下空白的现象与规避；FST→VCD 清洗（`$var` 类型归一、去 `UART_BIT_NS` real 值）→ `vcd2wlf` → `vsim -view` 的流程；常用信号（DVP/DMA/display_fetch/disp_out/rgb2tmds）；临时文件清理与默认不改 RTL |
 | **新增**（或补入 `soclink-mcp-verification`） | `regression-triage` | 分层回归矩阵：RTL 逻辑改→受影响 P1 + cam_tb 对应 TB；显示路径→`p1_display` + `cam_tb tb_display`；时钟/缓冲/约束→Verilator `boot_check`+`e2e_raw_3pairs`+PDS PnR；纯文档→不跑；记录 `make p1` 约 1065 s、`p1_display` 约 186 s、9 个 iverilog TB、boot 约 20 s、e2e 约 260 s；baseline 文件在 `results_cocotb_p1.txt`/`results_iverilog.txt`/M1 报告；失败先看 results.xml/构建缓存/桩差异 |
 | **新增** | `pin-fdc-validator`（脚本+skill） | 低风险纯 Python：检查 `constraints/*.fdc`、`camera_j26_*`、`pango/constraint/*` 与 top 端口：LOC 重复/缺失、VCCIO/电平、28 相机脚、未约束/不存在端口；输出报告，不改 RTL/约束 |
 | **不做** | `soc-link-bench-mcp` / `fpga-clock-skew-closure` 副本 | 已有 `soclink-mcp-verification` 与 `fpga-clock-skew-closure`；最多给后者补 PLL 资源剩余表/最新报告链接 |
@@ -132,7 +132,7 @@
 ## 6. 迭代 D（P2+，按真实需求触发）
 
 - **`e2e_full_chain_3pairs`**：等 rect/SGM/伪彩真实集成后再设计；复用 `cocotb/lib/golden.py`/`tmds_ref.py`/D64 baseline；检查 RAW 逐像素、伪彩区域 vs D64 golden、invalid/mask 黑、pair 顺序/坏帧；先定义 golden 与采样点，再扩展 jobs kind；当前 idle SGM stub 下 `e2e_raw` PASS 不代表全链路。
-- **波形**：已有 `wave_gui.ps1` + skill；若后续频繁需要“按 job 输出某时间窗 PNG/VCD”，给 `soclink` 加只读 `link_export_waveform(job_id, start_ns, end_ns)` 比独立 GUI MCP 更合适（可选，不优先）。
+- **波形**：已有 `wave_gui.sh`（单入口 WSL bash）+ `wave.do.tpl` + skill；若后续频繁需要“按 job 输出某时间窗 PNG/VCD”，给 `soclink` 加只读 `link_export_waveform(job_id, start_ns, end_ns)` 比独立 GUI MCP 更合适（可选，不优先）。
 - **board / UART MCP**：仅在 P4 上板/用户明确授权后，串口 115200 的 `PING/STATUS/THRESH/START/STOP/ABORT`；优先只读；**不自动 ISP/Flash 擦写/eFuse**。Flash/双片 W25Q128/SCBV 约束见 `remote-upgrade-flash-provisioning`。
 - **memlat / Gate E 刷新**：低频；保留 skill/CLI（`tb_p2_ddr3_lat.sv`/`analyze_latency.py`/`make_lat_profile.py`/`compare_latency.py`），不单造 MCP。
 - **soc-release-git / 发布规则**：规则稳定后做 skill（本次已总结 release 目录/ignore/提交方式）；不做自动推送工具。

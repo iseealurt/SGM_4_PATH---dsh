@@ -85,7 +85,7 @@ bash "/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/s
 
 ## 常见失败原因（先排查这些再怀疑 RTL）
 1. **桩 vs 真实原语**：iverilog/Verilator 没有 `GTP_OSERDES/GTP_OUTBUFDS/GTP_CLKBUFG` 等真实原语，用 `cam_tb/stub_serdes.v`、`hw/soc/sim/link/bench/hwsim/` 的行为桩；新增原语忘加桩 → 编译失败或行为不符；P1/cam_tb 通过不代表真实器件时序（需 PnR）；反之 PnR 的 OSERDES 时序也不代表仿真桩行为。
-2. **构建缓存/源列表**：P1 构建在 `~/sgm_sim/p1/<dir>/sim_build`；若怀疑旧 build，删该目录后重跑并看 `run.log` 的 source 列表/时间。soclink `raw_axiram` 由源 hash 决定是否重编（看 `build` 日志/结果里的 hash）；`-NoBuild` 波形复用 `/root/sgm_sim/link/wave_build` 旧二进制时也可能过期，删掉重编。
+2. **构建缓存/源列表**：P1 构建在 `~/sgm_sim/p1/<dir>/sim_build`；若怀疑旧 build，删该目录后重跑并看 `run.log` 的 source 列表/时间。soclink `raw_axiram` 由源 hash 决定是否重编（看 `build` 日志/结果里的 hash）；`--no-build` 波形复用 `/root/sgm_sim/link/wave_build` 旧二进制时也可能过期，删掉重编。
 3. **cocotb 结果不是硬编码 PASS**：`results.xml` 的 `failure/error`、`testcase` 数、退出码、`CHECK ... FAIL` 行都要查；只看到 `TEST_RESULT ... PASS` 而 exit 非 0 / 缺失 testcase 时要判 FAIL（`run_p1.py` 已强制加规则）。不要手改结果文件。
 4. **MCP server 重载**：soclink MCP 是常驻进程；改了 `hw/soc/sim/link/runner/soclink/{jobs,mcp_server,...}.py` 后旧进程仍跑旧代码——重启 MCP/按 DSH 方式重连后再验证（升级后第一次调用看 tool 返回/job 产物是否是新格式）；同一场景勿并发重复启动。
 5. **读错结果/范围**：`e2e_raw_3pairs` 的 `cam_init=fast_shim`、SGM idle stub、伪彩区期望黑、TMDS 符号级——不是全链路失败；M1 的范围见 `link/README.md`/`MEM_EQUIVALENCE.md`。`boot_check` 只看启动+UART ping/状态前缀，不覆盖图像。

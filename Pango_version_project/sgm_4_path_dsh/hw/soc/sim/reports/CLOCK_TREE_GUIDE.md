@@ -71,4 +71,4 @@ u_pll_disp (GPLL @ GPLL_7_1381)
 - `hw/soc/rtl/soc_top.sv`：OCLKDIV 支路 3 级 `GTP_CLKBUFG`（`u_disp_oclk_buf` → `u_disp_oclk_buf_dly` → `u_disp_oclk_buf_dly2`）。
 - `hw/soc/sim/reports/M1_RAW_E2E_REPORT.md` §7：时钟树优化迭代与最终时序结果。
 - 时序/位流：`hw/soc/build/soc_top/report_timing_v0p15_clk4.rtr`、`soc_top_v0p15_clk4.sbit`、`pds2025_pnr_v0p15_clk4.log`。
-- PDS 流程脚本：`hw/soc/sim/link/artifacts/run_pds_v0p15_clk*.ps1`（CLK1..CLK4）；退出码记录 `pds_v0p15_clk*.exit.txt`。
+- PDS 流程脚本：`hw/soc/sim/link/artifacts/run_pds_v0p15_clk*.sh`（CLK1..CLK4，WSL bash 单入口，经 Windows interop 调 `pds_shell.exe`）；退出码记录 `pds_v0p15_clk*.exit.txt`。

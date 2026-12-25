@@ -84,9 +84,9 @@ link/
 
 ### 临时波形观测（Verilator FST → ModelSim WLF View；GTKWave 在 WSLg 下空白已弃用）
 - 本机 WSLg 下 GTKWave 3.3.116（GTK3）会打开成全白空窗口（FST 已正确载入 1557 signals，纯 GUI 渲染问题；强制 `GDK_BACKEND=x11` 仍空白）。因此脚本改为用 **ModelSim WLF View**（Windows 原生 GUI，已实测可显示波形）。
-- 链路：`bench/wave_gui.ps1`（Windows）→ `bench/wave_gui.sh`（WSL）：临时编译带 `-DWAVE_TRACE --trace-fst` 的 Verilator 模型（在 WSL `/root/sgm_sim/link/wave_build`，可删）→ 运行短窗口 → FST 写到 `/dev/shm`（内存，不落盘）→ `fst2vcd` + 清洗（`$var` 类型归一为 wire、去掉 real 参数 UART_BIT_NS 的 `r...` 行，ModelSim 2020.4 `vcd2wlf` 才能读）→ 中间 VCD 在 WSL 盘（用完即删）→ `vcd2wlf` → WLF 写到 `%TEMP%\soclink_wave\wave.wlf`（关闭 ModelSim 后脚本自动删除）→ `vsim.exe -view wave.wlf -do wave.do` 打开 **Wave** 窗口（已预置约 60 个信号：时钟/DVP、DVP capture、cam1_dma、axi_interconnect、frame_mgr、disp_fetch、disp_out、rgb2tmds；并 `wave zoom range` 到窗口范围）。
+- 链路：单入口 `bench/wave_gui.sh`（本机 WSL Ubuntu bash，不再需要 PowerShell）：临时编译带 `-DWAVE_TRACE --trace-fst` 的 Verilator 模型（在 WSL `/root/sgm_sim/link/wave_build`，可删）→ 运行短窗口 → FST 写到 `/dev/shm`（内存，不落盘）→ `fst2vcd` + 清洗（`$var` 类型归一为 wire、去掉 real 参数 UART_BIT_NS 的 `r...` 行，ModelSim 2020.4 `vcd2wlf` 才能读）→ 中间 VCD 在 WSL 盘（用完即删）→ WSL bash 经 Windows interop 调 `vcd2wlf.exe` → WLF 写到 `%TEMP%\soclink_wave.XXXXXX\wave.wlf`（关闭 ModelSim 后脚本自动删除）→ `vsim.exe -view <wlf> -do wave.do` 打开 **Wave** 窗口（信号列表来自同目录 `wave.do.tpl`，约 60 个信号：时钟/DVP、DVP capture、cam1_dma、axi_interconnect、frame_mgr、disp_fetch、disp_out、rgb2tmds；并 `wave zoom range` 到窗口范围）。
 - 默认 `e2e`：`NPAIRS=1 +NO_DUMP`，trace **17.65–17.95 ms（300 µs，显示第 1 帧 RAW 有效区起始）**；实测 FST 3.2 MB、VCD 49 MB、WLF ~10 MB，`vcd2wlf` ~8 s，仿真约 1–2 分钟。`boot`：0–1 ms（默认）。
-- 用法：`powershell -NoProfile -ExecutionPolicy Bypass -File "<link>/bench/wave_gui.ps1"`（可加 `-Mode boot`、`-StartNs N`、`-EndNs N`（绝对 ns，0=自然结束）、`-NoBuild`、`-Keep`）。
+- 用法（PowerShell 里 `bash` 即本机 WSL bash，需用 `/mnt/e/...` Linux 路径）：`bash "/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/link/bench/wave_gui.sh"`（可加 `--mode boot`、`--start-ns N`、`--end-ns N`（绝对 ns，0=自然结束）、`--no-build`、`--keep`、`--capture-only`）。在 WSL 内也可 `./wave_gui.sh`。脚本在 `WSLInterop` binfmt 条目缺失且可写时会自动恢复标准条目。
 - 依赖：ModelSim SE-64 2020.4（`C:\modeltech64_2020.4\win64\{vcd2wlf,vsim}.exe`，本机已有）。Verilator 5.020 无内置波形 GUI，FST 为其标准 trace 格式。
 
 ### 复现

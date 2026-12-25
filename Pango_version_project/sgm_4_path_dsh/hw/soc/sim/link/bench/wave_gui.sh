@@ -1,31 +1,58 @@
 #!/usr/bin/env bash
-# SoC Link Bench — temporary waveform script, WSL side (used by wave_gui.ps1).
-# Builds a trace-enabled Verilator model, runs a short simulation window, and converts
-# the FST waveform to a VCD that ModelSim's vcd2wlf / WLF View can read.
-# The FST lives in /dev/shm (RAM); the intermediate VCD is removed by wave_gui.ps1
-# after vcd2wlf completes. Nothing is kept permanently.
+# SoC Link Bench — temporary waveform viewer launcher (ModelSim WLF View).
 #
-# Usage (normally called by wave_gui.ps1):
-#   bash wave_gui.sh [--mode e2e|boot] [--start-ns N] [--end-ns N] [--no-build]
-# Defaults: e2e -> 17,650,000..17,950,000 ns (300 us at the start of the RAW display
-#          region of display frame 1); boot -> 0..1,000,000 ns (1 ms).
+# Single bash entry point for the whole pipeline (replaces the old PowerShell wrapper):
+#   1) WSL: trace-enabled Verilator sim -> FST in /dev/shm (RAM)
+#           -> fst2vcd + sanitize -> VCD (WSL temp, deleted after vcd2wlf)
+#   2) WSL bash -> Windows vcd2wlf.exe (via WSL interop) -> WLF in Windows
+#      %TEMP%\soclink_wave.XXXXXX (deleted when ModelSim closes unless --keep)
+#   3) vsim.exe -view <wlf> -do wave.do -> ModelSim "Wave" window with the key
+#      signals preloaded from wave.do.tpl. Nothing permanent is left in the repo.
+#
+# Why ModelSim: GTKWave 3.3.116 (GTK3) opens as a blank white window under this
+# machine's WSLg, so this script uses ModelSim's native Windows WLF viewer.
+#
+# Usage (bare `bash` in PowerShell is WSL Ubuntu bash; Linux path is required):
+#   bash "/mnt/e/FPGA OBJ/SGM_4_PATH - dsh/Pango_version_project/sgm_4_path_dsh/hw/soc/sim/link/bench/wave_gui.sh"
+# Or from inside WSL / Git Bash:
+#   ./wave_gui.sh [options]
+# Options:
+#   --mode e2e|boot   default e2e (first RAW display window, 300 us at 17.65-17.95 ms)
+#   --start-ns N      absolute sim time in ns to start tracing
+#   --end-ns N        absolute sim time in ns to stop simulation (0 = natural end)
+#   --no-build        reuse the trace-enabled Verilator binary in WSL
+#   --keep            keep temp WLF/%TEMP% dir after closing ModelSim
+#   --capture-only    stop after writing the sanitized VCD (no vcd2wlf/vsim)
 set -euo pipefail
 
 MODE="e2e"
 START_NS=""
 END_NS=""
 NO_BUILD=0
+KEEP=0
+CAPTURE_ONLY=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --mode) MODE="${2:-}"; shift 2;;
     --start-ns) START_NS="${2:-}"; shift 2;;
     --end-ns) END_NS="${2:-}"; shift 2;;
     --no-build) NO_BUILD=1; shift;;
-    -h|--help) sed -n '1,18p' "$0"; exit 0;;
+    --keep) KEEP=1; shift;;
+    --capture-only) CAPTURE_ONLY=1; shift;;
+    -h|--help) sed -n '1,25p' "$0"; exit 0;;
     *) echo "unknown argument: $1 (use --help)"; exit 2;;
   esac
 done
 if [ "$MODE" != "e2e" ] && [ "$MODE" != "boot" ]; then echo "--mode must be e2e or boot"; exit 2; fi
+if [ "$MODE" = "e2e" ]; then
+  [ -n "$START_NS" ] || START_NS=17650000
+  [ -n "$END_NS" ] || END_NS=17950000
+else
+  [ -n "$START_NS" ] || START_NS=0
+  [ -n "$END_NS" ] || END_NS=1000000
+fi
+case "$START_NS" in ''|*[!0-9]*) echo "--start-ns must be a non-negative integer"; exit 2;; esac
+case "$END_NS" in ''|*[!0-9]*) echo "--end-ns must be a non-negative integer"; exit 2;; esac
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LINK="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -34,9 +61,27 @@ WB="/root/sgm_sim/link/wave_build"
 OUT="/dev/shm/soclink_wave_$$.fst"
 VCD="/root/sgm_sim/link/wave_build/soclink_wave.vcd"
 LOG="$WB/wave_run.log"
+MODELSIM_DIR="${MODELSIM_DIR:-/mnt/c/modeltech64_2020.4/win64}"
+VCD2WLF="${VCD2WLF:-$MODELSIM_DIR/vcd2wlf.exe}"
+VSIM="${VSIM:-$MODELSIM_DIR/vsim.exe}"
+DO_TEMPLATE="$BENCH/wave.do.tpl"
+TMP_LINUX=""
 mkdir -p "$WB"
-cleanup() { rm -f "$OUT"; }
+cleanup() {
+  rm -f "$OUT"
+  if [ "$KEEP" -eq 0 ] && [ -n "${TMP_LINUX:-}" ]; then
+    rm -rf "$TMP_LINUX"
+  fi
+}
 trap cleanup EXIT
+
+# WSL2 normally registers WSLInterop automatically. Some systemd-booted
+# sessions lose the binfmt entry; restore the standard entry when writable.
+ensure_wsl_interop() {
+  if [ ! -e /proc/sys/fs/binfmt_misc/WSLInterop ] && [ -w /proc/sys/fs/binfmt_misc/register ]; then
+    printf '%s\n' ':WSLInterop:M::MZ::/init:PF' > /proc/sys/fs/binfmt_misc/register 2>/dev/null || true
+  fi
+}
 
 if [ "$NO_BUILD" -eq 0 ] || [ ! -x "$WB/obj/Vtb_soc_link" ]; then
   echo "[wave] building trace-enabled Verilator model (-DWAVE_TRACE --trace-fst --trace-depth 5) ..."
@@ -71,8 +116,6 @@ fi
 cd "$WB/obj"
 
 if [ "$MODE" = "e2e" ]; then
-  [ -n "$START_NS" ] || START_NS=17650000
-  [ -n "$END_NS" ] || END_NS=17950000
   # latest job dir that has generated frame hex files
   JOB="$(ls -td "$LINK"/artifacts/jobs/*/ 2>/dev/null | while read -r d; do
            if [ -f "$d/frames_left.hex" ] && [ -f "$d/frames_right.hex" ] && [ -f "$d/golden_crc.hex" ]; then echo "$d"; break; fi
@@ -89,12 +132,10 @@ if [ "$MODE" = "e2e" ]; then
   cp "$LINK/mem_equiv/lat_profile_v1.hex" /root/sgm_sim/link/mem_equiv/lat_profile_v1.hex 2>/dev/null || true
   ARGS=(+E2E +NPAIRS=1 +EARLY_STOP +NO_DUMP +JOB_DIR="$WJ" +MEM_LAT_HEX=/root/sgm_sim/link/mem_equiv/lat_profile_v1.hex)
 else
-  [ -n "$START_NS" ] || START_NS=0
-  [ -n "$END_NS" ] || END_NS=1000000
   ARGS=()
 fi
 ARGS+=(+WAVE_FILE="$OUT" +WAVE_START_NS="$START_NS")
-if [ "$END_NS" -gt 0 ] 2>/dev/null; then ARGS+=(+WAVE_END_NS="$END_NS"); fi
+if [ "$END_NS" -gt 0 ]; then ARGS+=(+WAVE_END_NS="$END_NS"); fi
 
 echo "[wave] running Verilator sim (mode=$MODE window=${START_NS}..${END_NS} ns); log: $LOG"
 echo "[wave] ($(date +%H:%M:%S)) simulating with tracing enabled, please wait ..."
@@ -123,3 +164,63 @@ echo "[wave] VCD: $(ls -lh "$VCD" | awk '{print $5}') at $VCD"
 rm -f "$OUT"
 echo "WAVE_VCD=$VCD"
 echo "WAVE_START_NS=$START_NS WAVE_END_NS=$END_NS"
+if [ "$CAPTURE_ONLY" -eq 1 ]; then exit 0; fi
+
+# ---- Windows-side steps (ModelSim vcd2wlf + WLF View) from WSL bash ----
+ensure_wsl_interop
+if [ ! -r "$VCD2WLF" ] || [ ! -r "$VSIM" ]; then
+  echo "[wave] ModelSim not found: $VCD2WLF / $VSIM"; exit 1
+fi
+TEMP_WIN="$(cmd.exe /c 'echo %TEMP%' 2>/dev/null | tr -d '\r\n' || true)"
+if [ -z "$TEMP_WIN" ]; then
+  echo "[wave] cannot query Windows %TEMP% (WSL interop unavailable)."
+  echo "       Check /proc/sys/fs/binfmt_misc/WSLInterop or run: printf '%s\\n' ':WSLInterop:M::MZ::/init:PF' > /proc/sys/fs/binfmt_misc/register"
+  exit 1
+fi
+TEMP_LINUX="$(wslpath -u "$TEMP_WIN")"
+mkdir -p "$TEMP_LINUX"
+TMP_LINUX="$(mktemp -d "$TEMP_LINUX/soclink_wave.XXXXXX")"
+TMP_WIN="$(wslpath -w "$TMP_LINUX")"
+WLF_LINUX="$TMP_LINUX/wave.wlf"
+WLF_WIN="$(wslpath -w "$WLF_LINUX")"
+DO_LINUX="$TMP_LINUX/wave.do"
+DO_WIN="$(wslpath -w "$DO_LINUX")"
+VCD_WIN="$(wslpath -w "$VCD")"
+
+START_US="$(awk -v v="$START_NS" 'BEGIN { printf "%.3f", v/1000.0 }')"
+END_US="$(awk -v v="$END_NS" 'BEGIN { printf "%.3f", v/1000.0 }')"
+if [ ! -r "$DO_TEMPLATE" ]; then echo "[wave] missing template: $DO_TEMPLATE"; exit 1; fi
+sed -e "s/__START_US__/${START_US}/g" -e "s/__END_US__/${END_US}/g" "$DO_TEMPLATE" > "$DO_LINUX"
+
+echo "[wave] vcd2wlf: VCD(49MB-class) -> WLF ..."
+VCD2WLF_LOG="$TMP_LINUX/vcd2wlf.log"
+set +e
+"$VCD2WLF" "$VCD_WIN" "$WLF_WIN" > "$VCD2WLF_LOG" 2>&1
+RC=$?
+set -e
+if [ "$RC" -ne 0 ] || grep -q 'Error' "$VCD2WLF_LOG"; then
+  echo "[wave] vcd2wlf failed (rc=$RC):"; tail -40 "$VCD2WLF_LOG"; exit 1
+fi
+if [ ! -s "$WLF_LINUX" ]; then echo "[wave] WLF missing/too small: $WLF_LINUX"; exit 1; fi
+WLF_BYTES="$(stat -c%s "$WLF_LINUX")"
+if [ "$WLF_BYTES" -lt 100000 ]; then echo "[wave] WLF too small ($WLF_BYTES bytes)"; exit 1; fi
+echo "[wave] WLF: $(awk -v n="$WLF_BYTES" 'BEGIN { printf "%.1f", n/1048576 }') MB"
+rm -f "$VCD"   # delete intermediate VCD right away
+
+echo "[wave] opening ModelSim (WLF View) ..."
+echo "[wave] A 'Wave' window with key signals will appear. Close ModelSim (File -> Exit) to finish and delete temp files."
+set +e
+( cd "$TMP_LINUX" && "$VSIM" -view "$WLF_WIN" -do "$DO_WIN" )
+RC=$?
+set -e
+if [ "$RC" -ne 0 ]; then echo "[wave] vsim failed (rc=$RC)"; exit 1; fi
+sleep 0.5
+
+if [ "$KEEP" -eq 1 ]; then
+  echo "[wave] ModelSim closed; temp files kept in $TMP_WIN (use --keep)."
+else
+  echo "[wave] ModelSim closed; temp WLF removed ($TMP_WIN, not kept)."
+  rm -rf "$TMP_LINUX"
+  TMP_LINUX=""
+fi
+exit 0
