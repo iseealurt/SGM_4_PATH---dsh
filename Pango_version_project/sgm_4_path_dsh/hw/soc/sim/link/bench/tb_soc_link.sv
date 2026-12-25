@@ -329,6 +329,165 @@ module tb_soc_link;
         if (dut.cam2_ev_starve) cs2 = cs2 + 1;
     end
 
+    // ==================================================================
+    // DDR / AXI traffic statistics (performance diagnostics, +E2E runs)
+    // Measured at the DDR slave port (dut.ddr_* = hwsim/axi_ram in sim)
+    // and at each of the 8 AXI master ports of u_axi_ic (125 MHz domain).
+    // DDR beats are 256-bit (32 B); wr_bytes uses WSTRB popcount.
+    // ==================================================================
+    function automatic integer popcount32(input [31:0] v);
+        integer i;
+        begin
+            popcount32 = 0;
+            for (i = 0; i < 32; i = i + 1) popcount32 = popcount32 + v[i];
+        end
+    endfunction
+
+    longint ddr_rd_beats, ddr_wr_beats, ddr_wr_bytes;
+    longint ddr_ar_cnt, ddr_aw_cnt, ddr_ar_len_sum, ddr_aw_len_sum;
+    longint ddr_ar_len0, ddr_ar_len7, ddr_ar_len15, ddr_ar_len255, ddr_ar_len_other;
+    longint ddr_aw_len0, ddr_aw_len7, ddr_aw_len15, ddr_aw_len255, ddr_aw_len_other;
+    longint ddr_ar_stall, ddr_aw_stall, ddr_w_stall, ddr_r_stall;
+    longint m_rd_beats [0:7], m_wr_beats [0:7], m_ar_cnt [0:7], m_aw_cnt [0:7];
+    longint m_ar_stall [0:7], m_aw_stall [0:7];
+    longint mon_cycles;
+    longint prev_rd_beats, prev_wr_beats, prev_wr_bytes, prev_ar_cnt, prev_aw_cnt;
+    longint prev_ar_stall, prev_aw_stall, prev_w_stall, prev_r_stall, prev_cycles;
+    longint prev_m_rd [0:7], prev_m_wr [0:7], prev_m_ar [0:7], prev_m_aw [0:7];
+    integer mon_i;
+    initial begin
+        ddr_rd_beats=0; ddr_wr_beats=0; ddr_wr_bytes=0; ddr_ar_cnt=0; ddr_aw_cnt=0;
+        ddr_ar_len_sum=0; ddr_aw_len_sum=0; ddr_ar_stall=0; ddr_aw_stall=0; ddr_w_stall=0; ddr_r_stall=0;
+        ddr_ar_len0=0; ddr_ar_len7=0; ddr_ar_len15=0; ddr_ar_len255=0; ddr_ar_len_other=0;
+        ddr_aw_len0=0; ddr_aw_len7=0; ddr_aw_len15=0; ddr_aw_len255=0; ddr_aw_len_other=0;
+        mon_cycles=0; prev_rd_beats=0; prev_wr_beats=0; prev_wr_bytes=0; prev_ar_cnt=0; prev_aw_cnt=0;
+        prev_ar_stall=0; prev_aw_stall=0; prev_w_stall=0; prev_r_stall=0; prev_cycles=0;
+        for (mon_i = 0; mon_i < 8; mon_i = mon_i + 1) begin
+            m_rd_beats[mon_i]=0; m_wr_beats[mon_i]=0; m_ar_cnt[mon_i]=0; m_aw_cnt[mon_i]=0;
+            m_ar_stall[mon_i]=0; m_aw_stall[mon_i]=0;
+            prev_m_rd[mon_i]=0; prev_m_wr[mon_i]=0; prev_m_ar[mon_i]=0; prev_m_aw[mon_i]=0;
+        end
+    end
+
+    always @(posedge dbg_aclk) begin : ddr_axi_stats
+        mon_cycles = mon_cycles + 1;
+        // DDR slave (axi_ram) side
+        if (dut.ddr_rvalid && dut.ddr_rready) ddr_rd_beats = ddr_rd_beats + 1;
+        if (dut.ddr_wvalid && dut.ddr_wready) begin
+            ddr_wr_beats = ddr_wr_beats + 1;
+            ddr_wr_bytes = ddr_wr_bytes + popcount32(dut.ddr_wstrb);
+        end
+        if (dut.ddr_arvalid && dut.ddr_arready) begin
+            ddr_ar_cnt = ddr_ar_cnt + 1;
+            ddr_ar_len_sum = ddr_ar_len_sum + dut.ddr_arlen + 1;
+            case (dut.ddr_arlen)
+                8'd0:   ddr_ar_len0 = ddr_ar_len0 + 1;
+                8'd7:   ddr_ar_len7 = ddr_ar_len7 + 1;
+                8'd15:  ddr_ar_len15 = ddr_ar_len15 + 1;
+                8'd255: ddr_ar_len255 = ddr_ar_len255 + 1;
+                default: ddr_ar_len_other = ddr_ar_len_other + 1;
+            endcase
+        end
+        if (dut.ddr_awvalid && dut.ddr_awready) begin
+            ddr_aw_cnt = ddr_aw_cnt + 1;
+            ddr_aw_len_sum = ddr_aw_len_sum + dut.ddr_awlen + 1;
+            case (dut.ddr_awlen)
+                8'd0:   ddr_aw_len0 = ddr_aw_len0 + 1;
+                8'd7:   ddr_aw_len7 = ddr_aw_len7 + 1;
+                8'd15:  ddr_aw_len15 = ddr_aw_len15 + 1;
+                8'd255: ddr_aw_len255 = ddr_aw_len255 + 1;
+                default: ddr_aw_len_other = ddr_aw_len_other + 1;
+            endcase
+        end
+        if (dut.ddr_arvalid && !dut.ddr_arready) ddr_ar_stall = ddr_ar_stall + 1;
+        if (dut.ddr_awvalid && !dut.ddr_awready) ddr_aw_stall = ddr_aw_stall + 1;
+        if (dut.ddr_wvalid  && !dut.ddr_wready)  ddr_w_stall  = ddr_w_stall + 1;
+        if (dut.ddr_rvalid  && !dut.ddr_rready)  ddr_r_stall  = ddr_r_stall + 1;
+
+        // per-master (u_axi_ic master ports): accepted requests & data beats
+        if (dut.m0_awvalid && dut.m0_awready) m_aw_cnt[0] = m_aw_cnt[0] + 1;
+        if (dut.m0_wvalid  && dut.m0_wready ) m_wr_beats[0] = m_wr_beats[0] + 1;
+        if (dut.m1_arvalid && dut.m1_arready) m_ar_cnt[1] = m_ar_cnt[1] + 1;
+        if (dut.m1_rvalid  && dut.m1_rready ) m_rd_beats[1] = m_rd_beats[1] + 1;
+        if (dut.m2_arvalid && dut.m2_arready) m_ar_cnt[2] = m_ar_cnt[2] + 1;
+        if (dut.m2_rvalid  && dut.m2_rready ) m_rd_beats[2] = m_rd_beats[2] + 1;
+        if (dut.m2_awvalid && dut.m2_awready) m_aw_cnt[2] = m_aw_cnt[2] + 1;
+        if (dut.m2_wvalid  && dut.m2_wready ) m_wr_beats[2] = m_wr_beats[2] + 1;
+        if (dut.m3_arvalid && dut.m3_arready) m_ar_cnt[3] = m_ar_cnt[3] + 1;
+        if (dut.m3_rvalid  && dut.m3_rready ) m_rd_beats[3] = m_rd_beats[3] + 1;
+        if (dut.m3_awvalid && dut.m3_awready) m_aw_cnt[3] = m_aw_cnt[3] + 1;
+        if (dut.m3_wvalid  && dut.m3_wready ) m_wr_beats[3] = m_wr_beats[3] + 1;
+        if (dut.m4_arvalid && dut.m4_arready) m_ar_cnt[4] = m_ar_cnt[4] + 1;
+        if (dut.m4_rvalid  && dut.m4_rready ) m_rd_beats[4] = m_rd_beats[4] + 1;
+        if (dut.m5_awvalid && dut.m5_awready) m_aw_cnt[5] = m_aw_cnt[5] + 1;
+        if (dut.m5_wvalid  && dut.m5_wready ) m_wr_beats[5] = m_wr_beats[5] + 1;
+        if (dut.m6_awvalid && dut.m6_awready) m_aw_cnt[6] = m_aw_cnt[6] + 1;
+        if (dut.m6_wvalid  && dut.m6_wready ) m_wr_beats[6] = m_wr_beats[6] + 1;
+        if (dut.m7_awvalid && dut.m7_awready) m_aw_cnt[7] = m_aw_cnt[7] + 1;
+        if (dut.m7_wvalid  && dut.m7_wready ) m_wr_beats[7] = m_wr_beats[7] + 1;
+        // request stalls seen by masters (arbitration/latency backpressure)
+        if (dut.m1_arvalid && !dut.m1_arready) m_ar_stall[1] = m_ar_stall[1] + 1;
+        if (dut.m2_arvalid && !dut.m2_arready) m_ar_stall[2] = m_ar_stall[2] + 1;
+        if (dut.m2_awvalid && !dut.m2_awready) m_aw_stall[2] = m_aw_stall[2] + 1;
+        if (dut.m3_arvalid && !dut.m3_arready) m_ar_stall[3] = m_ar_stall[3] + 1;
+        if (dut.m3_awvalid && !dut.m3_awready) m_aw_stall[3] = m_aw_stall[3] + 1;
+        if (dut.m4_arvalid && !dut.m4_arready) m_ar_stall[4] = m_ar_stall[4] + 1;
+    end
+
+    task automatic report_ddr_frame(input integer fdisp);
+        longint drd, dwr, dwrb, dcyc, dtime_us, rd_mbps_x100, wr_mbps_x100;
+        longint dar, daw, dar_st, daw_st, dw_st, dr_st;
+        begin
+            drd  = ddr_rd_beats - prev_rd_beats;
+            dwr  = ddr_wr_beats - prev_wr_beats;
+            dwrb = ddr_wr_bytes - prev_wr_bytes;
+            dcyc = mon_cycles - prev_cycles;
+            if (dcyc < 1) dcyc = 1;
+            dtime_us = dcyc / 125;  // 125 cycles per us @125MHz
+            rd_mbps_x100 = (drd * 32 * 12500) / dcyc;
+            wr_mbps_x100 = (dwr * 32 * 12500) / dcyc;
+            dar = ddr_ar_cnt - prev_ar_cnt; daw = ddr_aw_cnt - prev_aw_cnt;
+            dar_st = ddr_ar_stall - prev_ar_stall; daw_st = ddr_aw_stall - prev_aw_stall;
+            dw_st = ddr_w_stall - prev_w_stall; dr_st = ddr_r_stall - prev_r_stall;
+            $display("DDRSTAT frame=%0d cyc=%0d dt_us=%0d rd_beats=%0d wr_beats=%0d wr_bytes=%0d rd_mbps_x100=%0d wr_mbps_x100=%0d ar=%0d aw=%0d ar_stall=%0d aw_stall=%0d w_stall=%0d r_stall=%0d m_rd=%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d m_wr=%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d m_ar=%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d m_aw=%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d",
+                     fdisp, mon_cycles, dtime_us, drd, dwr, dwrb, rd_mbps_x100, wr_mbps_x100,
+                     dar, daw, dar_st, daw_st, dw_st, dr_st,
+                     m_rd_beats[0]-prev_m_rd[0], m_rd_beats[1]-prev_m_rd[1], m_rd_beats[2]-prev_m_rd[2], m_rd_beats[3]-prev_m_rd[3],
+                     m_rd_beats[4]-prev_m_rd[4], m_rd_beats[5]-prev_m_rd[5], m_rd_beats[6]-prev_m_rd[6], m_rd_beats[7]-prev_m_rd[7],
+                     m_wr_beats[0]-prev_m_wr[0], m_wr_beats[1]-prev_m_wr[1], m_wr_beats[2]-prev_m_wr[2], m_wr_beats[3]-prev_m_wr[3],
+                     m_wr_beats[4]-prev_m_wr[4], m_wr_beats[5]-prev_m_wr[5], m_wr_beats[6]-prev_m_wr[6], m_wr_beats[7]-prev_m_wr[7],
+                     m_ar_cnt[0]-prev_m_ar[0], m_ar_cnt[1]-prev_m_ar[1], m_ar_cnt[2]-prev_m_ar[2], m_ar_cnt[3]-prev_m_ar[3],
+                     m_ar_cnt[4]-prev_m_ar[4], m_ar_cnt[5]-prev_m_ar[5], m_ar_cnt[6]-prev_m_ar[6], m_ar_cnt[7]-prev_m_ar[7],
+                     m_aw_cnt[0]-prev_m_aw[0], m_aw_cnt[1]-prev_m_aw[1], m_aw_cnt[2]-prev_m_aw[2], m_aw_cnt[3]-prev_m_aw[3],
+                     m_aw_cnt[4]-prev_m_aw[4], m_aw_cnt[5]-prev_m_aw[5], m_aw_cnt[6]-prev_m_aw[6], m_aw_cnt[7]-prev_m_aw[7]);
+            prev_rd_beats=ddr_rd_beats; prev_wr_beats=ddr_wr_beats; prev_wr_bytes=ddr_wr_bytes;
+            prev_ar_cnt=ddr_ar_cnt; prev_aw_cnt=ddr_aw_cnt;
+            prev_ar_stall=ddr_ar_stall; prev_aw_stall=ddr_aw_stall; prev_w_stall=ddr_w_stall; prev_r_stall=ddr_r_stall;
+            prev_cycles=mon_cycles;
+            for (mon_i = 0; mon_i < 8; mon_i = mon_i + 1) begin
+                prev_m_rd[mon_i]=m_rd_beats[mon_i]; prev_m_wr[mon_i]=m_wr_beats[mon_i];
+                prev_m_ar[mon_i]=m_ar_cnt[mon_i]; prev_m_aw[mon_i]=m_aw_cnt[mon_i];
+            end
+        end
+    endtask
+
+    task automatic report_ddr_totals();
+        begin
+            $display("DDR_STATS cycles=%0d rd_beats=%0d rd_bytes=%0d wr_beats=%0d wr_bytes=%0d ar=%0d aw=%0d ar_len_sum=%0d aw_len_sum=%0d ar_len0=%0d ar_len7=%0d ar_len15=%0d ar_len255=%0d ar_len_other=%0d aw_len0=%0d aw_len7=%0d aw_len15=%0d aw_len255=%0d aw_len_other=%0d ar_stall=%0d aw_stall=%0d w_stall=%0d r_stall=%0d m_ar=%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d m_aw=%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d m_rd=%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d m_wr=%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d m_ar_stall=%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d m_aw_stall=%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d",
+                     mon_cycles, ddr_rd_beats, ddr_rd_beats*32, ddr_wr_beats, ddr_wr_bytes,
+                     ddr_ar_cnt, ddr_aw_cnt, ddr_ar_len_sum, ddr_aw_len_sum,
+                     ddr_ar_len0, ddr_ar_len7, ddr_ar_len15, ddr_ar_len255, ddr_ar_len_other,
+                     ddr_aw_len0, ddr_aw_len7, ddr_aw_len15, ddr_aw_len255, ddr_aw_len_other,
+                     ddr_ar_stall, ddr_aw_stall, ddr_w_stall, ddr_r_stall,
+                     m_ar_cnt[0],m_ar_cnt[1],m_ar_cnt[2],m_ar_cnt[3],m_ar_cnt[4],m_ar_cnt[5],m_ar_cnt[6],m_ar_cnt[7],
+                     m_aw_cnt[0],m_aw_cnt[1],m_aw_cnt[2],m_aw_cnt[3],m_aw_cnt[4],m_aw_cnt[5],m_aw_cnt[6],m_aw_cnt[7],
+                     m_rd_beats[0],m_rd_beats[1],m_rd_beats[2],m_rd_beats[3],m_rd_beats[4],m_rd_beats[5],m_rd_beats[6],m_rd_beats[7],
+                     m_wr_beats[0],m_wr_beats[1],m_wr_beats[2],m_wr_beats[3],m_wr_beats[4],m_wr_beats[5],m_wr_beats[6],m_wr_beats[7],
+                     m_ar_stall[0],m_ar_stall[1],m_ar_stall[2],m_ar_stall[3],m_ar_stall[4],m_ar_stall[5],m_ar_stall[6],m_ar_stall[7],
+                     m_aw_stall[0],m_aw_stall[1],m_aw_stall[2],m_aw_stall[3],m_aw_stall[4],m_aw_stall[5],m_aw_stall[6],m_aw_stall[7]);
+        end
+    endtask
+
     always @(posedge pix_clk) begin : tmds_sink
         // 4-cycle delay line: symbol at cycle s belongs to display coords of s-4
         de_sr <= {de_sr[2:0], dut.disp_dbg_de};
@@ -470,6 +629,7 @@ module tb_soc_link;
                              dut.ic_arvalid, dut.ic_arready, dut.m4_arvalid, dut.m4_arready,
                              dut.ddr_arvalid, dut.ddr_arready, dut.ddr_arid, dut.ddr_arlen,
                              dut.m4_araddr, dut.m1_arvalid, dut.m2_arvalid, dut.m3_arvalid);
+                    report_ddr_frame(disp_frame);
                     disp_frame = disp_frame + 1;
                     frame_open = 1'b0;
                     if ($test$plusargs("EARLY_STOP") && disp_frame >= 2) begin
@@ -678,6 +838,7 @@ module tb_soc_link;
                              dut.cmd_status_bits);
                 end
             end
+            report_ddr_totals();
             $finish;
         end
     end
@@ -725,6 +886,7 @@ module tb_soc_link;
         end
         #(wd_ns);
         $display("SOCLINK_WATCHDOG t=%0t", $time);
+        report_ddr_totals();
         $finish;
     end
 

@@ -1,0 +1,18 @@
+schema: soclink/scenario/1
+name: perf_probe_full_stub_real_1pair
+description: >-
+  Performance diagnostic run (not an acceptance scenario): full_stub 1 pair on the real
+  camera pair with a 160 ms simulation watchdog. Use its DDRSTAT/DDR_STATS lines in
+  sim.log to measure DDR/axi_ram traffic, per-master bandwidth, burst-length mix and
+  arbitration stalls during rect/SGM/pseudo compute vs display fetch.
+profile: full_stub
+kind: e2e_full
+inputs:
+  left:  [assets/real_left_640x480.png]
+  right: [assets/real_right_640x480.png]
+cameras:
+  pclk_hz: 74250000
+  warmup_frames: 10
+limits:
+  max_wall_s: 1200
+  max_sim_time_ms: 160

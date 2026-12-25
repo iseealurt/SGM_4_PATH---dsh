@@ -24,6 +24,27 @@ def _now() -> str:
     return datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
 
 
+def _parse_kv_stats(line: str) -> dict:
+    """Parse key=value tokens from TB DDRSTAT / DDR_STATS lines.
+
+    Comma-separated vectors (per-master arrays) become lists of ints; scalar
+    values become ints. Unknown non-numeric tokens are kept as strings.
+    """
+    out: dict = {}
+    for tok in line.split():
+        if "=" not in tok:
+            continue
+        k, v = tok.split("=", 1)
+        try:
+            if "," in v:
+                out[k] = [int(x, 0) for x in v.split(",") if x != ""]
+            else:
+                out[k] = int(v, 0)
+        except ValueError:
+            out[k] = v
+    return out
+
+
 class JobManager:
     def __init__(self, root: Path | None = None):
         self.root = Path(root) if root else paths.link_root()
@@ -566,6 +587,14 @@ class JobManager:
                     full_stats[k] = int(v, 16) if k in ("err_flags", "br_err_flags") else int(v)
                 except ValueError:
                     full_stats[k] = v
+        ddr_frames = []
+        ddr_stats = None
+        for line in text.splitlines():
+            s = line.strip()
+            if s.startswith("DDRSTAT "):
+                ddr_frames.append(_parse_kv_stats(s))
+            elif s.startswith("DDR_STATS "):
+                ddr_stats = _parse_kv_stats(s)
         m = re.search(r"E2E_DONE\s+pairs_seen=([01]+)\s+dumped=([01]+)\s+frames=(\d+)\s+errors=(\d+)\s+at\s+(\d+)", text)
         e2e_done = bool(m)
         e2e_errs = int(m.group(4)) if m else None
@@ -871,6 +900,8 @@ class JobManager:
         res["cam_init"] = "fast_shim"
         if full_ext is not None:
             res["full"] = full_ext
+        if ddr_stats is not None or ddr_frames:
+            res["perf"] = {"ddr": {"frames": ddr_frames, "totals": ddr_stats}}
         try:
             (job_dir / "result.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
         except Exception:

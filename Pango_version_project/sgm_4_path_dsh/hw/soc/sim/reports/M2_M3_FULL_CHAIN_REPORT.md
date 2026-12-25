@@ -89,7 +89,8 @@ M2/M3 都观察到：当 `rect`/`SGM` 计算活跃、总线有大量读写时，
 - 把这种 RAW 行缺失帧归为 **incomplete display frame**（在 `result.checks.hdmi_no_bad_frames.detail` 与结果字段中计数）；
 - RAW/PSEUDO 的 golden 检查只使用完整帧，最终收敛帧要求完整（已满足）；
 - 因此当前 PASS 的准确含义是：**在完整显示帧上 rect/pseudo/SGM 数值与数据通路通过；显示 fetch 在计算负载下存在真实带宽/仲裁 underrun，待修**。
-- 可能修复方向（后续）：`soc_sgm_in_dma` 由 ARLEN=0 单 beat 读优化为 burst；display fetch 提高优先级/加深行缓冲；评估 interconnect 仲裁与 SGM bridge AXI-Lite 流控。这个问题在 raw_axiram（无计算）中不存在。
+- 可能修复方向（后续）：`soc_rect_engine` 的 LUT row 读取由 40×单 beat 改为 5×8-beat burst；`soc_sgm_in_dma` 由 ARLEN=0 单 beat 读优化为 burst；display fetch 提高优先级/加深行缓冲；评估 interconnect 仲裁与 SGM bridge AXI-Lite 流控。这个问题在 raw_axiram（无计算）中不存在。
+- **2026-12-25 已做 DDR/axi_ram 流量统计与根因排查**：新增 TB `DDRSTAT`/`DDR_STATS`（DDR slave + 8 个 master 的事务/字节/等待统计），诊断结果见 [PERF_DDR_BANDWIDTH_DIAGNOSIS.md](PERF_DDR_BANDWIDTH_DIAGNOSIS.md)。结论：**总字节带宽仅约 223 MB/s（约 5.6% 峰值），不是带宽不足；是 RTL 单 beat 事务（rect LUT 读等）+ 单事务串行 `axi_interconnect` 的仲裁/延迟瓶颈**。full_stub 160ms 诊断 job `20261225-213521-ea46`：AR=134,496 中 91,296（67.9%）为 len0；display `m_ar_stall[4]=1,597,480` cycles（8.0%）vs raw 基线 2.1%。下一步优先把 rect LUT 读取与 SGM input DMA 读取 burst 化。
 
 ## 6. 回归（RTL 修复后）
 

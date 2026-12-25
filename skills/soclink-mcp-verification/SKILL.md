@@ -31,7 +31,7 @@ CLI等价（人类/CI）：在 `hw/soc/sim/link/runner` 下 `python -m soclink.c
 ## 重要边界
 - `ddr3_std_sim`是AXI_RAM+可调延迟模型，不是真实HMIC加密IP；`MEM_EQUIVALENCE.md`记录Gate E单master BFM范围，未证明8主并发排队/真实刷新/初始化延迟。任何通过只能表述为AXI_RAM模型/当前profile。
 - `raw_axiram` 的 SGM 是 idle stub，PSEUDO 区域应黑；不能把 raw e2e pass 当 SGM 算法/伪彩正确。`full_stub` 验证 rect/桥/伪彩/所有权链路；`full_rtl` 才验证真实 D64 SGM 数值（与参考模型 golden 比）。
-- **已知性能缺口**：full_stub/full_rtl 计算活跃时，单条 display fetch 在部分帧上落后约56条右 RAW 全零行 → 记为 incomplete display frame（不是数据错误）；当前 golden 检查只用完整帧、最终收敛帧要求完整。修复方向：SGM input DMA 单 beat→burst、display fetch 优先级/行缓冲、interconnect 仲裁。报告见 M2_M3_FULL_CHAIN_REPORT §5。
+- **已知性能缺口（已排查）**：full_stub/full_rtl 计算活跃时 display fetch 在部分帧右 RAW 约56行全零 → incomplete display frame。TB 现输出 `DDRSTAT`/`DDR_STATS`（DDR slave + 8 master 字节/事务/burst 长度/等待周期），runner 写入 `result.json.perf.ddr`。诊断（[PERF_DDR_BANDWIDTH_DIAGNOSIS](../../Pango_version_project/sgm_4_path_dsh/hw/soc/sim/reports/PERF_DDR_BANDWIDTH_DIAGNOSIS.md)）：总字节带宽约 223 MB/s（~5.6% 峰值），**不是带宽不足**；是 rect LUT 读/SGM input DMA 等大量单 beat 事务 + `axi_interconnect` 单事务串行仲裁（`m_ar_stall[4]` 8.0% vs raw 2.1%）。优先修复：rect LUT row 40×单 beat→5×8-beat burst，其次 SGM input DMA burst 化。`perf_probe_full_stub_real_1pair`（160ms watchdog 场景，非验收）可快速测该指标。
 - **SGM boot-init 修复**：`soc_sgm_bridge.sv` 已在 reset 后自动 probe/config；旧 v0.15-CLK4 位流不包含此修复，需重新 PnR 后使用新位流（以 `pdsflow` 最新报告为准）。
 - `soc_ov5640_init_sim`为fast_shim；不验证真实SCCB上电时序/相机物理；Verilator二值无X；TMDS抓取在OSERDES前10-bit符号，输出串行器为桩，pin级742.5MHz串行未测。
 - 因此soclink适合快速数据链回归/缺陷复现；P1 cocotb（模块）与PDS时序报告、ModelSim DDR3 BFM是独立证据层，三者不能互相替代。
