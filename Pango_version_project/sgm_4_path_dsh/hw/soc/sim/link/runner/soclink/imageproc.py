@@ -57,8 +57,20 @@ def golden_crc(pix565: np.ndarray) -> int:
     return zlib.crc32(golden_bytes(pix565)) & 0xFFFFFFFF
 
 
-def prepare_e2e(scen: dict, job_dir: Path) -> dict:
-    """Validate images, write frames_left/right.hex, golden_crc.hex and meta.json to job_dir."""
+def prepare_e2e(scen: dict, job_dir: Path, full: bool = False, pseudo_golden: bool = True,
+                pseudo_expected_crcs: list[str] | None = None) -> dict:
+    """Validate images, write frames_left/right.hex, golden_crc.hex and meta.json to job_dir.
+
+    full=True additionally computes the M2 full_stub goldens (identity-LUT rect +
+    deterministic SGM stub + pseudo writer).  With pseudo_golden=True it writes
+    golden_pseudo.hex: one zlib CRC32 per pair of the expected RGB565 pseudo region
+    (little-endian uint16 bytes), used by the bench to identify which pair's pseudo
+    frame is displayed.  pseudo_expected_crcs (full_rtl + an external reference golden,
+    e.g. real_pair_golden.json sgm_real_pair_d64_golden) writes those CRCs instead of
+    computing the stub formula.  pseudo_golden=False without expected CRCs (full_rtl
+    slot mode) leaves that file out; the bench then takes the expected CRC from the
+    PSEUDO slot the pseudo writer committed (+PSEUDO_AUTOCRC).
+    """
     inputs = scen.get("inputs") or {}
     left = inputs.get("left") or []
     right = inputs.get("right") or []
@@ -70,6 +82,8 @@ def prepare_e2e(scen: dict, job_dir: Path) -> dict:
     job_dir.mkdir(parents=True, exist_ok=True)
     L, R = [], []
     meta = {"pairs": [], "schema": "soclink/meta/1"}
+    pseudo_crcs: list[str] = []
+    formula = None
     for k, (lp, rp) in enumerate(zip(left, right)):
         lpath, rpath = resolve_input(lp), resolve_input(rp)
         l565 = load_rgb565(lpath)
@@ -77,13 +91,27 @@ def prepare_e2e(scen: dict, job_dir: Path) -> dict:
         L.append(l565)
         R.append(r565)
         lcrc, rcrc = golden_crc(l565), golden_crc(r565)
-        meta["pairs"].append({
+        entry = {
             "index": k,
             "left": {"path": str(lp), "sha256": hashlib.sha256(lpath.read_bytes()).hexdigest(),
                      "crc32_rgb888": f"{lcrc:08x}"},
             "right": {"path": str(rp), "sha256": hashlib.sha256(rpath.read_bytes()).hexdigest(),
                       "crc32_rgb888": f"{rcrc:08x}"},
-        })
+        }
+        if full and pseudo_expected_crcs is not None:
+            entry["pseudo_crc32_rgb565"] = str(pseudo_expected_crcs[k]).lower()
+            entry["pseudo_source"] = "scenario verify.pseudo_crc32 (external reference golden)"
+            pseudo_crcs.append(str(pseudo_expected_crcs[k]).lower())
+        elif full and pseudo_golden:
+            from . import fullgolden
+            _pix, pcrc = fullgolden.pseudo_golden(l565, r565)
+            formula = fullgolden.STUB_FORMULA
+            entry["pseudo_crc32_rgb565"] = f"{pcrc:08x}"
+            entry["pseudo_formula"] = formula
+            pseudo_crcs.append(f"{pcrc:08x}")
+        elif full:
+            entry["pseudo_mode"] = "slot_commit"
+        meta["pairs"].append(entry)
     Lall = np.concatenate(L)
     Rall = np.concatenate(R)
     with open(job_dir / "frames_left.hex", "w", encoding="ascii", newline="\n") as f:
@@ -94,6 +122,36 @@ def prepare_e2e(scen: dict, job_dir: Path) -> dict:
         for k in range(len(L)):
             f.write(f"{golden_crc(L[k]):08x}\n")
             f.write(f"{golden_crc(R[k]):08x}\n")
+    if full and pseudo_expected_crcs is not None:
+        with open(job_dir / "golden_pseudo.hex", "w", encoding="ascii", newline="\n") as f:
+            f.write("\n".join(pseudo_crcs) + "\n")
+        meta["golden"] = {
+            "profile": "full_rtl",
+            "pseudo_mode": "expected_crc",
+            "pseudo": "expected pseudo CRCs from scenario verify.pseudo_crc32 (external D64 SGM "
+                      "reference golden, e.g. assets/real_pair_golden.json sgm_real_pair_d64_golden)",
+            "pseudo_crc": "zlib.crc32 over RGB565 pixels as little-endian uint16 bytes",
+        }
+    elif full and pseudo_golden:
+        with open(job_dir / "golden_pseudo.hex", "w", encoding="ascii", newline="\n") as f:
+            f.write("\n".join(pseudo_crcs) + "\n")
+        meta["golden"] = {
+            "profile": "full_stub",
+            "stub_formula": formula,
+            "rect": "identity LUT (soc_lut_preload_src); gray = RGB565->gray8 of soc_rect_engine; "
+                    "rect_valid = (x<639 && y<479)",
+            "pseudo": "soc_pseudo_writer.sv semantics via cocotb golden.pseudo_expected_pixels "
+                      "with the identity-LUT rect mask planes (not pseudo_masks defaults)",
+            "pseudo_crc": "zlib.crc32 over RGB565 pixels as little-endian uint16 bytes",
+        }
+    elif full:
+        meta["golden"] = {
+            "profile": "full_rtl",
+            "pseudo_mode": "slot_commit",
+            "pseudo": "expected pseudo CRC = zlib.crc32 of the PSEUDO slot the pseudo writer "
+                      "committed (real SGM RTL output; no SGM algorithm golden is applied)",
+            "pseudo_crc": "zlib.crc32 over RGB565 pixels as little-endian uint16 bytes",
+        }
     (job_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     return {"pairs": len(L), "meta": meta}
 

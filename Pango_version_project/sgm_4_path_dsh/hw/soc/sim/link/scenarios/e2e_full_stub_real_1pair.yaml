@@ -1,0 +1,22 @@
+schema: soclink/scenario/1
+name: e2e_full_stub_real_1pair
+description: >-
+  M2 full chain on the real dual-camera 640x480 capture pair: DVP -> RAW slots -> frame_mgr
+  -> rect engine (identity LUT) -> SGM input DMA -> AXI-Lite bridge -> compliant deterministic
+  SGM stub (full_stub profile) -> pseudo-colour writer -> PSEUDO slot -> display -> HDMI/TMDS
+  capture. Checks: RAW regions bit-exact vs golden; pseudo region pixel-exact + CRC32 vs the
+  stub-formula golden (identity-LUT rect masks); pseudo lag rule (j_P <= i, all pairs shown,
+  final frame converged); CORR gray+mask plane CRCs vs the identity-LUT rect golden;
+  sgm_ready after boot init, rect_done/sgm_started/sgm_done counters, zero bridge/rect/pseudo
+  error flags and no bad frames / timeouts.
+profile: full_stub
+kind: e2e_full
+inputs:
+  left:  [assets/real_left_640x480.png]
+  right: [assets/real_right_640x480.png]
+cameras:
+  pclk_hz: 74250000
+  warmup_frames: 10
+limits:
+  max_wall_s: 1800
+  max_sim_time_ms: 600

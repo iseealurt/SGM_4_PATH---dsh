@@ -1,0 +1,19 @@
+schema: soclink/scenario/1
+name: e2e_raw_real_1pair
+description: >-
+  M1 raw data link on the real dual-camera 640x480 capture pair (baseline for the M2
+  e2e_full_stub_real_1pair scenario): DVP -> RAW slots -> frame_mgr -> display -> HDMI/TMDS
+  capture. raw_axiram profile (idle SGM stub: boot init probe fails, sgm_ready stays 0, so
+  compute is blocked and the pseudo region must stay black). Checks: RAW regions bit-exact vs
+  golden, strict pair order, pseudo region black, 1080p frame shape.
+profile: raw_axiram
+kind: e2e_raw
+inputs:
+  left:  [assets/real_left_640x480.png]
+  right: [assets/real_right_640x480.png]
+cameras:
+  pclk_hz: 74250000
+  warmup_frames: 10
+limits:
+  max_wall_s: 600
+  max_sim_time_ms: 400

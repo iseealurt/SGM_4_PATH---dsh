@@ -2,13 +2,23 @@
 //
 // This is the SoC-side controller for the frozen deployment core
 // sgm_axil_top (D=64 four-path baseline, AXI-Lite pixel-stream port):
-//   * probes CAP0/CAP1/VERSION, writes the default CONF and clears DONE;
-//   * issues CTRL.START and confirms STATUS.BUSY;
+//   * after reset it AUTOMATICALLY probes CAP0/CAP1/VERSION, writes the default
+//     CONF and clears DONE, then sets sgm_ready (boot-time init, independent of
+//     the frame sequencer);
+//   * on a per-frame `start` it issues CTRL.START and confirms STATUS.BUSY;
 //   * interleaves DATA_IN writes (16-bit {right,left} pair from the input
 //     async FIFO, one pixel per AXI-Lite write, B response required) with
 //     DATA_OUT_LO/HI reads (64-bit result word, HI read releases the word);
 //   * drains exactly 307200 input pixels and 307200 output words, then
 //     clears sticky DONE and pulses frame_done.
+//
+// Boot-time init is required because soc_top's compute sequencer only starts a
+// frame pair when sgm_ready=1 (seq_busy includes ~sgm_ready), while this bridge
+// only receives `start` after a pair has been launched.  With an init that waited
+// for `start` a compliant SGM core could never become ready (boot deadlock).
+// Init failure (e.g. the raw_axiram idle stub that returns all zeros) latches
+// C_ERR and keeps sgm_ready=0, which keeps compute blocked: raw-only behaviour
+// is unchanged.
 //
 // The single AXI-Lite transaction engine is shared by control and stream
 // accesses; input/output pacing is handled by the core's FIFOs and the
@@ -190,7 +200,7 @@ module soc_sgm_bridge #(
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            state      <= C_IDLE;
+            state      <= C_I_CAP0;     // boot-time capability probe (runs before any start)
             cmd_start  <= 1'b0;
             cmd_sent   <= 1'b0;
             in_pop     <= 1'b0;
@@ -232,7 +242,7 @@ module soc_sgm_bridge #(
                     out_cnt   <= 19'd0;
                     retry     <= 7'd0;
                     cmd_sent  <= 1'b0;
-                    state     <= inited ? C_S_START : C_I_CAP0;
+                    state     <= inited ? C_S_START : C_ERR;
                 end
             end else if (state == C_ERR) begin
                 busy <= 1'b0;
@@ -280,7 +290,8 @@ module soc_sgm_bridge #(
                                 end else begin
                                     inited    <= 1'b1;
                                     sgm_ready <= 1'b1;
-                                    state     <= C_S_START;
+                                    busy      <= 1'b0;
+                                    state     <= C_IDLE;   // wait for the per-frame start
                                 end
                             end
                             C_S_START: begin

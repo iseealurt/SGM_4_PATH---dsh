@@ -1,0 +1,1567 @@
+{
+ "schema": "real_pair_golden/1",
+ "generator": "hw/soc/tools/real_pair_golden.py",
+ "inputs": {
+  "left": {
+   "path": "real_left_640x480.png",
+   "file_sha256": "09ab6f341a1934e7f1fd13c09546789a7cd69b02231157c406183afe4199d2e5",
+   "size": [
+    640,
+    480
+   ],
+   "png_mode": "RGB",
+   "rgb565_mean": 21198.22,
+   "gray_src_mean": 79.9003
+  },
+  "right": {
+   "path": "real_right_640x480.png",
+   "file_sha256": "30b88aae02eb682c90c79e8f4a9b1cacde8a742042056243b5286549a92ffcb9",
+   "size": [
+    640,
+    480
+   ],
+   "png_mode": "RGB",
+   "rgb565_mean": 19190.83,
+   "gray_src_mean": 73.8945
+  },
+  "png_to_rgb565": "r5=r>>3, g6=g>>2, b5=b>>3, rgb565=(r5<<11)|(g6<<5)|b5 (soclink imageproc.load_rgb565)",
+  "note": "functional test inputs from a photo of the prototype display (moire/noise/color cast present); not metrology"
+ },
+ "rect": {
+  "lut": "identity: dx=dy=0 for every pixel of both eyes",
+  "source_gray_conversion": "gray_src = (R8*19595 + G8*38470 + B8*7471)>>16, R8=r5<<3, G8=g6<<2, B8=b5<<3",
+  "identity_result": "gray_out = gray_src where valid else 0; valid=(x<=638 and y<=478): both bilinear taps inside",
+  "valid_region": {
+   "x_min": 0,
+   "x_max": 638,
+   "y_min": 0,
+   "y_max": 478,
+   "valid_pixels": 306081,
+   "invalid_pixels": 1119,
+   "invalid_rule": "x==639 (all 480 rows) and y==479 (all 640 cols)"
+  },
+  "tb_selftest": {
+   "eye0": {
+    "gray_hi_lo": [
+     128,
+     64
+    ],
+    "pass0_identity_gray_and_mask": "PASS",
+    "pass1_dx8_shift_gray_and_mask": "PASS",
+    "pass2_dx4_bilinear_gray_and_mask": "PASS"
+   },
+   "eye1": {
+    "gray_hi_lo": [
+     64,
+     128
+    ],
+    "pass0_identity_gray_and_mask": "PASS",
+    "pass1_dx8_shift_gray_and_mask": "PASS",
+    "pass2_dx4_bilinear_gray_and_mask": "PASS"
+   }
+  },
+  "left": {
+   "gray": {
+    "len": 307200,
+    "mean": 79.627484,
+    "min": 0,
+    "max": 204,
+    "zero_count": 8763,
+    "sha256": "bc3e320fcaf27f2c89f8e3ea2acffd6008b178383066c0ba02887328ca3e7ad2",
+    "crc32": "daa69f98",
+    "valid_pixels_only": {
+     "count": 306081,
+     "mean": 79.918593,
+     "min": 0,
+     "max": 204,
+     "zero_count": 7644
+    },
+    "beat0_hex_le": "0202040202020202020202020202020202020202020202020202040402020202",
+    "beat_last_hex_le": "0000000000000000000000000000000000000000000000000000000000000000",
+    "row_excerpts_hex": {
+     "y0_x0_15": "02020202040402020202020202020202",
+     "y0_x624_639": "6d73707077726c676c6962646c6a6200",
+     "y240_x0_15": "605c5c5a5f68787267544434372f2827",
+     "y240_x624_639": "4643414347463f3f41464a4a473f3d00",
+     "y478_x0_7": "030808060608060b",
+     "y478_x632_639": "98989b9da0a09c00",
+     "y479_x0_15": "00000000000000000000000000000000"
+    }
+   },
+   "mask": {
+    "len": 38400,
+    "mean": 252.872083,
+    "min": 0,
+    "max": 255,
+    "zero_count": 80,
+    "sha256": "270f969581f17d8188e6fda6d527df24ea70d11dc238cbebd0a2755d3051ba63",
+    "crc32": "210d6a19",
+    "ones": 306081,
+    "zeros": 1119,
+    "valid_x_max": 638,
+    "valid_y_max": 478,
+    "beat0_hex_le": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "beat1197_hex_le": "000000000000000000000000000000007fffffffffffffffffffffffffffffff",
+    "beat1198_hex_le": "0000000000000000000000000000000000000000000000000000000000000000",
+    "beat1199_hex_le": "0000000000000000000000000000000000000000000000000000000000000000",
+    "row_240_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "row_478_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "row_479_hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "samples": [
+    {
+     "x": 0,
+     "y": 0,
+     "rgb888": [
+      0,
+      6,
+      0
+     ],
+     "rgb565": "0x0020",
+     "gray_src": 2,
+     "gray_out": 2,
+     "valid": true,
+     "mask_byte_index": 0,
+     "mask_bit_index": 0,
+     "mask_byte_value": "0xff"
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "rgb888": [
+      0,
+      6,
+      0
+     ],
+     "rgb565": "0x0020",
+     "gray_src": 2,
+     "gray_out": 2,
+     "valid": true,
+     "mask_byte_index": 0,
+     "mask_bit_index": 1,
+     "mask_byte_value": "0xff"
+    },
+    {
+     "x": 319,
+     "y": 0,
+     "rgb888": [
+      110,
+      107,
+      104
+     ],
+     "rgb565": "0x6b4d",
+     "gray_src": 104,
+     "gray_out": 104,
+     "valid": true,
+     "mask_byte_index": 39,
+     "mask_bit_index": 7,
+     "mask_byte_value": "0xff"
+    },
+    {
+     "x": 639,
+     "y": 0,
+     "rgb888": [
+      95,
+      94,
+      89
+     ],
+     "rgb565": "0x5aeb",
+     "gray_src": 90,
+     "gray_out": 0,
+     "valid": false,
+     "mask_byte_index": 79,
+     "mask_bit_index": 7,
+     "mask_byte_value": "0x7f"
+    },
+    {
+     "x": 0,
+     "y": 240,
+     "rgb888": [
+      97,
+      99,
+      96
+     ],
+     "rgb565": "0x630c",
+     "gray_src": 96,
+     "gray_out": 96,
+     "valid": true,
+     "mask_byte_index": 19200,
+     "mask_bit_index": 0,
+     "mask_byte_value": "0xff"
+    },
+    {
+     "x": 320,
+     "y": 240,
+     "rgb888": [
+      97,
+      96,
+      98
+     ],
+     "rgb565": "0x630c",
+     "gray_src": 96,
+     "gray_out": 96,
+     "valid": true,
+     "mask_byte_index": 19240,
+     "mask_bit_index": 0,
+     "mask_byte_value": "0xff"
+    },
+    {
+     "x": 638,
+     "y": 240,
+     "rgb888": [
+      70,
+      64,
+      41
+     ],
+     "rgb565": "0x4205",
+     "gray_src": 61,
+     "gray_out": 61,
+     "valid": true,
+     "mask_byte_index": 19279,
+     "mask_bit_index": 6,
+     "mask_byte_value": "0x7f"
+    },
+    {
+     "x": 0,
+     "y": 478,
+     "rgb888": [
+      6,
+      7,
+      10
+     ],
+     "rgb565": "0x0021",
+     "gray_src": 3,
+     "gray_out": 3,
+     "valid": true,
+     "mask_byte_index": 38240,
+     "mask_bit_index": 0,
+     "mask_byte_value": "0xff"
+    },
+    {
+     "x": 638,
+     "y": 478,
+     "rgb888": [
+      167,
+      156,
+      158
+     ],
+     "rgb565": "0xa4f3",
+     "gray_src": 156,
+     "gray_out": 156,
+     "valid": true,
+     "mask_byte_index": 38319,
+     "mask_bit_index": 6,
+     "mask_byte_value": "0x7f"
+    },
+    {
+     "x": 0,
+     "y": 479,
+     "rgb888": [
+      5,
+      7,
+      5
+     ],
+     "rgb565": "0x0020",
+     "gray_src": 2,
+     "gray_out": 0,
+     "valid": false,
+     "mask_byte_index": 38320,
+     "mask_bit_index": 0,
+     "mask_byte_value": "0x00"
+    },
+    {
+     "x": 639,
+     "y": 479,
+     "rgb888": [
+      176,
+      168,
+      166
+     ],
+     "rgb565": "0xb554",
+     "gray_src": 169,
+     "gray_out": 0,
+     "valid": false,
+     "mask_byte_index": 38399,
+     "mask_bit_index": 7,
+     "mask_byte_value": "0x00"
+    }
+   ],
+   "addr": {
+    "corr_base": "0x00800000",
+    "gray_offset": 0,
+    "mask_offset": "0x04b000",
+    "gray_beats": 9600,
+    "mask_beats": 1200
+   }
+  },
+  "right": {
+   "gray": {
+    "len": 307200,
+    "mean": 73.597952,
+    "min": 0,
+    "max": 195,
+    "zero_count": 5245,
+    "sha256": "3e96dcf88d2fd4ca9f7786950e2744cb27de82bc217a502107f54298e9ded587",
+    "crc32": "da9318ce",
+    "valid_pixels_only": {
+     "count": 306081,
+     "mean": 73.867019,
+     "min": 0,
+     "max": 195,
+     "zero_count": 4126
+    },
+    "beat0_hex_le": "0b0e10100e090b0b070707070704020002020204040202000002020204040404",
+    "beat_last_hex_le": "0000000000000000000000000000000000000000000000000000000000000000",
+    "row_excerpts_hex": {
+     "y0_x0_15": "04040404020202000002020404020202",
+     "y0_x624_639": "615f67676866605f5f5c59595c5a5400",
+     "y240_x0_15": "4a606870787d786d656b6b5e56463e43",
+     "y240_x624_639": "24292b312e2f2f272a2f2f2c272f2d00",
+     "y478_x0_7": "0505050505050505",
+     "y478_x632_639": "433e3c34383d3d00",
+     "y479_x0_15": "00000000000000000000000000000000"
+    }
+   },
+   "mask": {
+    "len": 38400,
+    "mean": 252.872083,
+    "min": 0,
+    "max": 255,
+    "zero_count": 80,
+    "sha256": "270f969581f17d8188e6fda6d527df24ea70d11dc238cbebd0a2755d3051ba63",
+    "crc32": "210d6a19",
+    "ones": 306081,
+    "zeros": 1119,
+    "valid_x_max": 638,
+    "valid_y_max": 478,
+    "beat0_hex_le": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "beat1197_hex_le": "000000000000000000000000000000007fffffffffffffffffffffffffffffff",
+    "beat1198_hex_le": "0000000000000000000000000000000000000000000000000000000000000000",
+    "beat1199_hex_le": "0000000000000000000000000000000000000000000000000000000000000000",
+    "row_240_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "row_478_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "row_479_hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "samples": [
+    {
+     "x": 0,
+     "y": 0,
+     "rgb888": [
+      1,
+      8,
+      1
+     ],
+     "rgb565": "0x0040",
+     "gray_src": 4,
+     "gray_out": 4,
+     "valid": true,
+     "mask_byte_index": 0,
+     "mask_bit_index": 0,
+     "mask_byte_value": "0xff"
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "rgb888": [
+      1,
+      8,
+      1
+     ],
+     "rgb565": "0x0040",
+     "gray_src": 4,
+     "gray_out": 4,
+     "valid": true,
+     "mask_byte_index": 0,
+     "mask_bit_index": 1,
+     "mask_byte_value": "0xff"
+    },
+    {
+     "x": 319,
+     "y": 0,
+     "rgb888": [
+      108,
+      107,
+      106
+     ],
+     "rgb565": "0x6b4d",
+     "gray_src": 104,
+     "gray_out": 104,
+     "valid": true,
+     "mask_byte_index": 39,
+     "mask_bit_index": 7,
+     "mask_byte_value": "0xff"
+    },
+    {
+     "x": 639,
+     "y": 0,
+     "rgb888": [
+      93,
+      83,
+      81
+     ],
+     "rgb565": "0x5a8a",
+     "gray_src": 82,
+     "gray_out": 0,
+     "valid": false,
+     "mask_byte_index": 79,
+     "mask_bit_index": 7,
+     "mask_byte_value": "0x7f"
+    },
+    {
+     "x": 0,
+     "y": 240,
+     "rgb888": [
+      78,
+      79,
+      79
+     ],
+     "rgb565": "0x4a69",
+     "gray_src": 74,
+     "gray_out": 74,
+     "valid": true,
+     "mask_byte_index": 19200,
+     "mask_bit_index": 0,
+     "mask_byte_value": "0xff"
+    },
+    {
+     "x": 320,
+     "y": 240,
+     "rgb888": [
+      93,
+      93,
+      95
+     ],
+     "rgb565": "0x5aeb",
+     "gray_src": 90,
+     "gray_out": 90,
+     "valid": true,
+     "mask_byte_index": 19240,
+     "mask_bit_index": 0,
+     "mask_byte_value": "0xff"
+    },
+    {
+     "x": 638,
+     "y": 240,
+     "rgb888": [
+      50,
+      49,
+      26
+     ],
+     "rgb565": "0x3183",
+     "gray_src": 45,
+     "gray_out": 45,
+     "valid": true,
+     "mask_byte_index": 19279,
+     "mask_bit_index": 6,
+     "mask_byte_value": "0x7f"
+    },
+    {
+     "x": 0,
+     "y": 478,
+     "rgb888": [
+      3,
+      9,
+      9
+     ],
+     "rgb565": "0x0041",
+     "gray_src": 5,
+     "gray_out": 5,
+     "valid": true,
+     "mask_byte_index": 38240,
+     "mask_bit_index": 0,
+     "mask_byte_value": "0xff"
+    },
+    {
+     "x": 638,
+     "y": 478,
+     "rgb888": [
+      48,
+      66,
+      84
+     ],
+     "rgb565": "0x320a",
+     "gray_src": 61,
+     "gray_out": 61,
+     "valid": true,
+     "mask_byte_index": 38319,
+     "mask_bit_index": 6,
+     "mask_byte_value": "0x7f"
+    },
+    {
+     "x": 0,
+     "y": 479,
+     "rgb888": [
+      3,
+      9,
+      9
+     ],
+     "rgb565": "0x0041",
+     "gray_src": 5,
+     "gray_out": 0,
+     "valid": false,
+     "mask_byte_index": 38320,
+     "mask_bit_index": 0,
+     "mask_byte_value": "0x00"
+    },
+    {
+     "x": 639,
+     "y": 479,
+     "rgb888": [
+      40,
+      59,
+      69
+     ],
+     "rgb565": "0x29c8",
+     "gray_src": 52,
+     "gray_out": 0,
+     "valid": false,
+     "mask_byte_index": 38399,
+     "mask_bit_index": 7,
+     "mask_byte_value": "0x00"
+    }
+   ],
+   "addr": {
+    "corr_base": "0x00880000",
+    "gray_offset": 0,
+    "mask_offset": "0x04b000",
+    "gray_beats": 9600,
+    "mask_beats": 1200
+   }
+  },
+  "combined_eyes": {
+   "gray_left_then_right": {
+    "len": 614400,
+    "sha256": "28aed1fef51278d559280a123aa6179a6057d1bb0f0eab331959a3332088de72",
+    "crc32": "68b0ff4b"
+   },
+   "mask_left_then_right": {
+    "len": 76800,
+    "sha256": "930d52ab055fd8e4e9e78bdc7553faed5a5080374ce163a19c4cbf6238c565e0",
+    "crc32": "e560757e"
+   }
+  }
+ },
+ "pseudo": {
+  "result_word_semantics": "disp_final=word[63:48] (Q12.4), valid_filled=word[41]; d_raw=(disp_final+8)>>4, d=min(d_raw,31); valid=valid_filled && Lmask(x,y) && x>=d && Rmask(x-d,y); px=valid?JET32[d]:0x0000",
+  "masks": "the CORR identity-LUT mask plane bytes (38400 B, bit p at byte p>>3 bit p&7) of each eye, exactly what golden.pseudo_expected_pixels(lmask, rmask) expects",
+  "stub_word_formula": "word = ((16*d(x,y)) << 48) | (1 << 41)  (all other bits 0); d=8 constant -> 0x0080020000000000",
+  "actual_full_stub_note": "hwsim/sgm_axil_top_full_stub.sv now implements d=(left_gray+right_gray+x+y) mod 32 with disp_final=d*16 and valid_filled=1; case 'full_stub_actual' mirrors it from the rectified gray pair and was cross-checked pixel-for-pixel (CRC d7e828e7) against soclink/fullgolden.py.",
+  "cases": {
+   "full_stub_actual": {
+    "formula": "ACTUAL full_stub (hwsim/sgm_axil_top_full_stub.sv): d=(left_gray+right_gray+x+y) mod 32; disp_final=d*16; valid_filled=1; word=(disp_final<<48)|(1<<41)",
+    "result_words": {
+     "len": 307200,
+     "le_sha256": "07a5e130c3487aaf8ddcb5e230665cd34f87edbfba23c158f4316fdf1ad47109",
+     "le_crc32": "2c612743",
+     "sample_words_hex": {
+      "(0,0)": "0060020000000000",
+      "(639,0)": "01f0020000000000",
+      "(320,240)": "00a0020000000000"
+     }
+    },
+    "expected_rgb565_frame": {
+     "pixels_rgb565_le": {
+      "len": 614400,
+      "sha256": "d7fdadb90132fce53516741b5594889562761040511bb5cee228ca76dac90a81",
+      "crc32": "d7e828e7"
+     },
+     "pixels_rgb888_zero_ext": {
+      "len": 921600,
+      "sha256": "43c2eabe51fa2f4ca4fa512fcb8c3649e4f1b5075ad55041e0fe3739afaf3d83",
+      "crc32": "b71aabeb"
+     },
+     "valid_pixels": 298595,
+     "black_pixels": 8605,
+     "jet32_histogram": {
+      "0": 9532,
+      "1": 9409,
+      "2": 9442,
+      "3": 9205,
+      "4": 9382,
+      "5": 9463,
+      "6": 9476,
+      "7": 9355,
+      "8": 9431,
+      "9": 9433,
+      "10": 9416,
+      "11": 9432,
+      "12": 9401,
+      "13": 9394,
+      "14": 9561,
+      "15": 9517,
+      "16": 9383,
+      "17": 9476,
+      "18": 9185,
+      "19": 9342,
+      "20": 9358,
+      "21": 9279,
+      "22": 9283,
+      "23": 9136,
+      "24": 9267,
+      "25": 9204,
+      "26": 9208,
+      "27": 9094,
+      "28": 9209,
+      "29": 9209,
+      "30": 9041,
+      "31": 9072
+     },
+     "samples": [
+      {
+       "x": 0,
+       "y": 0,
+       "d": 6,
+       "disp_final": 96,
+       "result_word_hex": "0060020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 1,
+       "y": 0,
+       "d": 7,
+       "disp_final": 112,
+       "result_word_hex": "0070020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 7,
+       "y": 0,
+       "d": 9,
+       "disp_final": 144,
+       "result_word_hex": "0090020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 8,
+       "y": 0,
+       "d": 10,
+       "disp_final": 160,
+       "result_word_hex": "00a0020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 63,
+       "y": 0,
+       "d": 7,
+       "disp_final": 112,
+       "result_word_hex": "0070020000000000",
+       "rgb565": "0x033f",
+       "valid": true
+      },
+      {
+       "x": 100,
+       "y": 0,
+       "d": 21,
+       "disp_final": 336,
+       "result_word_hex": "0150020000000000",
+       "rgb565": "0xfec0",
+       "valid": true
+      },
+      {
+       "x": 320,
+       "y": 240,
+       "d": 10,
+       "disp_final": 160,
+       "result_word_hex": "00a0020000000000",
+       "rgb565": "0x065f",
+       "valid": true
+      },
+      {
+       "x": 496,
+       "y": 240,
+       "d": 11,
+       "disp_final": 176,
+       "result_word_hex": "00b0020000000000",
+       "rgb565": "0x075e",
+       "valid": true
+      },
+      {
+       "x": 638,
+       "y": 478,
+       "d": 21,
+       "disp_final": 336,
+       "result_word_hex": "0150020000000000",
+       "rgb565": "0xfec0",
+       "valid": true
+      },
+      {
+       "x": 639,
+       "y": 0,
+       "d": 31,
+       "disp_final": 496,
+       "result_word_hex": "01f0020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 0,
+       "y": 479,
+       "d": 31,
+       "disp_final": 496,
+       "result_word_hex": "01f0020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 639,
+       "y": 479,
+       "d": 30,
+       "disp_final": 480,
+       "result_word_hex": "01e0020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 400,
+       "y": 300,
+       "d": 28,
+       "disp_final": 448,
+       "result_word_hex": "01c0020000000000",
+       "rgb565": "0xe820",
+       "valid": true
+      }
+     ]
+    },
+    "canonical_golden_py_crosscheck": {
+     "available": true,
+     "palette_equal": true,
+     "mismatched_pixels": 0,
+     "result": "PASS"
+    }
+   },
+   "const_d8": {
+    "formula": "d(x,y)=8; disp_final=128=0x80; valid_filled=1 -> word=0x0080020000000000",
+    "result_words": {
+     "len": 307200,
+     "le_sha256": "97c79d9dc586629e5190b0d76ae02f91759bf0e212b8d8665d4c6034fa6ef2a5",
+     "le_crc32": "3da60e07",
+     "sample_words_hex": {
+      "(0,0)": "0080020000000000",
+      "(639,0)": "0080020000000000",
+      "(320,240)": "0080020000000000"
+     }
+    },
+    "expected_rgb565_frame": {
+     "pixels_rgb565_le": {
+      "len": 614400,
+      "sha256": "2592958b1dd1a6e7277f4eda5859ac2502ba4d1d8379ead62f2c34d2ad15cb1e",
+      "crc32": "74b2ad8d"
+     },
+     "pixels_rgb888_zero_ext": {
+      "len": 921600,
+      "sha256": "064707e3afbfd1988a80424f6efde5dfdecf62dee856672d1f91e73c0e988e95",
+      "crc32": "9955e797"
+     },
+     "valid_pixels": 302249,
+     "black_pixels": 4951,
+     "jet32_histogram": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 302249,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16": 0,
+      "17": 0,
+      "18": 0,
+      "19": 0,
+      "20": 0,
+      "21": 0,
+      "22": 0,
+      "23": 0,
+      "24": 0,
+      "25": 0,
+      "26": 0,
+      "27": 0,
+      "28": 0,
+      "29": 0,
+      "30": 0,
+      "31": 0
+     },
+     "samples": [
+      {
+       "x": 0,
+       "y": 0,
+       "d": 8,
+       "disp_final": 128,
+       "result_word_hex": "0080020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 1,
+       "y": 0,
+       "d": 8,
+       "disp_final": 128,
+       "result_word_hex": "0080020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 7,
+       "y": 0,
+       "d": 8,
+       "disp_final": 128,
+       "result_word_hex": "0080020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 8,
+       "y": 0,
+       "d": 8,
+       "disp_final": 128,
+       "result_word_hex": "0080020000000000",
+       "rgb565": "0x045f",
+       "valid": true
+      },
+      {
+       "x": 63,
+       "y": 0,
+       "d": 8,
+       "disp_final": 128,
+       "result_word_hex": "0080020000000000",
+       "rgb565": "0x045f",
+       "valid": true
+      },
+      {
+       "x": 100,
+       "y": 0,
+       "d": 8,
+       "disp_final": 128,
+       "result_word_hex": "0080020000000000",
+       "rgb565": "0x045f",
+       "valid": true
+      },
+      {
+       "x": 320,
+       "y": 240,
+       "d": 8,
+       "disp_final": 128,
+       "result_word_hex": "0080020000000000",
+       "rgb565": "0x045f",
+       "valid": true
+      },
+      {
+       "x": 496,
+       "y": 240,
+       "d": 8,
+       "disp_final": 128,
+       "result_word_hex": "0080020000000000",
+       "rgb565": "0x045f",
+       "valid": true
+      },
+      {
+       "x": 638,
+       "y": 478,
+       "d": 8,
+       "disp_final": 128,
+       "result_word_hex": "0080020000000000",
+       "rgb565": "0x045f",
+       "valid": true
+      },
+      {
+       "x": 639,
+       "y": 0,
+       "d": 8,
+       "disp_final": 128,
+       "result_word_hex": "0080020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 0,
+       "y": 479,
+       "d": 8,
+       "disp_final": 128,
+       "result_word_hex": "0080020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 639,
+       "y": 479,
+       "d": 8,
+       "disp_final": 128,
+       "result_word_hex": "0080020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 400,
+       "y": 300,
+       "d": 8,
+       "disp_final": 128,
+       "result_word_hex": "0080020000000000",
+       "rgb565": "0x045f",
+       "valid": true
+      }
+     ]
+    },
+    "canonical_golden_py_crosscheck": {
+     "available": true,
+     "palette_equal": true,
+     "mismatched_pixels": 0,
+     "result": "PASS"
+    }
+   },
+   "ramp_x_div16": {
+    "formula": "d(x,y)=min(x>>4,31); disp_final=16*d; valid_filled=1 (32 horizontal JET32 bands)",
+    "result_words": {
+     "len": 307200,
+     "le_sha256": "8885ee18bcb8a14217eeca060325866e9ef083a171a6f7e00f8454d3377d13de",
+     "le_crc32": "dcd81822",
+     "sample_words_hex": {
+      "(0,0)": "0000020000000000",
+      "(639,0)": "01f0020000000000",
+      "(320,240)": "0140020000000000"
+     }
+    },
+    "expected_rgb565_frame": {
+     "pixels_rgb565_le": {
+      "len": 614400,
+      "sha256": "79796ab363720d8816aba9c4f7c09a41f9172523fb0459ff3517aeb9bed80610",
+      "crc32": "59d6e6ec"
+     },
+     "pixels_rgb888_zero_ext": {
+      "len": 921600,
+      "sha256": "71602788f83d3ba3f14f83ec7a0b6bfa8f890da4c4c2dbb2f727503600d3771a",
+      "crc32": "78f64bd4"
+     },
+     "valid_pixels": 306081,
+     "black_pixels": 1119,
+     "jet32_histogram": {
+      "0": 7664,
+      "1": 7664,
+      "2": 7664,
+      "3": 7664,
+      "4": 7664,
+      "5": 7664,
+      "6": 7664,
+      "7": 7664,
+      "8": 7664,
+      "9": 7664,
+      "10": 7664,
+      "11": 7664,
+      "12": 7664,
+      "13": 7664,
+      "14": 7664,
+      "15": 7664,
+      "16": 7664,
+      "17": 7664,
+      "18": 7664,
+      "19": 7664,
+      "20": 7664,
+      "21": 7664,
+      "22": 7664,
+      "23": 7664,
+      "24": 7664,
+      "25": 7664,
+      "26": 7664,
+      "27": 7664,
+      "28": 7664,
+      "29": 7664,
+      "30": 7664,
+      "31": 68497
+     },
+     "samples": [
+      {
+       "x": 0,
+       "y": 0,
+       "d": 0,
+       "disp_final": 0,
+       "result_word_hex": "0000020000000000",
+       "rgb565": "0x0010",
+       "valid": true
+      },
+      {
+       "x": 1,
+       "y": 0,
+       "d": 0,
+       "disp_final": 0,
+       "result_word_hex": "0000020000000000",
+       "rgb565": "0x0010",
+       "valid": true
+      },
+      {
+       "x": 7,
+       "y": 0,
+       "d": 0,
+       "disp_final": 0,
+       "result_word_hex": "0000020000000000",
+       "rgb565": "0x0010",
+       "valid": true
+      },
+      {
+       "x": 8,
+       "y": 0,
+       "d": 0,
+       "disp_final": 0,
+       "result_word_hex": "0000020000000000",
+       "rgb565": "0x0010",
+       "valid": true
+      },
+      {
+       "x": 63,
+       "y": 0,
+       "d": 3,
+       "disp_final": 48,
+       "result_word_hex": "0030020000000000",
+       "rgb565": "0x001d",
+       "valid": true
+      },
+      {
+       "x": 100,
+       "y": 0,
+       "d": 6,
+       "disp_final": 96,
+       "result_word_hex": "0060020000000000",
+       "rgb565": "0x023f",
+       "valid": true
+      },
+      {
+       "x": 320,
+       "y": 240,
+       "d": 20,
+       "disp_final": 320,
+       "result_word_hex": "0140020000000000",
+       "rgb565": "0xf7c0",
+       "valid": true
+      },
+      {
+       "x": 496,
+       "y": 240,
+       "d": 31,
+       "disp_final": 496,
+       "result_word_hex": "01f0020000000000",
+       "rgb565": "0x8000",
+       "valid": true
+      },
+      {
+       "x": 638,
+       "y": 478,
+       "d": 31,
+       "disp_final": 496,
+       "result_word_hex": "01f0020000000000",
+       "rgb565": "0x8000",
+       "valid": true
+      },
+      {
+       "x": 639,
+       "y": 0,
+       "d": 31,
+       "disp_final": 496,
+       "result_word_hex": "01f0020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 0,
+       "y": 479,
+       "d": 0,
+       "disp_final": 0,
+       "result_word_hex": "0000020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 639,
+       "y": 479,
+       "d": 31,
+       "disp_final": 496,
+       "result_word_hex": "01f0020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 400,
+       "y": 300,
+       "d": 25,
+       "disp_final": 400,
+       "result_word_hex": "0190020000000000",
+       "rgb565": "0xfb00",
+       "valid": true
+      }
+     ]
+    },
+    "canonical_golden_py_crosscheck": {
+     "available": true,
+     "palette_equal": true,
+     "mismatched_pixels": 0,
+     "result": "PASS"
+    }
+   },
+   "diag_mod32": {
+    "formula": "d(x,y)=(x+y)%32; disp_final=16*d; valid_filled=1 (diagonal rainbow)",
+    "result_words": {
+     "len": 307200,
+     "le_sha256": "b9469d5e7d7ff8e02e260b180c4a5650acf65b6edcc564c15788fe23610d005b",
+     "le_crc32": "7e610c3a",
+     "sample_words_hex": {
+      "(0,0)": "0000020000000000",
+      "(639,0)": "01f0020000000000",
+      "(320,240)": "0100020000000000"
+     }
+    },
+    "expected_rgb565_frame": {
+     "pixels_rgb565_le": {
+      "len": 614400,
+      "sha256": "a14928937995a9f1d2c0e1403ecb39cd9a60cd37969d7c7f373bfef75748301a",
+      "crc32": "9ba79f68"
+     },
+     "pixels_rgb888_zero_ext": {
+      "len": 921600,
+      "sha256": "43452d1319d5961466fb82694cdbd76cfa86974d1226946688bf7d471e4809f3",
+      "crc32": "5b7726be"
+     },
+     "valid_pixels": 298642,
+     "black_pixels": 8558,
+     "jet32_histogram": {
+      "0": 9565,
+      "1": 9550,
+      "2": 9535,
+      "3": 9520,
+      "4": 9505,
+      "5": 9490,
+      "6": 9475,
+      "7": 9460,
+      "8": 9445,
+      "9": 9430,
+      "10": 9415,
+      "11": 9400,
+      "12": 9385,
+      "13": 9370,
+      "14": 9355,
+      "15": 9340,
+      "16": 9325,
+      "17": 9310,
+      "18": 9295,
+      "19": 9280,
+      "20": 9265,
+      "21": 9250,
+      "22": 9235,
+      "23": 9220,
+      "24": 9205,
+      "25": 9190,
+      "26": 9175,
+      "27": 9160,
+      "28": 9145,
+      "29": 9130,
+      "30": 9116,
+      "31": 9101
+     },
+     "samples": [
+      {
+       "x": 0,
+       "y": 0,
+       "d": 0,
+       "disp_final": 0,
+       "result_word_hex": "0000020000000000",
+       "rgb565": "0x0010",
+       "valid": true
+      },
+      {
+       "x": 1,
+       "y": 0,
+       "d": 1,
+       "disp_final": 16,
+       "result_word_hex": "0010020000000000",
+       "rgb565": "0x0014",
+       "valid": true
+      },
+      {
+       "x": 7,
+       "y": 0,
+       "d": 7,
+       "disp_final": 112,
+       "result_word_hex": "0070020000000000",
+       "rgb565": "0x033f",
+       "valid": true
+      },
+      {
+       "x": 8,
+       "y": 0,
+       "d": 8,
+       "disp_final": 128,
+       "result_word_hex": "0080020000000000",
+       "rgb565": "0x045f",
+       "valid": true
+      },
+      {
+       "x": 63,
+       "y": 0,
+       "d": 31,
+       "disp_final": 496,
+       "result_word_hex": "01f0020000000000",
+       "rgb565": "0x8000",
+       "valid": true
+      },
+      {
+       "x": 100,
+       "y": 0,
+       "d": 4,
+       "disp_final": 64,
+       "result_word_hex": "0040020000000000",
+       "rgb565": "0x003f",
+       "valid": true
+      },
+      {
+       "x": 320,
+       "y": 240,
+       "d": 16,
+       "disp_final": 256,
+       "result_word_hex": "0100020000000000",
+       "rgb565": "0x8fed",
+       "valid": true
+      },
+      {
+       "x": 496,
+       "y": 240,
+       "d": 0,
+       "disp_final": 0,
+       "result_word_hex": "0000020000000000",
+       "rgb565": "0x0010",
+       "valid": true
+      },
+      {
+       "x": 638,
+       "y": 478,
+       "d": 28,
+       "disp_final": 448,
+       "result_word_hex": "01c0020000000000",
+       "rgb565": "0xe820",
+       "valid": true
+      },
+      {
+       "x": 639,
+       "y": 0,
+       "d": 31,
+       "disp_final": 496,
+       "result_word_hex": "01f0020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 0,
+       "y": 479,
+       "d": 31,
+       "disp_final": 496,
+       "result_word_hex": "01f0020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 639,
+       "y": 479,
+       "d": 30,
+       "disp_final": 480,
+       "result_word_hex": "01e0020000000000",
+       "rgb565": "0x0000",
+       "valid": false
+      },
+      {
+       "x": 400,
+       "y": 300,
+       "d": 28,
+       "disp_final": 448,
+       "result_word_hex": "01c0020000000000",
+       "rgb565": "0xe820",
+       "valid": true
+      }
+     ]
+    },
+    "canonical_golden_py_crosscheck": {
+     "available": true,
+     "palette_equal": true,
+     "mismatched_pixels": 0,
+     "result": "PASS"
+    }
+   }
+  }
+ },
+ "pitfalls": {
+  "photo_capture": "inputs are photos of the prototype HDMI display (Lanczos-resized to 640x480); moire, color cast and capture noise are present. Functional stimulus only, not image-quality/metrology reference.",
+  "identity_lut_is_not_rectification": "identity LUT leaves the pair unrectified; a calibrated LUT would be needed for real stereo rectification.",
+  "invalid_border": "x==639 and y==479 are invalid by the RTL rule (both bilinear taps must be inside the image) -> gray=0 and mask=0. Do not expect valid at (639,*) or (*,479).",
+  "mask_plane_vs_beats": "golden.pseudo_expected_pixels and soc_pseudo_writer take the 38400-byte mask plane (bit p at byte p>>3, bit p&7). golden.pseudo_masks('oldtb')/('random') are synthetic test masks, NOT the rect masks.",
+  "d64_disp_range": "D=64 disp_final is Q12.4 up to 1008; soc_pseudo_writer clamps d to 31 because JET32 has 32 colours. For D64 numeric checks compare the 64-bit result words/stage fields, not pseudo colours.",
+  "crc_convention": "pseudo frame hashes are given for RGB565 little-endian bytes (bench FRAME pseudo_crc / golden.pseudo_frame_bytes) and for RGB888 zero-extended bytes (imageproc.golden_crc / link bench region CRC).",
+  "d64_vectors_input_specific": "Verification_model/img_d64_* expectations only hold for img_d64_pix.hex (fixed gray pair); they are not valid golden for the real camera pair."
+ },
+ "d64_audit": {
+  "verif_dir": "E:\\FPGA OBJ\\SGM_4_PATH - dsh\\Verification_model",
+  "params": {
+   "dataset": "img_d64",
+   "D": 64,
+   "D_bits": 6,
+   "W": 640,
+   "H": 480,
+   "P1": 3,
+   "P2": 24,
+   "INVALID": 48,
+   "CBITS": 24,
+   "census": "5x5, strict >, outer 2 rows/cols=0",
+   "CONF_THRESH": 8,
+   "BACKEND_CFG": "4'b0011 (SUBPIX=1, HOLE_FILL=1, MEDIAN=0, FILL_MODE=0)",
+   "FILL_MAX_DIST": 0,
+   "SUB_FRAC_BITS": 4,
+   "FILL_PASSES": 2,
+   "disp_sub_disp_final_format": "Q12.4 unsigned 16-bit (px*16), max=(D-1)*16=1008",
+   "word_layout": "{disp_final[15:0]@63:48, 6'b0@47:42, valid_filled@41, valid_raw@40, confidence[7:0]@39:32, disp_sub[15:0]@31:16, disp_int[15:0]@15:0}",
+   "rtl_wiring": "hw/sgm_d64/rtl/sgm_axil_top.sv defaults: MAX_MATCH_DEPTH_WIDTH=6 (D=64), SGM_P1=3, SGM_P2=24, SGM_INVALID_COST=48, CONF_THRESH_DEFAULT=8, USE_FPGA_BACKEND=1; bridge CONF=0x0000_0308, CAP1=0x0040_0001"
+  },
+  "input_pngs": {
+   "left": {
+    "file": "img_d64_left_q.png",
+    "size": [
+     640,
+     480
+    ],
+    "mode": "L",
+    "sha256": "c251af87d3c18518a0e23dac3937f4d1d4aaae56db7f4fa9e404bdaae87e4e5e",
+    "pixel_min": 6,
+    "pixel_max": 228,
+    "pixel_mean": 124.9104,
+    "equals_test_img_gray_resize": true,
+    "source_file": "E:\\FPGA OBJ\\SGM_4_PATH - dsh\\test_img\\gray\\left_gray_resize.png"
+   },
+   "right": {
+    "file": "img_d64_right_q.png",
+    "size": [
+     640,
+     480
+    ],
+    "mode": "L",
+    "sha256": "dc91d172b36a5a4fb250c575f32245a72ae0d9c153412a36adf99d5415e43342",
+    "pixel_min": 7,
+    "pixel_max": 223,
+    "pixel_mean": 117.1656,
+    "equals_test_img_gray_resize": true,
+    "source_file": "E:\\FPGA OBJ\\SGM_4_PATH - dsh\\test_img\\gray\\right_gray_resize.png"
+   }
+  },
+  "pix_hex": {
+   "file": "img_d64_pix.hex",
+   "lines": 307200,
+   "sha256": "47adc1c58254fd6275ec21169444129f7e8f5cfd75102ceab604710b774ebb64",
+   "layout": "[7:0]=left gray, [15:8]=right gray, row-major",
+   "matches_left_png": true,
+   "matches_right_png": true,
+   "left_mean": 124.9104,
+   "right_mean": 117.1656
+  },
+  "exp_out": {
+   "file": "img_d64_exp_out.hex",
+   "lines": 307200,
+   "sha256": "3af89ad2f3dd1b481e1e77203e3d1f1f92f4cc1b11cda799a845405b12a79b0e",
+   "hex_digits": 16,
+   "reserved_bits_47_42_nonzero": 0,
+   "field_matches_stage_files": {
+    "disp_int": true,
+    "disp_sub": true,
+    "confidence": true,
+    "valid_raw": true,
+    "valid_filled": true,
+    "disp_final": true
+   },
+   "stage_files_sha256": {
+    "img_d64_exp_disp_int.hex": "2f7fe381674f34cc0b9608904b653ccaf7626fb445664e905802778dd2ad8253",
+    "img_d64_exp_disp_sub.hex": "d5247b10c04b31f5d03ba66d80e744ddb8d9cbb2c89d1a8cf93704c3c033ca5a",
+    "img_d64_exp_conf.hex": "97f99891ef9cc8a99a13cc48a9ddf68ab38a0c6d354e12ea4f9e89007eb501dc",
+    "img_d64_exp_valid_raw.hex": "87accf22f1e1941ab37d9e8218ff07edcb0af423cc51bc8579c02679e902fd97",
+    "img_d64_exp_valid_filled.hex": "ade4570844a47b02b0b407945113141820897a2fae2530f4c2c61050e8a17c9a",
+    "img_d64_exp_disp_final.hex": "640407307600899eb9fe803459a5d38f7bfcac0551da0e93d8e2b1c24171fb61"
+   },
+   "derived": {
+    "valid_raw_count": 163149,
+    "valid_filled_count": 307200,
+    "disp_int_min_max": [
+     0,
+     63
+    ],
+    "disp_final_min_max": [
+     0,
+     1008
+    ],
+    "disp_final_mean_px": 24.2372,
+    "confidence_max": 91,
+    "disp_final_is_q12_4": true
+   }
+  },
+  "exp_disp_final": {
+   "file": "img_d64_exp_disp_final.hex",
+   "sha256": "640407307600899eb9fe803459a5d38f7bfcac0551da0e93d8e2b1c24171fb61",
+   "bytes": 1536000
+  },
+  "exp_valid_filled": {
+   "file": "img_d64_exp_valid_filled.hex",
+   "sha256": "ade4570844a47b02b0b407945113141820897a2fae2530f4c2c61050e8a17c9a",
+   "bytes": 614400
+  },
+  "exp_disp_int": {
+   "file": "img_d64_exp_disp_int.hex",
+   "sha256": "2f7fe381674f34cc0b9608904b653ccaf7626fb445664e905802778dd2ad8253",
+   "bytes": 1536000
+  },
+  "exp_valid_raw": {
+   "file": "img_d64_exp_valid_raw.hex",
+   "sha256": "87accf22f1e1941ab37d9e8218ff07edcb0af423cc51bc8579c02679e902fd97",
+   "bytes": 614400
+  },
+  "other_d64_files": {
+   "img_d64_l_census.hex": {
+    "bytes": 2150400,
+    "sha256": "e5c783e12065a10363a0df06ebdf747afaa96a74453c8951940c79466c271807"
+   },
+   "img_d64_r_census.hex": {
+    "bytes": 2150400,
+    "sha256": "8b39c26c0d3a97e678d35888393fb1033128cd3a32ef2adb531bb06acfe4ec44"
+   },
+   "img_d64_reference.mat": {
+    "bytes": 40670380,
+    "sha256": "047a76174833992c0be892432fd68e23f9129f5b8968e3054b0b73231f65a132"
+   },
+   "img_d64_backend_stats.txt": {
+    "bytes": 1501,
+    "sha256": "0993f99783078896d2799018f3ea0c7a18e7be1f89b4d53fd2fdf5b422e79d2f"
+   },
+   "run_golden_d64.m": {
+    "bytes": 564,
+    "sha256": "7dd5421ba36e1623b97489160365c5e42dd0dfc71ea0c3d5b1c28403f8acd699"
+   }
+  },
+  "hash_list_d64_present": false,
+  "applicability": {
+   "numeric_golden_for_real_pair": false,
+   "reason": "SGM output is a function of the input pixels. img_d64_* expected vectors were generated for the fixed Adirondack gray pair baked into sgm_img_flow.m (img_d64_left_q.png / img_d64_right_q.png = test_img/gray/*_gray_resize.png), not for the real camera pair.",
+   "usable_as_second_numeric_pair": true,
+   "second_pair_notes": "img_d64_left_q/right_q.png are 640x480 8-bit gray (L mode); img_d64_pix.hex is the exact DATA_IN stream [{right,left} per pixel, raster order]. Feeding it to the frozen sgm_axil_top (D=64, P1=3, P2=24, INVALID=48, CONF=0x0308) must reproduce all 307200 words of img_d64_exp_out.hex and the stage files bit-exactly. Pseudo writer clamps d>31 to color 31, so for D64 the JET32 view saturates; compare 64-bit words / disp_final instead.",
+   "independent_reference_models": {
+    "matlab": "Verification_model/sgm_img_flow.m + sgm_4path_ref.m + sgm_backend_ref.m + census_5x5_ref.m + sgm_pack_ref.m (MATLAB R2023a; reads gray PNG pairs; can regenerate golden for any 640x480 pair, D=64: sgm_img_flow(640,480,64,'prefix'))",
+    "python": "Bench/datapath/ref_model.py (independent integer Python model: census -> Hamming+left mask -> 4-path SGM -> WTA -> Q12.4 backend -> 64-bit words; CLI --pix <16-bit {right,left} hex> --w 640 --h 480 --d 64 --conf 8 --cfg 3 --fmd 0 --out ... ; bit-exact to MATLAB goldens per Bench/datapath/REPORT.md)",
+    "not_golden": "matlab_census_repro/ is a mechanism-level research workbench (different census variants, rescaled costs, 160x120); not bit-exact to the RTL and not usable as numeric golden."
+   }
+  }
+ },
+ "sgm_real_pair_d64_golden": {
+  "how": "cd to Bench/datapath and run: python ref_model.py --pix <dir>/real_pair_pix.hex --w 640 --h 480 --d 64 --conf 8 --cfg 3 --fmd 0 --out <dir>/real_pair_d64_exp_out.hex --stages <dir>/real_pair_d64 ; <dir>/real_pair_pix.hex and the rectified gray PNGs are written by `real_pair_golden.py --emit-sgm-inputs <dir>` (input = identity-LUT rectified gray pair, low byte=left, high byte=right). The same model reproduces Verification_model/img_d64_exp_out.hex bit-exactly (sha256 3af89ad2...).",
+  "model": "Bench/datapath/ref_model.py (independent integer Python SGM D=64 + Q12.4 backend + packing)",
+  "params": {
+   "D": 64,
+   "P1": 3,
+   "P2": 24,
+   "INVALID": 48,
+   "CONF_THRESH": 8,
+   "BACKEND_CFG": 3,
+   "FILL_MAX_DIST": 0,
+   "SUB_FRAC_BITS": 4
+  },
+  "dir": "C:\\Users\\ISEEAL~1\\AppData\\Local\\Temp\\real_pair_sgm",
+  "available": true,
+  "exp_out_hex": {
+   "file": "real_pair_d64_exp_out.hex",
+   "lines": 307200,
+   "bytes": 5222400,
+   "sha256_file": "64a8d17c6627d1e7331559e3a2512f08529566b289485c3ebcb06e34e613628f",
+   "sha256_words_le": "e3e63b4865adb02922dbb8bf4f452551a43acdc155e126eb6c2e83f217edb3b2"
+  },
+  "stats": {
+   "reserved_bits_47_42_nonzero": 0,
+   "valid_raw_count": 93869,
+   "valid_raw_pct": 30.5563,
+   "valid_filled_count": 307200,
+   "valid_filled_pct": 100.0,
+   "low_confidence_lt8_count": 209260,
+   "disp_int_min_max": [
+    0,
+    63
+   ],
+   "disp_int_mean": 32.0425,
+   "disp_int_zero_count": 8060,
+   "disp_sub_q12_4_min_max": [
+    0,
+    1008
+   ],
+   "disp_sub_mean_px": 32.0687,
+   "disp_final_q12_4_min_max": [
+    0,
+    1008
+   ],
+   "disp_final_mean_px": 32.9344,
+   "confidence_min_max": [
+    0,
+    78
+   ],
+   "confidence_mean": 6.4365
+  },
+  "pseudo_expected_frame": {
+   "pixels_rgb565_le": {
+    "len": 614400,
+    "sha256": "bd7f192cb261aef156331a221fe973a1007528281874331deb52737a1c94fb01",
+    "crc32": "7844cafb"
+   },
+   "pixels_rgb888_zero_ext": {
+    "len": 921600,
+    "sha256": "eac7097b73efa3a8c034c1e81ca0580df219cbad5951abb4b3a3de08ca2ec5a7",
+    "crc32": "5fa56c2a"
+   },
+   "valid_pixels": 301626,
+   "black_pixels": 5574,
+   "jet32_histogram": {
+    "0": 3618,
+    "1": 3023,
+    "2": 2542,
+    "3": 3036,
+    "4": 3280,
+    "5": 2537,
+    "6": 3145,
+    "7": 2789,
+    "8": 2515,
+    "9": 2761,
+    "10": 3412,
+    "11": 3001,
+    "12": 3197,
+    "13": 3131,
+    "14": 3030,
+    "15": 2971,
+    "16": 3034,
+    "17": 2781,
+    "18": 3163,
+    "19": 3175,
+    "20": 3170,
+    "21": 3269,
+    "22": 3783,
+    "23": 3893,
+    "24": 4398,
+    "25": 4360,
+    "26": 4752,
+    "27": 5677,
+    "28": 7016,
+    "29": 9139,
+    "30": 14360,
+    "31": 177668
+   },
+   "note": "identical to running soc_pseudo_writer on these 307200 result words with the identity-LUT rect masks; d>=31 is saturated to color 31 (0x8000) because JET32 has 32 entries.",
+   "canonical_golden_py_crosscheck": {
+    "available": true,
+    "palette_equal": true,
+    "mismatched_pixels": 0,
+    "result": "PASS"
+   }
+  }
+ }
+}

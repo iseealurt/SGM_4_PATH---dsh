@@ -1,0 +1,30 @@
+schema: soclink/scenario/1
+name: e2e_full_rtl_1pair
+description: >-
+  M3 full chain with the REAL frozen D64 sgm_axil_top RTL (profile full_rtl: 11 hw/sgm_d64/rtl
+  files + behavioural workspace RTL/sgm_pango_ram*_sim.sv wrappers, no stub) on the real
+  dual-camera 640x480 capture pair. DVP -> RAW -> frame_mgr -> rect (identity LUT) -> SGM input
+  DMA -> AXI-Lite bridge -> real SGM core -> pseudo-colour writer -> PSEUDO slot -> display ->
+  HDMI/TMDS capture. Checks: RAW regions bit-exact vs golden; CORR gray+mask CRCs vs identity-LUT
+  golden; pseudo region pixels/CRC vs the independent D64 reference-model golden
+  (assets/real_pair_golden.json -> sgm_real_pair_d64_golden.pseudo_expected_frame.pixels_rgb565_le,
+  crc32 7844cafb, same params D=64/P1=3/P2=24/INVALID=48/CONF=8/CFG=3/FMD=0); pseudo lag rule
+  (j_P <= i, all pairs shown, final settled frame converged); sgm_ready/stats/counters, zero
+  bridge/rect/pseudo error flags, no bad frames / timeouts.  Use verify.pseudo_golden: slot to
+  skip the reference golden (then pseudo is only checked against the committed PSEUDO slot).
+  Opt-in: long runtime (estimate several minutes to an hour per pair); do not put in the
+  default regression loop. Set wait=false / async when calling link_run.
+profile: full_rtl
+kind: e2e_full
+verify:
+  pseudo_golden: expected
+  pseudo_crc32: ["7844cafb"]
+inputs:
+  left:  [assets/real_left_640x480.png]
+  right: [assets/real_right_640x480.png]
+cameras:
+  pclk_hz: 74250000
+  warmup_frames: 10
+limits:
+  max_wall_s: 2400
+  max_sim_time_ms: 450

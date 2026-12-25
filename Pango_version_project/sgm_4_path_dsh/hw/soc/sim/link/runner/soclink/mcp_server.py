@@ -154,21 +154,27 @@ def _h_health(args):
 
 
 def _h_profiles(args):
-    root = paths.link_root()
-    try:
-        h = build.source_hash()
-    except Exception:
-        h = ""
-    built = False
-    try:
-        from . import wsl as _wsl
-        cp = _wsl.run_wsl(["bash", "-c", f"test -x '{build.BUILD_ROOT}/{h[:12]}/obj/Vtb_soc_link' && echo OK"], timeout=30)
-        built = cp.returncode == 0 and "OK" in (cp.stdout or "")
-    except Exception:
-        pass
-    obj = [{"name": "raw_axiram", "description": "v1 basic data link: real soc_top + hwsim (AXI_RAM memory, idle SGM stub); boot_check scenario",
-            "built": built, "source_hash": h[:12]}]
-    return f"profiles: raw_axiram (built={built})", {"profiles": obj}
+    from . import wsl as _wsl
+    descs = {
+        "raw_axiram": "v1 basic data link: real soc_top + hwsim (AXI_RAM memory, idle SGM stub); boot_check / e2e_raw scenarios",
+        "full_stub": "M2 full chain: real rect/SGM input DMA/bridge/pseudo writer/frame mgr/display/LUT loader + compliant deterministic SGM stub; e2e_full scenarios",
+        "full_rtl": "M3 full chain with the real D64 sgm_axil_top RTL + behavioural Pango RAM wrappers (opt-in, long runtime); e2e_full scenario e2e_full_rtl_1pair",
+    }
+    obj = []
+    for name in build.PROFILES:
+        try:
+            h = build.source_hash(name)
+        except Exception:
+            h = ""
+        built = False
+        try:
+            cp = _wsl.run_wsl(["bash", "-c", f"test -x '{build.binary_for(name, h)}' && echo OK"], timeout=30)
+            built = cp.returncode == 0 and "OK" in (cp.stdout or "")
+        except Exception:
+            pass
+        obj.append({"name": name, "description": descs.get(name, ""), "built": built,
+                    "source_hash": h[:12], "sgm_stub": build.PROFILE_STUB.get(name)})
+    return "profiles: " + ", ".join(f"{p['name']} (built={p['built']})" for p in obj), {"profiles": obj}
 
 
 def _h_scenarios(args):

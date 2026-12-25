@@ -209,9 +209,25 @@ module tb_soc_link;
     reg [15:0] rimg [0:MAX_PAIRS*IMG_PIX-1];
     reg [31:0] golden_crc [0:8];
 
+    // M2 full_stub (+FULL): pseudo-colour golden CRCs per pair (Python-computed from the
+    // stub formula + identity-LUT rect masks), pseudo region capture and CORR checks.
+    reg        full_en;
+    reg        auto_pseudo_crc;   // +PSEUDO_AUTOCRC: take the expected pseudo CRC from the committed PSEUDO slot instead of golden_pseudo.hex (real SGM RTL profile: no formula golden)
+    reg        last_full_ok;      // last completed display frame showed raw=last pair, pseudo=last pair, all regions complete
+    reg [31:0] golden_pseudo_crc [0:MAX_PAIRS-1];
+    integer    rect_evt, pc_evt;
+    initial begin
+        full_en = $test$plusargs("FULL");
+        auto_pseudo_crc = $test$plusargs("PSEUDO_AUTOCRC");
+        last_full_ok = 1'b0;
+        rect_evt = 0;
+        pc_evt = 0;
+    end
+
     // capture buffers for the current display frame (RGB565 reconstructed from decoded RGB888)
     reg [15:0] cap_l [0:IMG_PIX-1];
     reg [15:0] cap_r [0:IMG_PIX-1];
+    reg [15:0] cap_p [0:IMG_PIX-1];
 
     // ------------------------------------------------------------------
     // functions: TMDS decode (DVI 1.0) and CRC32 (zlib-compatible)
@@ -249,19 +265,23 @@ module tb_soc_link;
     reg [10:0] x_sr0, x_sr1, x_sr2, x_sr3;
     reg [10:0] y_sr0, y_sr1, y_sr2, y_sr3;
 
-    reg [31:0] crc_l, crc_r;
-    integer    pix_l, pix_r;
+    reg [31:0] crc_l, crc_r, crc_p;
+    integer    pix_l, pix_r, pix_p;
     integer    nonblack_pseudo, nonblack_other, lowbit_err, active_pixels, nb_l, nb_r;
     integer    disp_frame;
     reg        frame_open;
     reg        pair_seen [0:MAX_PAIRS-1];
     reg        pair_dumped [0:MAX_PAIRS-1];
+    reg        pseudo_seen [0:MAX_PAIRS-1];
+    reg        pseudo_dumped [0:MAX_PAIRS-1];
     integer    qi;
     reg        dbg_dumped;
     initial begin
         for (qi = 0; qi < MAX_PAIRS; qi = qi + 1) begin
             pair_seen[qi] = 1'b0;
             pair_dumped[qi] = 1'b0;
+            pseudo_seen[qi] = 1'b0;
+            pseudo_dumped[qi] = 1'b0;
         end
         disp_frame = 0;
         dbg_dumped = 1'b0;
@@ -275,8 +295,8 @@ module tb_soc_link;
     reg [9:0] sym0, sym1, sym2;
     reg [7:0] b8, g8, r8;
     reg [15:0] pix565;
-    reg [31:0] crc_l_fin, crc_r_fin;
-    integer    ml, mr, kk, ii, fd;
+    reg [31:0] crc_l_fin, crc_r_fin, crc_p_fin;
+    integer    ml, mr, mp, kk, ii, fd;
     string     fpath;
 
     // ---- debug probes (M1 bring-up; harmless for acceptance) ----
@@ -327,8 +347,8 @@ module tb_soc_link;
             pix565 = {r8[7:3], g8[7:2], b8[7:3]};
 
             if (x_sr3 == 11'd0 && y_sr3 == 11'd0) begin
-                crc_l = 32'hFFFF_FFFF; crc_r = 32'hFFFF_FFFF;
-                pix_l = 0; pix_r = 0;
+                crc_l = 32'hFFFF_FFFF; crc_r = 32'hFFFF_FFFF; crc_p = 32'hFFFF_FFFF;
+                pix_l = 0; pix_r = 0; pix_p = 0;
                 nonblack_pseudo = 0; nonblack_other = 0; lowbit_err = 0; active_pixels = 0;
                 nb_l = 0; nb_r = 0;
                 frame_open = 1'b1;
@@ -345,6 +365,11 @@ module tb_soc_link;
                     if (r8 != 8'd0 || g8 != 8'd0 || b8 != 8'd0) nb_r = nb_r + 1;
                     pix_r = pix_r + 1;
                 end else if (x_sr3 >= 11'd160 && x_sr3 < 11'd800 && y_sr3 >= 11'd562 && y_sr3 < 11'd1042) begin
+                    // pseudo-colour region: CRC32 over the captured RGB565 pixels (little-endian
+                    // byte order low then high, same as imageproc.pseudo_crc) + pixel dump.
+                    crc_p = crc32_byte(crc32_byte(crc_p, pix565[7:0]), pix565[15:8]);
+                    if (pix_p < IMG_PIX) cap_p[pix_p] = pix565;
+                    pix_p = pix_p + 1;
                     if (r8 != 8'd0 || g8 != 8'd0 || b8 != 8'd0) nonblack_pseudo = nonblack_pseudo + 1;
                 end else begin
                     if (r8 != 8'd0 || g8 != 8'd0 || b8 != 8'd0) nonblack_other = nonblack_other + 1;
@@ -355,14 +380,17 @@ module tb_soc_link;
                 if (x_sr3 == 11'd1919 && y_sr3 == 11'd1079) begin
                     crc_l_fin = crc_l ^ 32'hFFFF_FFFF;
                     crc_r_fin = crc_r ^ 32'hFFFF_FFFF;
-                    ml = -1; mr = -1;
+                    crc_p_fin = crc_p ^ 32'hFFFF_FFFF;
+                    ml = -1; mr = -1; mp = -1;
                     for (kk = 0; kk < npairs; kk = kk + 1) begin
                         if (crc_l_fin == golden_crc[2*kk])   ml = kk;
                         if (crc_r_fin == golden_crc[2*kk+1]) mr = kk;
+                        if (crc_p_fin == golden_pseudo_crc[kk]) mp = kk;
                     end
-                    $display("FRAME disp=%0d t_ps=%0t left_crc=%08x right_crc=%08x pair_l=%0d pair_r=%0d nonblack_pseudo=%0d nonblack_other=%0d lowbit_err=%0d pix_l=%0d pix_r=%0d active_pixels=%0d nb_l=%0d nb_r=%0d",
+                    $display("FRAME disp=%0d t_ps=%0t left_crc=%08x right_crc=%08x pair_l=%0d pair_r=%0d nonblack_pseudo=%0d nonblack_other=%0d lowbit_err=%0d pix_l=%0d pix_r=%0d active_pixels=%0d nb_l=%0d nb_r=%0d pseudo_crc=%08x pair_p=%0d pix_p=%0d",
                              disp_frame, $time, crc_l_fin, crc_r_fin, ml, mr,
-                             nonblack_pseudo, nonblack_other, lowbit_err, pix_l, pix_r, active_pixels, nb_l, nb_r);
+                             nonblack_pseudo, nonblack_other, lowbit_err, pix_l, pix_r, active_pixels, nb_l, nb_r,
+                             crc_p_fin, mp, pix_p);
                     if ($test$plusargs("DUMP_MISMATCH") && !dbg_dumped && (nb_l > 0 || nb_r > 0)) begin
                         dbg_dumped = 1;
                         fpath = $sformatf("%0s/dbg_left.hex", job_dir);
@@ -392,6 +420,34 @@ module tb_soc_link;
                                 $fclose(fd);
                             end else $display("E2E_WARN cannot open %0s", fpath);
                             pair_dumped[ml] = 1'b1;
+                        end
+                    end
+                    // ---- M2 full_stub: raw pair tracking is independent of the pseudo region ----
+                    if (full_en) begin
+                        // "settled" frame: last pair shown on raw AND pseudo, every region complete
+                        // (some frames during compute have black lines -> incomplete; not settled)
+                        last_full_ok = (ml == mr && ml == npairs-1 && mp == npairs-1 &&
+                                        nonblack_other == 0 && lowbit_err == 0 &&
+                                        pix_l == IMG_PIX && pix_r == IMG_PIX && pix_p == IMG_PIX &&
+                                        active_pixels == DISP_PIX);
+                        if (ml == mr && ml >= 0 && nonblack_other == 0 && lowbit_err == 0 &&
+                            pix_l == IMG_PIX && pix_r == IMG_PIX && pix_p == IMG_PIX &&
+                            active_pixels == DISP_PIX) begin
+                            if (!pair_seen[ml]) $display("PAIR_SEEN pair=%0d t_ps=%0t disp=%0d pseudo_pair=%0d", ml, $time, disp_frame, mp);
+                            pair_seen[ml] = 1'b1;
+                            if (dump_caps && !pair_dumped[ml]) begin
+                                dump_cap_hex(ml, 2'd0);
+                                dump_cap_hex(ml, 2'd1);
+                                pair_dumped[ml] = 1'b1;
+                            end
+                        end
+                        if (mp >= 0) begin
+                            if (!pseudo_seen[mp]) $display("PSEUDO_SEEN pair=%0d t_ps=%0t disp=%0d", mp, $time, disp_frame);
+                            pseudo_seen[mp] = 1'b1;
+                            if (dump_caps && !pseudo_dumped[mp]) begin
+                                dump_cap_hex(mp, 2'd2);
+                                pseudo_dumped[mp] = 1'b1;
+                            end
                         end
                     end
                     $display("DBG frame=%0d ev_good=%0d/%0d ev_bad=%0d/%0d dma_err=%0d/%0d starve=%0d/%0d dma1_st=%0d beat_idx=%0d dma1_seq=%0d slot=%0d bad_q=%0d marker_valid=%0d dvp1_next=%0d capt=%0d dvp1_pix=%0d line=%0d beat=%0d ovf=%0d mgr_latest1=%0d/%0d mgr_dholdL=%0d/%0d",
@@ -434,6 +490,82 @@ module tb_soc_link;
         end
     endtask
 
+    // M2 full_stub: dump one captured region (0=left raw, 1=right raw, 2=pseudo) as 1 pixel/line hex.
+    task automatic dump_cap_hex(input integer k, input [1:0] which);
+        integer i2, fd2;
+        string fp;
+        begin
+            case (which)
+                2'd0:    fp = $sformatf("%0s/cap_left_%0d.hex", job_dir, k);
+                2'd1:    fp = $sformatf("%0s/cap_right_%0d.hex", job_dir, k);
+                default: fp = $sformatf("%0s/cap_pseudo_%0d.hex", job_dir, k);
+            endcase
+            fd2 = $fopen(fp, "w");
+            if (fd2 != 0) begin
+                for (i2 = 0; i2 < IMG_PIX; i2 = i2 + 1) begin
+                    if (which == 2'd0)      $fwrite(fd2, "%04h\n", cap_l[i2]);
+                    else if (which == 2'd1) $fwrite(fd2, "%04h\n", cap_r[i2]);
+                    else                    $fwrite(fd2, "%04h\n", cap_p[i2]);
+                end
+                $fclose(fd2);
+            end else $display("E2E_WARN cannot open %0s", fp);
+        end
+    endtask
+
+    // ------------------------------------------------------------------
+    // M2 full_stub: rect (CORR) verification at each rect_done.
+    // The real soc_rect_engine writes CORR_L/CORR_R gray (307200 B) + rect-valid mask
+    // (38400 B at +0x4B000) planes to DDR (hwsim AXI_RAM = dut.I_ips_ddr_top.u_ram.mem,
+    // 32 bytes per 256-bit word, byte j = bits [8j+7:8j]).  At every rect_done pulse
+    // (one per processed pair, in pair order) the TB reads the four planes directly
+    // from the RAM model and logs zlib CRC32 of the exact byte streams.  Python
+    // compares them with the identity-LUT rect golden (gray = RGB565->gray8 formula,
+    // mask valid for x<639 && y<479).  RECT pair=k is the k-th completed pair.
+    // ------------------------------------------------------------------
+    function automatic [31:0] crc32_ddr_region(input [29:0] base, input integer nbytes);
+        reg [31:0] c;
+        reg [255:0] w;
+        integer i, j, wbase;
+        begin
+            c = 32'hFFFF_FFFF;
+            wbase = base >> 5;
+            i = 0;
+            while (i < nbytes) begin
+                w = dut.I_ips_ddr_top.u_ram.mem[wbase + (i >> 5)];
+                for (j = 0; j < 32; j = j + 1) begin
+                    if (i < nbytes) c = crc32_byte(c, w[j*8 +: 8]);
+                    i = i + 1;
+                end
+            end
+            crc32_ddr_region = c ^ 32'hFFFF_FFFF;
+        end
+    endfunction
+
+    always @(posedge dbg_aclk) begin
+        if (full_en && (dut.rect_done === 1'b1)) begin
+            $display("RECT pair=%0d t_ps=%0t gray_l_crc=%08x mask_l_crc=%08x gray_r_crc=%08x mask_r_crc=%08x",
+                     rect_evt, $time,
+                     crc32_ddr_region(30'h0080_0000, 307200), crc32_ddr_region(30'h0084_B000, 38400),
+                     crc32_ddr_region(30'h0088_0000, 307200), crc32_ddr_region(30'h008C_B000, 38400));
+            rect_evt = rect_evt + 1;
+        end
+    end
+
+    // M2 full: in +PSEUDO_AUTOCRC mode (full_rtl, real SGM RTL) the expected pseudo CRC of
+    // the n-th committed pair is read from the PSEUDO slot the pseudo writer just finished
+    // (cur_pseudo_base, 307200 RGB565 pixels = 614400 bytes, little-endian = DDR byte order).
+    // This verifies the display path (slot -> display -> TMDS -> capture) and the pseudo
+    // lag/convergence rule without assuming a formula for the SGM result words.
+    always @(posedge dbg_aclk) begin : pseudo_commit_mon
+        reg [31:0] pcrc;
+        if (full_en && auto_pseudo_crc && (dut.sink_done === 1'b1)) begin
+            pcrc = crc32_ddr_region(dut.cur_pseudo_base, 614400);
+            golden_pseudo_crc[pc_evt] = pcrc;
+            $display("PSEUDO_COMMIT pair=%0d t_ps=%0t base=%08x crc=%08x", pc_evt, $time, dut.cur_pseudo_base, pcrc);
+            pc_evt = pc_evt + 1;
+        end
+    end
+
     initial begin : e2e_main
         integer k, r, i, cur_pair, frames_sent;
         reg [15:0] pl, pr;
@@ -448,6 +580,13 @@ module tb_soc_link;
                 $readmemh($sformatf("%0s/frames_left.hex", job_dir), limg, 0, npairs*IMG_PIX-1);
                 $readmemh($sformatf("%0s/frames_right.hex", job_dir), rimg, 0, npairs*IMG_PIX-1);
                 $readmemh($sformatf("%0s/golden_crc.hex", job_dir), golden_crc, 0, 2*npairs-1);
+                if (full_en && !auto_pseudo_crc) begin
+                    $readmemh($sformatf("%0s/golden_pseudo.hex", job_dir), golden_pseudo_crc, 0, npairs-1);
+                    $display("E2E_FULL golden_pseudo: P0=%08x P1=%08x P2=%08x P3=%08x",
+                             golden_pseudo_crc[0], golden_pseudo_crc[1], golden_pseudo_crc[2], golden_pseudo_crc[3]);
+                end else if (full_en) begin
+                    $display("E2E_FULL PSEUDO_AUTOCRC: expected pseudo CRCs are taken from the committed PSEUDO slots");
+                end
             end else begin
                 $display("E2E_FATAL no JOB_DIR plusarg");
                 $finish;
@@ -499,7 +638,7 @@ module tb_soc_link;
                 repeat (16) @(posedge cmr_1_pclk);
                 cmr_1_vref <= 1'b1; cmr_2_vref <= 1'b1;
                 repeat (4) @(posedge cmr_1_pclk);
-                if (pair_seen[npairs-1]) begin
+                if (full_en ? (pair_seen[npairs-1] && pseudo_seen[npairs-1] && last_full_ok) : pair_seen[npairs-1]) begin
                     $display("E2E_ALL_SEEN t_ps=%0t frames_sent=%0d", $time, frames_sent);
                     break;
                 end
@@ -508,26 +647,83 @@ module tb_soc_link;
             repeat (16) @(posedge cmr_1_pclk);
             repeat (32) @(posedge cmr_1_pclk);
             begin : e2e_fin
-                integer ok, bad;
+                integer ok, bad, qok, qbad;
                 ok = 1;
                 for (k = 0; k < npairs; k = k + 1) if (!pair_seen[k]) ok = 0;
                 bad = 0;
                 for (k = 0; k < npairs; k = k + 1) if (!pair_dumped[k] && dump_caps) bad = bad + 1;
                 if (ok) $display("CHECK e2e_all_pairs_displayed PASS");
                 else begin errors = errors + 1; $display("CHECK e2e_all_pairs_displayed FAIL"); end
+                if (full_en) begin
+                    qok = 1; qbad = 0;
+                    for (k = 0; k < npairs; k = k + 1) if (!pseudo_seen[k]) qok = 0;
+                    for (k = 0; k < npairs; k = k + 1) if (!pseudo_dumped[k] && dump_caps) qbad = qbad + 1;
+                    if (qok) $display("CHECK e2e_pseudo_all_pairs_displayed PASS");
+                    else begin errors = errors + 1; $display("CHECK e2e_pseudo_all_pairs_displayed FAIL"); end
+                end
                 $display("E2E_DONE pairs_seen=%b dumped=%b frames=%0d errors=%0d at %0t",
                          {pair_seen[3], pair_seen[2], pair_seen[1], pair_seen[0]},
                          {pair_dumped[3], pair_dumped[2], pair_dumped[1], pair_dumped[0]},
                          disp_frame, errors, $time);
+                if (full_en) begin
+                    $display("FULL_DONE pseudo_seen=%b pseudo_dumped=%b rect_events=%0d sgm_ready=%0d",
+                             {pseudo_seen[3], pseudo_seen[2], pseudo_seen[1], pseudo_seen[0]},
+                             {pseudo_dumped[3], pseudo_dumped[2], pseudo_dumped[1], pseudo_dumped[0]},
+                             rect_evt, dut.sgm_ready);
+                    $display("FULL_STATS t_ps=%0t sgm_ready=%0d lut_valid=%0d rect_done=%0d sgm_started=%0d sgm_done=%0d paired=%0d rej_window=%0d drop_busy=%0d drop_superseded=%0d aborts=%0d raw_starve=%0d bus_err=%0d err_flags=%04x br_err_flags=%02x rect_err=%0d sink_err=%0d in_dma_err=%0d disp_err=%0d bus_err_level=%0d sgm_err_level=%0d status_bits=%b",
+                             $time, dut.sgm_ready, dut.lut_valid, dut.u_stats.st_rect_done, dut.u_stats.st_sgm_started, dut.u_stats.st_sgm_done,
+                             dut.u_stats.st_paired, dut.u_stats.st_rej_window, dut.u_stats.st_drop_busy, dut.u_stats.st_drop_superseded,
+                             dut.u_stats.st_aborts, dut.u_stats.st_raw_starve, dut.u_stats.st_bus_err, dut.u_stats.err_flags,
+                             dut.br_err_flags, dut.rect_err, dut.sink_err, dut.in_dma_err, dut.disp_err, dut.bus_err_level, dut.sgm_err_level,
+                             dut.cmd_status_bits);
+                end
             end
             $finish;
         end
     end
 
+    // ---------------- optional M2 debug probes (+DBG_BRIDGE) ----------------
+    initial begin : dbg_bridge_probe
+        if ($test$plusargs("DBG_BRIDGE")) begin
+            #100000;   // 100 us
+            $display("DBG_BRIDGE t_ps=%0t sgm_ready=%b br_err=%02x busy=%b state=%0d inited=%b e_state=%0d cmd_sent=%b tmo=%0d cmd_done=%b cmd_rdata=%08x",
+                     $time, dut.sgm_ready, dut.br_err_flags, dut.br_busy, dut.u_sgm_bridge.state,
+                     dut.u_sgm_bridge.inited, dut.u_sgm_bridge.e_state, dut.u_sgm_bridge.cmd_sent,
+                     dut.u_sgm_bridge.tmo, dut.u_sgm_bridge.cmd_done, dut.u_sgm_bridge.cmd_rdata);
+            $display("DBG_BRIDGE awaddr=%02x awvalid=%b awready=%b wdata=%08x wvalid=%b wready=%b bvalid=%b bready=%b bresp=%b araddr=%02x arvalid=%b arready=%b rvalid=%b rready=%b rdata=%08x rresp=%b",
+                     dut.br_awaddr, dut.br_awvalid, dut.br_awready, dut.br_wdata, dut.br_wvalid, dut.br_wready,
+                     dut.br_bvalid, dut.br_bready, dut.br_bresp, dut.br_araddr, dut.br_arvalid, dut.br_arready,
+                     dut.br_rvalid, dut.br_rready, dut.br_rdata, dut.br_rresp);
+            $display("DBG_SEQ t_ps=%0t qst=%0d fill_done_q=%b lut_valid=%b lut_busy=%b sgm_ready=%b sgmr_1=%b sgmr_2=%b rect_busy=%b in_dma_busy=%b sink_busy=%b brbusy_1=%b brbusy_2=%b seq_busy=%b compute_enabled=%b",
+                     $time, dut.qst, dut.fill_done_q, dut.lut_valid, dut.lut_busy, dut.sgm_ready, dut.sgmr_1, dut.sgmr_2,
+                     dut.rect_busy, dut.in_dma_busy, dut.sink_busy, dut.brbusy_1, dut.brbusy_2, dut.seq_busy, dut.cmd_compute_enabled);
+            #900000;   // 1 ms
+            $display("DBG_SEQ t_ps=%0t qst=%0d fill_done_q=%b lut_valid=%b lut_busy=%b sgm_ready=%b sgmr_2=%b rect_busy=%b in_dma_busy=%b sink_busy=%b brbusy_2=%b seq_busy=%b",
+                     $time, dut.qst, dut.fill_done_q, dut.lut_valid, dut.lut_busy, dut.sgm_ready, dut.sgmr_2,
+                     dut.rect_busy, dut.in_dma_busy, dut.sink_busy, dut.brbusy_2, dut.seq_busy);
+            #4000000;  // 5 ms
+            $display("DBG_SEQ t_ps=%0t qst=%0d fill_done_q=%b fill_busy=%b fill_err=%b lut_valid=%b lut_busy=%b lut_err_hdr=%b lut_err_crc=%b sgm_ready=%b sgmr_2=%b rect_busy=%b in_dma_busy=%b sink_busy=%b brbusy_2=%b seq_busy=%b cand=%b",
+                     $time, dut.qst, dut.fill_done_q, dut.fill_busy, dut.fill_err, dut.lut_valid, dut.lut_busy, dut.lut_err_hdr, dut.lut_err_crc,
+                     dut.sgm_ready, dut.sgmr_2, dut.rect_busy, dut.in_dma_busy, dut.sink_busy, dut.brbusy_2, dut.seq_busy, dut.mgr_cand_valid);
+            #13000000; // 18 ms
+            $display("DBG_SEQ t_ps=%0t qst=%0d fill_done_q=%b lut_valid=%b sgm_ready=%b sgmr_2=%b rect_busy=%b in_dma_busy=%b sink_busy=%b brbusy_2=%b seq_busy=%b cand=%b",
+                     $time, dut.qst, dut.fill_done_q, dut.lut_valid, dut.sgm_ready, dut.sgmr_2,
+                     dut.rect_busy, dut.in_dma_busy, dut.sink_busy, dut.brbusy_2, dut.seq_busy, dut.mgr_cand_valid);
+            #15000000; // 33 ms
+            $display("DBG_SEQ t_ps=%0t qst=%0d fill_done_q=%b lut_valid=%b sgm_ready=%b sgmr_2=%b rect_busy=%b in_dma_busy=%b sink_busy=%b brbusy_2=%b seq_busy=%b cand=%b",
+                     $time, dut.qst, dut.fill_done_q, dut.lut_valid, dut.sgm_ready, dut.sgmr_2,
+                     dut.rect_busy, dut.in_dma_busy, dut.sink_busy, dut.brbusy_2, dut.seq_busy, dut.mgr_cand_valid);
+        end
+    end
+
     // ---------------- watchdog ----------------
     initial begin : watchdog
-        if ($test$plusargs("E2E")) #400000000;   // 400 ms sim
-        else                     #7000000;        //   7 ms sim
+        longint wd_ns;
+        if (!$value$plusargs("WATCHDOG_NS=%d", wd_ns)) begin
+            if ($test$plusargs("E2E")) wd_ns = 64'd400000000;   // 400 ms sim default (e2e_raw)
+            else                       wd_ns = 64'd7000000;     //   7 ms sim (boot_check)
+        end
+        #(wd_ns);
         $display("SOCLINK_WATCHDOG t=%0t", $time);
         $finish;
     end

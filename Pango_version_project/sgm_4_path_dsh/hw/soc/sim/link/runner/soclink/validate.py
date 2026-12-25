@@ -14,8 +14,10 @@ from PIL import Image
 from . import build, imageproc, scenario, wsl
 
 EXPECTED_W, EXPECTED_H = imageproc.IMG_W, imageproc.IMG_H
-KNOWN_KINDS = ("boot_check", "e2e_raw")
-KNOWN_PROFILES = ("raw_axiram",)
+KNOWN_KINDS = ("boot_check", "e2e_raw", "e2e_full")
+KNOWN_PROFILES = build.PROFILES
+# kind -> allowed profile(s) (None: any profile)
+KIND_PROFILE = {"boot_check": None, "e2e_raw": "raw_axiram", "e2e_full": ("full_stub", "full_rtl")}
 MAX_PAIRS = 4  # imageproc.prepare_e2e limit
 
 
@@ -72,13 +74,14 @@ def _validate_image(raw, label: str, problems: list[str]) -> dict:
 def _build_info(profile: str, problems: list[str]) -> dict:
     info: dict = {"profile": profile, "source_hash": None, "outdir": None, "cache_status": "unknown"}
     try:
-        h = build.source_hash()
+        h = build.source_hash(profile)
     except Exception as e:
         problems.append(f"build sources: cannot compute source_hash: {type(e).__name__}: {e}")
         return info
     info["source_hash"] = h
     info["source_hash_short"] = h[:12]
-    info["outdir"] = f"{build.BUILD_ROOT}/{h[:12]}"
+    info["outdir"] = build.outdir_for(profile, h)
+    info["sgm_stub"] = build.PROFILE_STUB.get(profile)
     try:
         cp = wsl.run_wsl(
             ["bash", "-c", f"test -x '{info['outdir']}/obj/Vtb_soc_link' && echo OK"],
@@ -121,6 +124,30 @@ def validate_scenario(name) -> dict:
         problems.append(f"kind: unsupported scenario kind {kind!r} (supported: {', '.join(KNOWN_KINDS)})")
     if profile not in KNOWN_PROFILES:
         problems.append(f"profile: unknown profile {profile!r} (available: {', '.join(KNOWN_PROFILES)})")
+    elif kind in KIND_PROFILE and KIND_PROFILE[kind]:
+        _allowed = KIND_PROFILE[kind]
+        _allowed = (_allowed,) if isinstance(_allowed, str) else tuple(_allowed)
+        if profile not in _allowed:
+            problems.append(f"profile: kind {kind!r} requires profile {' or '.join(repr(a) for a in _allowed)}, got {profile!r}")
+    verify = scen.get("verify")
+    if verify is not None:
+        if not isinstance(verify, dict):
+            problems.append(f"verify: expected a mapping, got {type(verify).__name__}")
+        else:
+            pm = verify.get("pseudo_golden")
+            if pm is not None and pm not in ("stub", "slot", "expected"):
+                problems.append(f"verify.pseudo_golden: expected 'stub', 'expected' or 'slot', got {pm!r}")
+            elif pm == "stub" and profile != "full_stub":
+                problems.append("verify.pseudo_golden='stub' requires profile 'full_stub'")
+            elif pm == "expected":
+                pc = verify.get("pseudo_crc32")
+                _nin = len((scen.get("inputs") or {}).get("left") or [])
+                if (not isinstance(pc, list) or len(pc) != _nin
+                        or not all(isinstance(x, str) and len(x) == 8 for x in pc)
+                        or not all(all(ch in "0123456789abcdefABCDEF" for ch in x) for x in pc)):
+                    problems.append("verify.pseudo_crc32: expected a list of 8-hex-digit CRC32 strings, one per pair")
+            elif kind == "e2e_full" and pm is None and profile == "full_rtl":
+                warnings.append("verify.pseudo_golden not set: full_rtl defaults to 'slot' (committed PSEUDO slot CRC, no SGM golden)")
 
     limits = scen.get("limits") or {}
     if not isinstance(limits, dict):
@@ -137,7 +164,7 @@ def validate_scenario(name) -> dict:
     npairs = 0
     expected_inputs = 0
 
-    if kind == "e2e_raw":
+    if kind in ("e2e_raw", "e2e_full"):
         inputs = scen.get("inputs")
         if not isinstance(inputs, dict):
             problems.append("inputs: expected a mapping with 'left' and 'right' image lists")
@@ -171,7 +198,7 @@ def validate_scenario(name) -> dict:
             inputs_out[side] = items
     elif kind == "boot_check":
         if isinstance(scen.get("inputs"), dict) and (scen["inputs"].get("left") or scen["inputs"].get("right")):
-            warnings.append("inputs: boot_check ignores inputs (only e2e_raw uses image inputs)")
+            warnings.append("inputs: boot_check ignores inputs (only e2e_raw/e2e_full use image inputs)")
     else:
         # unsupported kind already reported; still expose raw inputs if present
         if isinstance(scen.get("inputs"), dict):
@@ -180,7 +207,7 @@ def validate_scenario(name) -> dict:
     build_info = _build_info(profile, problems)
 
     golden_crc = None
-    if kind == "e2e_raw" and inputs_out.get("left") and inputs_out.get("right"):
+    if kind in ("e2e_raw", "e2e_full") and inputs_out.get("left") and inputs_out.get("right"):
         lcrcs = [i.get("crc32_rgb888") for i in inputs_out["left"]]
         rcrcs = [i.get("crc32_rgb888") for i in inputs_out["right"]]
         if all(lcrcs) and all(rcrcs) and len(lcrcs) == len(rcrcs):

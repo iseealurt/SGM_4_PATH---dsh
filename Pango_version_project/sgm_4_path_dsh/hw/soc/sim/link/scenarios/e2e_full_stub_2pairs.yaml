@@ -1,0 +1,22 @@
+schema: soclink/scenario/1
+name: e2e_full_stub_2pairs
+description: >-
+  M2 full chain, two distinct pairs (real dual-camera 640x480 pair + synthetic pair B):
+  DVP -> RAW slots -> frame_mgr -> rect (identity LUT) -> SGM input DMA -> AXI-Lite bridge ->
+  compliant deterministic SGM stub (full_stub profile) -> pseudo-colour writer -> PSEUDO slot ->
+  display -> HDMI/TMDS capture. Checks: RAW regions bit-exact vs golden; CORR gray+mask CRCs vs
+  identity-LUT golden for every processed pair; pseudo region pixel-exact + CRC32 vs the stub
+  formula golden; pseudo lag rule (j_P <= i per complete display frame, both pairs' pseudo shown,
+  final settled frame converged); sgm_ready / rect_done+sgm_started+sgm_done counters / zero
+  bridge+rect+pseudo error flags. Long runtime: ~2x the 1-pair scenario; opt-in.
+profile: full_stub
+kind: e2e_full
+inputs:
+  left:  [assets/real_left_640x480.png, assets/left_B.png]
+  right: [assets/real_right_640x480.png, assets/right_B.png]
+cameras:
+  pclk_hz: 74250000
+  warmup_frames: 10
+limits:
+  max_wall_s: 2400
+  max_sim_time_ms: 1000
