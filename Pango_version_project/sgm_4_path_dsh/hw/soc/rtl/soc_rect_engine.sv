@@ -72,17 +72,25 @@ module soc_rect_engine #(
     output logic         m_axi_bready
 );
     // ------------------------------------------------------------------
-    // AXI4 single-beat read/write transaction engine
+    // AXI4 read/write transaction engine
+    // Writes stay single-beat (AWLEN=0). Reads support an optional burst:
+    // t_len=7 is used for the 5 x 256 B row bursts (8 beats each) of LUT and
+    // source rows. All burst addresses are 256-byte aligned, so a 256-byte
+    // burst can never cross a 4 KB AXI4 boundary.
     // ------------------------------------------------------------------
     typedef enum logic [2:0] {E_IDLE, E_AW, E_W, E_B, E_AR, E_R} e_t;
     e_t es;
     logic         t_start, t_write;
     logic [29:0]  t_addr;
+    logic [7:0]   t_len;
     logic [255:0] t_wdata;
     logic         t_done, t_err;
     logic [255:0] t_rdata;
     logic [29:0]  eng_addr;
     logic [255:0] eng_wdata;
+    logic [7:0]   eng_len;
+    logic [2:0]   rbeat;
+    logic [255:0] burst_data [0:7];
 
     assign m_axi_awid    = AXI_ID;
     assign m_axi_awlen   = 8'd0;
@@ -96,7 +104,7 @@ module soc_rect_engine #(
     assign m_axi_wvalid  = (es == E_W);
     assign m_axi_bready  = (es == E_B);
     assign m_axi_arid    = AXI_ID;
-    assign m_axi_arlen   = 8'd0;
+    assign m_axi_arlen   = eng_len;
     assign m_axi_arsize  = 3'd5;
     assign m_axi_arburst = 2'b01;
     assign m_axi_arvalid = (es == E_AR);
@@ -105,14 +113,16 @@ module soc_rect_engine #(
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            es <= E_IDLE; eng_addr <= 30'd0; eng_wdata <= 256'd0;
-            t_done <= 1'b0; t_err <= 1'b0; t_rdata <= 256'd0;
+            es <= E_IDLE; eng_addr <= 30'd0; eng_wdata <= 256'd0; eng_len <= 8'd0;
+            t_done <= 1'b0; t_err <= 1'b0; t_rdata <= 256'd0; rbeat <= 3'd0;
         end else begin
             t_done <= 1'b0;
             case (es)
                 E_IDLE: if (t_start) begin
                     eng_addr  <= t_addr;
                     eng_wdata <= t_wdata;
+                    eng_len   <= t_len;
+                    t_err     <= 1'b0;
                     es        <= t_write ? E_AW : E_AR;
                 end
                 E_AW: if (m_axi_awready) es <= E_W;
@@ -122,12 +132,22 @@ module soc_rect_engine #(
                     t_err  <= (m_axi_bresp != 2'b00);
                     es     <= E_IDLE;
                 end
-                E_AR: if (m_axi_arready) es <= E_R;
+                E_AR: if (m_axi_arready) begin rbeat <= 3'd0; es <= E_R; end
                 E_R: if (m_axi_rvalid) begin
-                    t_rdata <= m_axi_rdata;
-                    t_done  <= 1'b1;
-                    t_err   <= (m_axi_rresp != 2'b00) || !m_axi_rlast;
-                    es      <= E_IDLE;
+                    burst_data[rbeat] <= m_axi_rdata;
+                    if (m_axi_rlast) begin
+                        t_rdata <= m_axi_rdata;
+                        t_done  <= 1'b1;
+                        t_err   <= (m_axi_rresp != 2'b00) || (rbeat != eng_len[2:0]);
+                        es      <= E_IDLE;
+                    end else if (rbeat == eng_len[2:0]) begin
+                        // missing RLAST on the expected last beat
+                        t_done  <= 1'b1;
+                        t_err   <= 1'b1;
+                        es      <= E_IDLE;
+                    end else begin
+                        rbeat <= rbeat + 3'd1;
+                    end
                 end
                 default: es <= E_IDLE;
             endcase
@@ -168,6 +188,9 @@ module soc_rect_engine #(
     logic [8:0]  y_q;          // output row 0..479
     logic [9:0]  x_q;          // output column 0..639
     logic [5:0]  lutbeat;      // 0..39
+    logic [2:0]  lutburst;     // 0..4 (8 beats each, 256 B per burst)
+    logic [255:0] srcbuf [0:7];
+    integer      bi;
     logic [9:0]  scan_i;       // 0..639 range scan
     logic signed [13:0] miniy, maxiy;
     logic [9:0]  next_load;    // next source row to load into ring
@@ -235,7 +258,7 @@ module soc_rect_engine #(
     logic [31:0] gray_calc;
     logic [7:0]  gray_src;
     always_comb begin
-        rgb565_c  = rawcur[conv_i*16 +: 16];
+        rgb565_c  = srcbuf[srcbeat[2:0]][conv_i*16 +: 16];
         gray_calc = (32'd0 + {5'd0, rgb565_c[15:11], 3'b000} * 32'd19595)
                   + ({5'd0, rgb565_c[10:5], 2'b00} * 32'd38470)
                   + ({5'd0, rgb565_c[4:0], 3'b000} * 32'd7471);
@@ -295,7 +318,7 @@ module soc_rect_engine #(
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             state <= R_IDLE; busy <= 1'b0; done <= 1'b0; err <= 1'b0;
-            eye <= 1'b0; y_q <= 9'd0; x_q <= 10'd0; lutbeat <= 6'd0;
+            eye <= 1'b0; y_q <= 9'd0; x_q <= 10'd0; lutbeat <= 6'd0; lutburst <= 3'd0;
             scan_i <= 10'd0; miniy <= 14'sd8191; maxiy <= -14'sd8192;
             next_load <= 10'd0; srcbeat <= 6'd0; conv_i <= 4'd0;
             rawcur <= 256'd0; gray_acc <= 256'd0; mask_acc <= 256'd0;
@@ -304,7 +327,7 @@ module soc_rect_engine #(
             gray_waddr <= 30'd0; mask_waddr <= 30'd0;
             mask_cnt <= 8'd0; mask_word <= 11'd0;
             req_sent <= 1'b0; mem_we <= 1'b0; mem_wa <= 16'd0; mem_wd <= 8'd0;
-            t_start <= 1'b0; t_write <= 1'b0; t_addr <= 30'd0; t_wdata <= 256'd0;
+            t_start <= 1'b0; t_write <= 1'b0; t_addr <= 30'd0; t_len <= 8'd0; t_wdata <= 256'd0;
             g00_q <= 8'd0; g10_q <= 8'd0; g01_q <= 8'd0; g11_q <= 8'd0;
             ix_r <= 14'sd0; iy_r <= 14'sd0; fx_r <= 3'd0; fy_r <= 3'd0; valid_r <= 1'b0;
             w00_q <= 8'd0; w10_q <= 8'd0; w01_q <= 8'd0; w11_q <= 8'd0;
@@ -321,7 +344,7 @@ module soc_rect_engine #(
                     if (start) begin
                         busy <= 1'b1; err <= 1'b0;
                         eye <= 1'b0; y_q <= 9'd0; x_q <= 10'd0;
-                        lutbeat <= 6'd0; next_load <= 10'd0;
+                        lutbeat <= 6'd0; lutburst <= 3'd0; next_load <= 10'd0;
                         mask_cnt <= 8'd0; mask_word <= 11'd0;
                         gray_pend <= 1'b0; mask_pend <= 1'b0;
                         req_sent <= 1'b0;
@@ -331,17 +354,18 @@ module soc_rect_engine #(
                 R_LUT_REQ: begin
                     if (!req_sent) begin
                         if (es == E_IDLE) begin
-                            t_start <= 1'b1; t_write <= 1'b0;
-                            t_addr  <= lut_base_c + y_q * LUT_ROW_BYTES + {lutbeat, 5'b00000};
+                            t_start <= 1'b1; t_write <= 1'b0; t_len <= 8'd7;
+                            t_addr  <= lut_base_c + y_q * LUT_ROW_BYTES + {lutburst, 8'b00000000};
                             req_sent <= 1'b1;
                         end
                     end else if (t_done) begin
                         req_sent <= 1'b0;
                         if (t_err) begin err <= 1'b1; state <= R_ERR; end
                         else begin
-                            lutrow[lutbeat] <= t_rdata;
-                            if (lutbeat == 6'd39) state <= R_SCAN_INIT;
-                            else begin lutbeat <= lutbeat + 6'd1; state <= R_LUT_REQ; end
+                            for (bi = 0; bi < 8; bi = bi + 1)
+                                lutrow[lutburst*8 + bi] <= burst_data[bi];
+                            if (lutburst == 3'd4) state <= R_SCAN_INIT;
+                            else begin lutburst <= lutburst + 3'd1; state <= R_LUT_REQ; end
                         end
                     end
                 end
@@ -370,15 +394,16 @@ module soc_rect_engine #(
                 R_LOAD_REQ: begin
                     if (!req_sent) begin
                         if (es == E_IDLE) begin
-                            t_start <= 1'b1; t_write <= 1'b0;
-                            t_addr  <= raw_base_c + next_load * RAW_ROW_BYTES + {srcbeat, 5'b00000};
+                            t_start <= 1'b1; t_write <= 1'b0; t_len <= 8'd7;
+                            t_addr  <= raw_base_c + next_load * RAW_ROW_BYTES + {srcbeat[5:3], 8'b00000000};
                             req_sent <= 1'b1;
                         end
                     end else if (t_done) begin
                         req_sent <= 1'b0;
                         if (t_err) begin err <= 1'b1; state <= R_ERR; end
                         else begin
-                            rawcur <= t_rdata;
+                            for (bi = 0; bi < 8; bi = bi + 1)
+                                srcbuf[bi] <= burst_data[bi];
                             conv_i <= 4'd0;
                             state  <= R_LOAD_CONV;
                         end
@@ -392,9 +417,14 @@ module soc_rect_engine #(
                         if (srcbeat == 6'd39) begin
                             next_load <= next_load + 10'd1;
                             state     <= R_LOAD_CHK;
+                        end else if (srcbeat[2:0] == 3'd7) begin
+                            srcbeat <= srcbeat + 6'd1;
+                            conv_i  <= 4'd0;
+                            state   <= R_LOAD_REQ;
                         end else begin
                             srcbeat <= srcbeat + 6'd1;
-                            state   <= R_LOAD_REQ;
+                            conv_i  <= 4'd0;
+                            state   <= R_LOAD_CONV;
                         end
                     end else conv_i <= conv_i + 4'd1;
                 end
@@ -457,7 +487,7 @@ module soc_rect_engine #(
                     if (gray_pend) begin
                         if (!req_sent) begin
                             if (es == E_IDLE) begin
-                                t_start <= 1'b1; t_write <= 1'b1;
+                                t_start <= 1'b1; t_write <= 1'b1; t_len <= 8'd0;
                                 t_addr  <= gray_waddr; t_wdata <= gray_wdata;
                                 req_sent <= 1'b1;
                             end
@@ -469,7 +499,7 @@ module soc_rect_engine #(
                     end else if (mask_pend) begin
                         if (!req_sent) begin
                             if (es == E_IDLE) begin
-                                t_start <= 1'b1; t_write <= 1'b1;
+                                t_start <= 1'b1; t_write <= 1'b1; t_len <= 8'd0;
                                 t_addr  <= mask_waddr; t_wdata <= mask_wdata;
                                 req_sent <= 1'b1;
                             end
@@ -492,7 +522,7 @@ module soc_rect_engine #(
                         state <= R_EYE_END;
                     end else begin
                         y_q     <= y_q + 9'd1;
-                        lutbeat <= 6'd0;
+                        lutbeat <= 6'd0; lutburst <= 3'd0;
                         req_sent <= 1'b0;
                         state   <= R_LUT_REQ;
                     end
@@ -502,6 +532,7 @@ module soc_rect_engine #(
                         eye <= 1'b1;
                         y_q <= 9'd0;
                         lutbeat <= 6'd0;
+                        lutburst <= 3'd0;
                         next_load <= 10'd0;
                         mask_cnt <= 8'd0;
                         mask_word <= 11'd0;

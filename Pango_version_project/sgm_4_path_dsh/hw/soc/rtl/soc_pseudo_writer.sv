@@ -96,16 +96,22 @@ module soc_pseudo_writer #(
     endfunction
 
     // ------------------------------------------------------------------
-    // Single-beat AXI4 read engine (mask row fetch)
+    // AXI4 read engine (mask row fetch)
+    // Supports 1..3 beat INCR bursts (rd_len_in = beats-1). The 3-beat
+    // (96 B) mask bursts are only used when they fit inside one 4 KB page;
+    // rows crossing a 4 KB boundary fall back to three single-beat reads.
     // ------------------------------------------------------------------
     typedef enum logic [1:0] {RD_IDLE, RD_AR, RD_R} rd_t;
     rd_t rd_state;
     logic        rd_start;
     logic [29:0] rd_addr_in, rd_addr_q;
+    logic [2:0]  rd_len_in, rd_len_q;
+    logic [2:0]  rd_beat;
     logic        rd_done, rd_err;
     logic [255:0] rd_data;
+    logic [255:0] rd_buf [0:2];
     assign m_axi_arid    = AXI_ID;
-    assign m_axi_arlen   = 8'd0;
+    assign m_axi_arlen   = {5'd0, rd_len_q};
     assign m_axi_arsize  = 3'd5;
     assign m_axi_arburst = 2'b01;
     assign m_axi_arvalid = (rd_state == RD_AR);
@@ -114,17 +120,29 @@ module soc_pseudo_writer #(
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             rd_state <= RD_IDLE; rd_addr_q <= 30'd0; rd_done <= 1'b0;
-            rd_err <= 1'b0; rd_data <= 256'd0;
+            rd_len_q <= 3'd0; rd_beat <= 3'd0; rd_err <= 1'b0; rd_data <= 256'd0;
         end else begin
             rd_done <= 1'b0;
             case (rd_state)
-                RD_IDLE: if (rd_start) begin rd_addr_q <= rd_addr_in; rd_state <= RD_AR; end
+                RD_IDLE: if (rd_start) begin
+                    rd_addr_q <= rd_addr_in; rd_len_q <= rd_len_in; rd_beat <= 3'd0;
+                    rd_state <= RD_AR;
+                end
                 RD_AR: if (m_axi_arready) rd_state <= RD_R;
                 RD_R: if (m_axi_rvalid) begin
-                    rd_data  <= m_axi_rdata;
-                    rd_done  <= 1'b1;
-                    rd_err   <= (m_axi_rresp != 2'b00) || !m_axi_rlast;
-                    rd_state <= RD_IDLE;
+                    rd_buf[rd_beat] <= m_axi_rdata;
+                    rd_data <= m_axi_rdata;
+                    if (m_axi_rlast) begin
+                        rd_done <= 1'b1;
+                        rd_err  <= (m_axi_rresp != 2'b00) || (rd_beat != rd_len_q);
+                        rd_state <= RD_IDLE;
+                    end else if (rd_beat == rd_len_q) begin
+                        rd_done <= 1'b1;
+                        rd_err  <= 1'b1;
+                        rd_state <= RD_IDLE;
+                    end else begin
+                        rd_beat <= rd_beat + 3'd1;
+                    end
                 end
                 default: rd_state <= RD_IDLE;
             endcase
@@ -194,6 +212,7 @@ module soc_pseudo_writer #(
     logic [9:0]  xp_q;       // pixel index being processed (P_PIX2)
     logic [63:0] d_q;        // registered FIFO result word
     logic [2:0]  mi;
+    logic [2:0]  sub;
     logic [2:0]  beat_in_burst;
     logic        req_sent;
     logic [255:0] wacc;
@@ -219,9 +238,12 @@ module soc_pseudo_writer #(
     assign r_pop = (state_q == P_PIX) && r_valid;
 
     wire [29:0] rowbase_c = (({21'd0, y_q} * 30'd80) & 30'h3FFF_FFE0);
-    wire [29:0] beat_addr_c = (mi < 3'd3) ?
-        (CORR_L_BASE + MASK_OFFSET + rowbase_c + {24'd0, mi, 5'b00000}) :
-        (CORR_R_BASE + MASK_OFFSET + rowbase_c + {24'd0, (mi - 3'd3), 5'b00000});
+    wire [29:0] beat_addr_c = (mi == 3'd0) ?
+        (CORR_L_BASE + MASK_OFFSET + rowbase_c) :
+        (CORR_R_BASE + MASK_OFFSET + rowbase_c);
+    // 3 beats * 32 B = 96 B; start is 32-byte aligned. Only use a burst if
+    // all 96 bytes remain within the same 4 KB page.
+    wire mask_burst_safe = (beat_addr_c[11:0] <= 12'd4000);
     wire [29:0] burst_beat_c = {21'd0, y_q} * 30'd40 + {25'd0, xp_q[9:4]} - 30'd7;
     wire [29:0] burst_addr_c = pseudo_base + (burst_beat_c << 5);
 
@@ -229,9 +251,9 @@ module soc_pseudo_writer #(
         if (!rst_n) begin
             state_q <= P_IDLE; busy <= 1'b0; done <= 1'b0; err <= 1'b0;
             y_q <= 9'd0; x_q <= 11'd0; xp_q <= 10'd0; d_q <= 64'd0;
-            mi <= 3'd0; beat_in_burst <= 3'd0;
+            mi <= 3'd0; sub <= 3'd0; beat_in_burst <= 3'd0;
             req_sent <= 1'b0; rd_start <= 1'b0; wr_start <= 1'b0;
-            rd_addr_in <= 30'd0; wr_addr_in <= 30'd0;
+            rd_addr_in <= 30'd0; rd_len_in <= 3'd0; wr_addr_in <= 30'd0;
             lbeat0 <= 256'd0; lbeat1 <= 256'd0; lbeat2 <= 256'd0;
             rbeat0 <= 256'd0; rbeat1 <= 256'd0; rbeat2 <= 256'd0;
             ml_sr <= 640'd0; mr_win <= 671'd0;
@@ -247,7 +269,7 @@ module soc_pseudo_writer #(
                     busy <= 1'b0;
                     if (start) begin
                         busy <= 1'b1; err <= 1'b0;
-                        y_q <= 9'd0; x_q <= 11'd0; mi <= 3'd0;
+                        y_q <= 9'd0; x_q <= 11'd0; mi <= 3'd0; sub <= 3'd0;
                         beat_in_burst <= 3'd0; req_sent <= 1'b0;
                         state_q <= P_MASK_REQ;
                     end
@@ -256,7 +278,13 @@ module soc_pseudo_writer #(
                     if (!req_sent) begin
                         if (rd_state == RD_IDLE) begin
                             rd_start    <= 1'b1;
-                            rd_addr_in  <= beat_addr_c;
+                            if (mask_burst_safe) begin
+                                rd_addr_in <= beat_addr_c;
+                                rd_len_in  <= 3'd2;   // 3-beat burst (96 B)
+                            end else begin
+                                rd_addr_in <= beat_addr_c + ({27'd0, sub} << 5);
+                                rd_len_in  <= 3'd0;   // single-beat fallback near 4 KB boundary
+                            end
                             req_sent    <= 1'b1;
                             state_q     <= P_MASK_WAIT;
                         end
@@ -267,16 +295,36 @@ module soc_pseudo_writer #(
                         req_sent <= 1'b0;
                         if (rd_err) begin err <= 1'b1; state_q <= P_ERR; end
                         else begin
-                            case (mi)
-                                3'd0: lbeat0 <= rd_data;
-                                3'd1: lbeat1 <= rd_data;
-                                3'd2: lbeat2 <= rd_data;
-                                3'd3: rbeat0 <= rd_data;
-                                3'd4: rbeat1 <= rd_data;
-                                default: rbeat2 <= rd_data;
-                            endcase
-                            if (mi == 3'd5) state_q <= P_MASK_CALC;
-                            else begin mi <= mi + 3'd1; state_q <= P_MASK_REQ; end
+                            if (mask_burst_safe) begin
+                                if (mi == 3'd0) begin
+                                    lbeat0 <= rd_buf[0]; lbeat1 <= rd_buf[1]; lbeat2 <= rd_buf[2];
+                                    mi <= 3'd1; sub <= 3'd0; state_q <= P_MASK_REQ;
+                                end else begin
+                                    rbeat0 <= rd_buf[0]; rbeat1 <= rd_buf[1]; rbeat2 <= rd_buf[2];
+                                    state_q <= P_MASK_CALC;
+                                end
+                            end else begin
+                                if (mi == 3'd0) begin
+                                    case (sub)
+                                        3'd0: lbeat0 <= rd_buf[0];
+                                        3'd1: lbeat1 <= rd_buf[0];
+                                        default: lbeat2 <= rd_buf[0];
+                                    endcase
+                                end else begin
+                                    case (sub)
+                                        3'd0: rbeat0 <= rd_buf[0];
+                                        3'd1: rbeat1 <= rd_buf[0];
+                                        default: rbeat2 <= rd_buf[0];
+                                    endcase
+                                end
+                                if (sub == 3'd2) begin
+                                    sub <= 3'd0;
+                                    if (mi == 3'd0) begin mi <= 3'd1; state_q <= P_MASK_REQ; end
+                                    else state_q <= P_MASK_CALC;
+                                end else begin
+                                    sub <= sub + 3'd1; state_q <= P_MASK_REQ;
+                                end
+                            end
                         end
                     end
                 end
@@ -324,7 +372,7 @@ module soc_pseudo_writer #(
                     if (y_q == 9'd479) state_q <= P_DONE;
                     else begin
                         y_q <= y_q + 9'd1;
-                        mi <= 3'd0; req_sent <= 1'b0;
+                        mi <= 3'd0; sub <= 3'd0; req_sent <= 1'b0;
                         state_q <= P_MASK_REQ;
                     end
                 end

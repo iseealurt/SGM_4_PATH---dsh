@@ -1,6 +1,6 @@
 ---
 name: pds-pg2l200h-build
-description: 用Pango PDS 2025.2命令行构建PG2L200H工程、检查编译/综合/布局布线/时序/资源，以及创建新批处理工程与诊断常见错误（当前基线 v0.16-FULL）。
+description: 用Pango PDS 2025.2命令行构建PG2L200H工程、检查编译/综合/布局布线/时序/资源，以及创建新批处理工程与诊断常见错误（当前基线 v0.17-BURST）。
 ---
 
 # PDS PG2L200H Build
@@ -8,9 +8,10 @@ description: 用Pango PDS 2025.2命令行构建PG2L200H工程、检查编译/综
 > 本文是操作经验，**不是签核**。路径如无特别说明均相对 `Pango_version_project/sgm_4_path_dsh/`；先用最新报告/日志核实再引用数字。所有 `skills/**/SKILL.md` 均为合法 UTF-8 无 BOM（PowerShell 默认控制台显示乱码只是编码显示问题）。
 > 深度背景：`hw/soc/sim/reports/M1_RAW_E2E_REPORT.md`（§6 skew 根因、§7 时钟树迭代）、`hw/soc/sim/reports/CLOCK_TREE_GUIDE.md`、`skills/soclink-mcp-verification/SKILL.md`。
 
-## 当前基线：v0.16-FULL（2026-12-25）——先看这里
-- **最新**：`report_timing_v0p16_full.rtr` = **All Constraints Met.**，0 violated paths；位流 `soc_top_v0p16_full.sbit`（SHA-256 `0C1FFDF39EFD78CC5F5B3EBD37593C6008F180177BCB44B654EAA5CDC19C8164`，PnR job `20261225-161243-f215`，1128.71s）；资源 CLMA 11,809/30,075（40%）、DRM 112/415、GPLL 4/10（余 6）、PPLL 2/10、HSSTLP 0/4；发布副本 `hw/soc/release/v0p16_full/`。包含 `soc_sgm_bridge.sv` boot-time auto-init 修复（此前 deadlock）。
-- 以下 v0.15-CLK4 是时钟树/时序历史基线，保留供对照；其位流不含 SGM auto-init 修复，不能作为当前全链路交付位流。
+## 当前基线：v0.17-BURST（2026-12-26）——先看这里
+- **最新**：`report_timing_v0p17_burst.rtr` = **All Constraints Met.**，0 violated paths；位流 `soc_top_v0p17_burst.sbit`（SHA-256 `49153686ae85883e58348dc0a96d6c295c6f07bb3035fdbc3493f5558aee1d0b`，PnR job `20261226-021256-518a`，1642.62s（与 full_rtl 并发跑；正常约 20–28min））；资源 CLMA 14,886/30,075（50%）、FF 48,509/240,600（21%）、LUT 45,419/120,300（38%）、DRM(grid) 118/415、GPLL 4/10（余 6）、PPLL 2/10、HSSTLP 0/4；Setup Slow worst +0.103 ns，Skew forward +0.232/+0.102、reverse +0.137/+0.723，全部 0 failing；发布副本 `hw/soc/release/v0p17_burst/`。
+- v0.17 包含：`soc_sgm_bridge` boot-time auto-init 修复 + `soc_rect_engine` LUT/source row 5×8-beat burst + `soc_sgm_in_dma` 8-beat burst + `soc_pseudo_writer` 4KB-safe 3-beat mask burst；未改 `axi_interconnect`。全链路 full_stub/full_rtl 均 0 incomplete frames；详见 `hw/soc/sim/reports/PERF_DDR_BANDWIDTH_DIAGNOSIS.md` §6 与 `M2_M3_FULL_CHAIN_REPORT.md`。
+- v0.16-FULL（`0C1FFDF3…`，2026-12-25）是上一版（仅 boot-init 修复，无 burst 优化），保留作历史；v0.15-CLK4 是时钟树历史基线，其位流不含 SGM auto-init 修复。
 
 ## 历史基线：v0.15-CLK4（2026-12-23）
 - **时序**：`hw/soc/build/soc_top/report_timing_v0p15_clk4.rtr` = **`Design Summary : All Constraints Met.`**，0 violated paths。

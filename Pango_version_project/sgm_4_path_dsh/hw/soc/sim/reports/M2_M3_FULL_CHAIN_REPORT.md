@@ -90,7 +90,8 @@ M2/M3 都观察到：当 `rect`/`SGM` 计算活跃、总线有大量读写时，
 - RAW/PSEUDO 的 golden 检查只使用完整帧，最终收敛帧要求完整（已满足）；
 - 因此当前 PASS 的准确含义是：**在完整显示帧上 rect/pseudo/SGM 数值与数据通路通过；显示 fetch 在计算负载下存在真实带宽/仲裁 underrun，待修**。
 - 可能修复方向（后续）：`soc_rect_engine` 的 LUT row 读取由 40×单 beat 改为 5×8-beat burst；`soc_sgm_in_dma` 由 ARLEN=0 单 beat 读优化为 burst；display fetch 提高优先级/加深行缓冲；评估 interconnect 仲裁与 SGM bridge AXI-Lite 流控。这个问题在 raw_axiram（无计算）中不存在。
-- **2026-12-25 已做 DDR/axi_ram 流量统计与根因排查**：新增 TB `DDRSTAT`/`DDR_STATS`（DDR slave + 8 个 master 的事务/字节/等待统计），诊断结果见 [PERF_DDR_BANDWIDTH_DIAGNOSIS.md](PERF_DDR_BANDWIDTH_DIAGNOSIS.md)。结论：**总字节带宽仅约 223 MB/s（约 5.6% 峰值），不是带宽不足；是 RTL 单 beat 事务（rect LUT 读等）+ 单事务串行 `axi_interconnect` 的仲裁/延迟瓶颈**。full_stub 160ms 诊断 job `20261225-213521-ea46`：AR=134,496 中 91,296（67.9%）为 len0；display `m_ar_stall[4]=1,597,480` cycles（8.0%）vs raw 基线 2.1%。下一步优先把 rect LUT 读取与 SGM input DMA 读取 burst 化。
+- **2026-12-25 已做 DDR/axi_ram 流量统计与根因排查**：新增 TB `DDRSTAT`/`DDR_STATS`（DDR slave + 8 个 master 的事务/字节/等待统计），诊断结果见 [PERF_DDR_BANDWIDTH_DIAGNOSIS.md](PERF_DDR_BANDWIDTH_DIAGNOSIS.md)。结论：**总字节带宽仅约 223 MB/s（约 5.6% 峰值），不是带宽不足；是 RTL 单 beat 事务（rect LUT 读等）+ 单事务串行 `axi_interconnect` 的仲裁/延迟瓶颈**。full_stub 160ms 诊断 job `20261225-213521-ea46`：AR=134,496 中 91,296（67.9%）为 len0；display `m_ar_stall[4]=1,597,480` cycles（8.0%）vs raw 基线 2.1%。
+- **2026-12-26 AXI 事务优化（未改 `axi_interconnect`）**：`soc_rect_engine` 的 LUT row/source row 读取改为 5×8-beat burst；`soc_sgm_in_dma` 改为每 256 px 左右各一次 8-beat burst；`soc_pseudo_writer` mask 行读取改为受 4 KB 边界保护的 3-beat burst（越界行回退单 beat）。4 KB 边界已离线核查 12,000 个 burst 地址范围，0 violation。160ms perf probe：AR 134,496→59,572、AR len0 91,296→48、display m_ar_stall 1,597,480→776,749 cycles、incomplete frames 8→0。**full_stub job `20261226-010651-d0c0` PASS（11/11），0 incomplete frames，wall 432.58s / sim 174.87ms**（优化前 624.9s / 258.13ms）。详细结果/表见 `PERF_DDR_BANDWIDTH_DIAGNOSIS.md` §6；`full_rtl` 与 PnR 复跑结果以对应 job 的最新结果为准。
 
 ## 6. 回归（RTL 修复后）
 
@@ -116,5 +117,6 @@ M2/M3 都观察到：当 `rect`/`SGM` 计算活跃、总线有大量读写时，
 - ✅ M2 `full_stub`：真实 rect + 真实 SGM 输入 DMA/bridge + 真实 pseudo writer + 帧管理/显示链路，在真实摄像对上通过；伪彩 golden pixel-exact。
 - ✅ M3 `full_rtl`：冻结 D64 真实 SGM RTL 在真实摄像对上通过；与独立 D64 参考模型 golden CRC 一致。
 - ⚠️ 待修：计算期间 display fetch underrun（影响显示帧完整性/实时性；不影响当前完整帧上的数值验证结论）。
-- ✅ PnR 签核已完成：v0.16-FULL（`report_timing_v0p16_full.rtr` All Constraints Met，新位流见 release）；旧 v0.15-CLK4 位流不含 auto-init 修复，不再作为当前交付基线。
+- ✅ AXI 事务优化（2026-12-26，不改 `axi_interconnect`）：rect LUT/source row 5×8-beat burst、SGM input DMA 8-beat burst、pseudo mask 4KB-safe 3-beat burst；full_stub job `20261226-010651-d0c0` PASS（0 incomplete，432.58s/174.87ms），full_rtl job `20261226-021256-b427` PASS（0 incomplete，866.2s/191.52ms，PSEUDO CRC `7844cafb`）。细节见 `PERF_DDR_BANDWIDTH_DIAGNOSIS.md` §6。
+- ✅ PnR 签核已完成：**v0.17-BURST**（`report_timing_v0p17_burst.rtr` All Constraints Met，0 violated；sbit SHA `49153686…1d0b`；release `hw/soc/release/v0p17_burst/`）；v0.16-FULL/v0.15-CLK4 为历史版本，旧 v0.15 位流不含 auto-init 修复，不再作为当前交付基线。
 - ⚠️ 待做：真实 DDR3 并发、pin 级 TMDS、真实相机 SCCB/电气、上板 QSPI/Flash 等仍需后续 P4 阶段；`unitreg` MCP 包装等自动化后续项。

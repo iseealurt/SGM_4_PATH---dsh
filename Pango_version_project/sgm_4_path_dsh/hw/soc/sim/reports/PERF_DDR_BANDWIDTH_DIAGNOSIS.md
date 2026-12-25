@@ -105,3 +105,53 @@ raw 基线总字节流量与 full 模式同一量级（约 240 MB/s），但读�
 - `perf_probe` 只跑 full_stub（SGM stub），SGM 阶段的 m1/m3 流量形状与 full_rtl 的真实 SGM 不同（真实 SGM 的 AXI-Lite 流不是 DDR 侧 m1/m3；但 m1 SGM input DMA 和 m2 rect 同样存在），结论针对 DDR 侧公共瓶颈；full_rtl 此前也观察到同一 underrun 现象。
 - 统计的读/写字节以 DDR slave 端口 32B beat 计；`wr_bytes` 用 WSTRB；`r_stall` 包含 display fetch F_PUSH 主动反压，不是纯 DDR 拥塞指标；真正反映仲裁等待的是 `m_ar_stall`/`m_aw_stall`。
 - 真实 DDR3 并发/刷新调度、pin 级 TMDS、上板未验证；本结论来自 Gate E `axi_ram` 延迟模型 + RTL 仿真。
+
+## 6. AXI 事务优化结果（2026-12-26，不改 `axi_interconnect`）
+
+按“只优化总线事务粒度、不改第三方互联 IP”的要求，完成三处 RTL 优化：
+
+1. **`soc_rect_engine.sv`**：AXI 读引擎支持可选 burst（`t_len`）。
+   - LUT row：每行每眼 40×单 beat 读 → **5 个 ARLEN=7 burst（8 beat / 256 B each）**；
+   - source row：同样 40×单 beat → **5 个 ARLEN=7 burst**（`srcbuf[0:7]` 缓存后逐 beat 转灰度）；
+   - rect 写仍保持单 beat（AWLEN=0，未改协议语义）。
+2. **`soc_sgm_in_dma.sv`**：每 32 px 的左右各一次单 beat 读 → **左右各一次 8-beat burst（ARLEN=7，256 B）**；先在 `lbuf/rbuf[0:7]` 缓冲，再顺序 push 256 个 {right,left} 像素。每对图 AR 从 19,200 降到 **2,400**。
+3. **`soc_pseudo_writer.sv`**：mask row 读从 6×单 beat/行 → **左/右各 3-beat burst（96 B）**；仅当 `(addr[11:0] + 96) <= 4096` 时用 burst，否则自动回退 3 次单 beat（`mask_burst_safe`），保证跨 4 KB 边界安全。实测本次 run 只剩 48 个单 beat AR（边界行回退），其余 944 个为 3-beat AR（ARLEN=2）。
+
+### 6.1 4 KB 边界核查
+
+- 所有新 burst 起始地址均为 32 B/256 B 对齐，长度固定 96 B 或 256 B；
+- rect LUT：2 基址 ×480 行 ×5 burst×256 B = 4,800 个 burst；rect RAW：4,800 个 burst；SGM input DMA：2 基址 ×1200 group×256 B = 2,400 个 burst；pseudo mask burst 用 `beat_addr_c[11:0] <= 4000` 显式门控（96 B）；其余危险位置走单 beat；
+- 离线程序检查所有 rect LUT/RAW 与 SGM input DMA burst 的 `(addr & 0xFFF)+len <= 4096`：**0 violations**；TB 后续实际 run 的 `aw_stall/ar_stall` 正常，无 AXI 协议错误。`axi_interconnect.v` 未做任何改动。
+
+### 6.2 优化前后（同一 perf_probe 160 ms 场景）
+
+| 指标 | 优化前 job `20261225-213521-ea46` | 三处优化后 job `20261226-000159-a876` |
+|---|---:|---:|
+| AR 事务 | 134,496 | **59,572** |
+| AR 中 len0（单 beat） | 91,296（67.9%） | **48** |
+| AR len7（8 beat） | 43,200 | 58,580 |
+| AR len2（3 beat，pseudo mask） | 0 | 944 |
+| rect m2 AR | 76,800 | 12,615（+pseudo 的 992） |
+| SGM input DMA m1 AR | 12,612 | 2,400 |
+| display m4 `m_ar_stall` | 1,597,480 cycles | **776,749 cycles** |
+| 160 ms 内不完整帧 | 8 / 9 frames | **0 / 9 frames** |
+| 平均总字节吞吐 | ≈223 MB/s | ≈231 MB/s（基本不变） |
+
+### 6.3 完整 full_stub 验收复跑
+
+- **job `20261226-010651-d0c0`：PASS（11/11 checks），0 incomplete frames**；
+- wall **432.58 s**（优化前 624.9 s），sim **174.87 ms**（优化前 258.13 ms）；
+- RECT CORR CRCs 仍为 `daa69f98/210d6a19/da9318ce/210d6a19`；PSEUDO CRC `d7e828e7`、valid 298595；pair 收敛/统计全部通过；
+- 运行总 AR=68,647，其中 `ar_len0=48`、`ar_len_other=944`（pseudo 3-beat），`ar_len7=67,655`?（以 result.json.perf.ddr.totals 为准）；
+- 说明优化后 rect done 提前（约 72.8ms vs 115.8ms），display fetch 不再出现 incomplete display frame。
+
+### 6.4 `full_rtl` 与 PnR 复跑结果（2026-12-26）
+
+- **`e2e_full_rtl_1pair` PASS（11/11 checks）**，job `20261226-021256-b427`：
+  - wall **866.2 s**（优化前 1062.4 s），sim **191.52 ms**（优化前 274.79 ms）；
+  - **incomplete_frame_count=0**（优化前 full_rtl 同样有 underrun 帧）；
+  - PSEUDO CRC `7844cafb`、valid 301626 == 独立 D64 参考模型 golden；RECT CORR CRCs 仍为 `daa69f98/210d6a19/da9318ce/210d6a19`；全部 stats/pair 检查 PASS；
+  - AR=73,157，`ar_len0=48`（仅 pseudo 边界行回退），display `m_ar_stall[4]=962,878` cycles。
+- **PDS PnR v0.17-BURST**：`pdsflow` job `20261226-021256-518a` **passed**，exit 0，wall 1642.62 s（与 full_rtl 并发跑，故时间偏长）；`report_timing_v0p17_burst.rtr` = **All Constraints Met.**，0 violated paths；Setup Slow worst +0.103 ns；Setup/Hold/Recovery/Removal/MPW/Skew slow+fast 全部 0 failing；资源 CLMA 14,886/30,075（50%）、FF 48,509/240,600（21%）、LUT 45,419/120,300（38%）、DRM(grid) 118/415、GPLL 4/10、PPLL 2/10、HSSTLP 0/4；
+- 新位流 SHA **`49153686ae85883e58348dc0a96d6c295c6f07bb3035fdbc3493f5558aee1d0b`**，已冻结 `hw/soc/release/v0p17_burst/`（含 report/README）并复制为 top-level `soc_top_v0p17_burst.sbit` / `report_timing_v0p17_burst.rtr`。
+- 因此：不改 `axi_interconnect` 的前提下，仅通过 AXI 事务 burst 化已把 full_stub/full_rtl 的 incomplete display frame 降为 0，并通过完整 PnR 签核；`axi_interconnect` 仍是单事务串行架构，未来若需进一步余量（更多并发/新主设备），可再评估升级/优先级。
