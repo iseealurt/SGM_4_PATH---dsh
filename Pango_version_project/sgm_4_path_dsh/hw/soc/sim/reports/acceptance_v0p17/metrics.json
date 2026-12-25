@@ -1,0 +1,260 @@
+{
+  "generated_by": "hw/soc/tools/make_acceptance_artifacts.py",
+  "full_rtl_job": "20261226-021256-b427",
+  "verdict": "PASS",
+  "status": "passed",
+  "checks": [
+    {
+      "id": "e2e_all_pairs_displayed",
+      "ok": true
+    },
+    {
+      "id": "e2e_pseudo_all_pairs_displayed",
+      "ok": true
+    },
+    {
+      "id": "hdmi_e2e_done",
+      "ok": true
+    },
+    {
+      "id": "hdmi_frame_shape",
+      "ok": true
+    },
+    {
+      "id": "hdmi_no_bad_frames",
+      "ok": true
+    },
+    {
+      "id": "hdmi_sequence_strict",
+      "ok": true
+    },
+    {
+      "id": "hdmi_regions_pixel_exact",
+      "ok": true
+    },
+    {
+      "id": "full_rect_corr_ok",
+      "ok": true
+    },
+    {
+      "id": "full_pseudo_golden_ok",
+      "ok": true
+    },
+    {
+      "id": "full_pseudo_pair_rule_ok",
+      "ok": true
+    },
+    {
+      "id": "full_sgm_stats_ok",
+      "ok": true
+    }
+  ],
+  "full": {
+    "incomplete_frame_count": 0,
+    "pseudo_checks": [
+      {
+        "capture_crc": "7844cafb",
+        "crc_golden_ok": true,
+        "pair": 0,
+        "expected_pseudo_crc": "7844cafb",
+        "frames_with_pair_p": 1,
+        "crc_frames_ok": true,
+        "crc_source": "scenario.verify.pseudo_crc32",
+        "ok": true
+      }
+    ],
+    "rect_checks": [
+      {
+        "pair": 0,
+        "ok": true,
+        "mismatched": [],
+        "got": {
+          "pair": 0,
+          "t_ps": 72767252000,
+          "gray_l_crc": "daa69f98",
+          "mask_l_crc": "210d6a19",
+          "gray_r_crc": "da9318ce",
+          "mask_r_crc": "210d6a19"
+        },
+        "expected": {
+          "gray_l_crc": "daa69f98",
+          "mask_l_crc": "210d6a19",
+          "gray_r_crc": "da9318ce",
+          "mask_r_crc": "210d6a19"
+        }
+      }
+    ],
+    "stats": {
+      "t_ps": 191519155000,
+      "sgm_ready": 1,
+      "lut_valid": 1,
+      "rect_done": 1,
+      "sgm_started": 1,
+      "sgm_done": 1,
+      "paired": 18,
+      "rej_window": 0,
+      "drop_busy": 15,
+      "drop_superseded": 0,
+      "aborts": 0,
+      "raw_starve": 5,
+      "bus_err": 0,
+      "err_flags": 8,
+      "br_err_flags": 0,
+      "rect_err": 0,
+      "sink_err": 0,
+      "in_dma_err": 0,
+      "disp_err": 0,
+      "bus_err_level": 0,
+      "sgm_err_level": 0,
+      "status_bits": 11111111111
+    }
+  },
+  "rect_identity": {
+    "valid_lut": "identity dx=dy=0",
+    "valid_pixels": 306081,
+    "invalid_pixels": 1119,
+    "gray_left": {
+      "crc32": "daa69f98",
+      "mean": 79.6275
+    },
+    "gray_right": {
+      "crc32": "da9318ce",
+      "mean": 73.598
+    }
+  },
+  "rect_calibrated_lut_preview": {
+    "left": {
+      "valid_pixels": 300841,
+      "invalid_pixels": 6359,
+      "gray_mean_valid": 79.7715,
+      "dx_int8_range": [
+        -57,
+        127
+      ],
+      "dy_int8_range": [
+        -127,
+        5
+      ]
+    },
+    "right": {
+      "valid_pixels": 303535,
+      "invalid_pixels": 3665,
+      "gray_mean_valid": 74.0283,
+      "dx_int8_range": [
+        -47,
+        103
+      ],
+      "dy_int8_range": [
+        -77,
+        27
+      ]
+    }
+  },
+  "sgm_pseudo": {
+    "rtl_crc32": "7844cafb",
+    "reference_crc32": "7844cafb",
+    "rtl_valid_pixels": 301626,
+    "reference_valid_pixels": 301626,
+    "mismatch_pixels": 0,
+    "max_abs_diff": 0,
+    "rgb888_crc32_rtl": "5fa56c2a",
+    "rgb888_crc32_reference": "5fa56c2a"
+  },
+  "reference_sgm_real_pair": {
+    "reserved_bits_47_42_nonzero": 0,
+    "valid_raw_count": 93869,
+    "valid_raw_pct": 30.5563,
+    "valid_filled_count": 307200,
+    "valid_filled_pct": 100.0,
+    "low_confidence_lt8_count": 209260,
+    "disp_int_min_max": [
+      0,
+      63
+    ],
+    "disp_int_mean": 32.0425,
+    "disp_int_zero_count": 8060,
+    "disp_sub_q12_4_min_max": [
+      0,
+      1008
+    ],
+    "disp_sub_mean_px": 32.0687,
+    "disp_final_q12_4_min_max": [
+      0,
+      1008
+    ],
+    "disp_final_mean_px": 32.9344,
+    "confidence_min_max": [
+      0,
+      78
+    ],
+    "confidence_mean": 6.4365
+  },
+  "reference_pseudo_expected": {
+    "pixels_rgb565_le": {
+      "len": 614400,
+      "sha256": "bd7f192cb261aef156331a221fe973a1007528281874331deb52737a1c94fb01",
+      "crc32": "7844cafb"
+    },
+    "pixels_rgb888_zero_ext": {
+      "len": 921600,
+      "sha256": "eac7097b73efa3a8c034c1e81ca0580df219cbad5951abb4b3a3de08ca2ec5a7",
+      "crc32": "5fa56c2a"
+    },
+    "valid_pixels": 301626,
+    "black_pixels": 5574
+  },
+  "matlab_d64_adirondack": {
+    "input_left": "Verification_model/img_d64_left_q.png",
+    "input_right": "Verification_model/img_d64_right_q.png",
+    "matlab_mat": "Verification_model/img_d64_reference.mat",
+    "matlab_exp_out": "Verification_model/img_d64_exp_out.hex",
+    "matlab_exp_out_sha256": "3af89ad2f3dd1b481e1e77203e3d1f1f92f4cc1b11cda799a845405b12a79b0e",
+    "matlab_color_png": "test_img/disparity/img_d64_matlab_disparity_color.png",
+    "disp_int_mean": 23.9184,
+    "disp_final_mean_px": 24.2372,
+    "disp_final_q12_4_range": [
+      0,
+      1008
+    ],
+    "valid_raw_count": 163149,
+    "valid_raw_pct": 53.1084,
+    "valid_filled_count": 307200,
+    "valid_filled_pct": 100.0,
+    "confidence_mean": 11.6719,
+    "confidence_max": 91
+  },
+  "matlab_real_pair_direct": {
+    "run": "MATLAB R2023a: sgm_img_flow(640,480,64,'real_pair') on identity-LUT rectified real_pair_left/right_gray_rect",
+    "matlab_exp_out_sha256": "64a8d17c6627d1e7331559e3a2512f08529566b289485c3ebcb06e34e613628f",
+    "python_golden_matches_matlab_exp_out_sha256": true,
+    "matlab_words_vs_python_golden_mismatch": 0,
+    "matlab_pseudo_vs_rtl_capture_mismatch": 0,
+    "matlab_pseudo_crc32": "7844cafb",
+    "valid_raw_count": 93869,
+    "valid_raw_pct": 30.5563,
+    "valid_filled_count": 307200,
+    "valid_filled_pct": 100.0,
+    "disp_int_mean_px": 32.0425,
+    "disp_final_mean_px": 32.9344,
+    "disp_final_q12_4_range": [
+      0,
+      1008
+    ],
+    "confidence_mean": 6.4365,
+    "confidence_max": 78,
+    "files": [
+      "matlab_real_pair/real_pair_matlab_disparity_color.png",
+      "matlab_real_pair/real_pair_matlab_disparity_vis.png",
+      "matlab_real_pair/real_pair_matlab_disparity_raw.png",
+      "matlab_real_pair/real_pair_backend_stats.txt"
+    ]
+  },
+  "source_files": {
+    "raw_left": "hw/soc/sim/link/assets/real_left_640x480.png",
+    "raw_right": "hw/soc/sim/link/assets/real_right_640x480.png",
+    "rect_gray_left": "hw/soc/sim/link/assets/real_pair_d64/real_pair_left_gray_rect.bin",
+    "rect_gray_right": "hw/soc/sim/link/assets/real_pair_d64/real_pair_right_gray_rect.bin",
+    "reference_words": "hw/soc/sim/link/assets/real_pair_d64/real_pair_d64_exp_out.hex",
+    "rtl_pseudo_capture": "hw/soc/sim/link/artifacts/jobs/20261226-021256-b427/cap_pseudo_0.hex"
+  }
+}

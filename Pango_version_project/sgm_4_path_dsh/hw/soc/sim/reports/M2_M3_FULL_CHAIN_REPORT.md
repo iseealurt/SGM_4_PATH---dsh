@@ -119,4 +119,5 @@ M2/M3 都观察到：当 `rect`/`SGM` 计算活跃、总线有大量读写时，
 - ⚠️ 待修：计算期间 display fetch underrun（影响显示帧完整性/实时性；不影响当前完整帧上的数值验证结论）。
 - ✅ AXI 事务优化（2026-12-26，不改 `axi_interconnect`）：rect LUT/source row 5×8-beat burst、SGM input DMA 8-beat burst、pseudo mask 4KB-safe 3-beat burst；full_stub job `20261226-010651-d0c0` PASS（0 incomplete，432.58s/174.87ms），full_rtl job `20261226-021256-b427` PASS（0 incomplete，866.2s/191.52ms，PSEUDO CRC `7844cafb`）。细节见 `PERF_DDR_BANDWIDTH_DIAGNOSIS.md` §6。
 - ✅ PnR 签核已完成：**v0.17-BURST**（`report_timing_v0p17_burst.rtr` All Constraints Met，0 violated；sbit SHA `49153686…1d0b`；release `hw/soc/release/v0p17_burst/`）；v0.16-FULL/v0.15-CLK4 为历史版本，旧 v0.15 位流不含 auto-init 修复，不再作为当前交付基线。
+- 📷 验收图册/报告：`hw/soc/sim/reports/acceptance_v0p17/ACCEPTANCE_REPORT.md`（及 `acceptance_report.html`、`figures/`、`metrics.json`）：原始真实像对 → RTL identity-LUT 校正阶段 → 真实 D64 SGM RTL HDMI PSEUDO 采集 vs MATLAB R2023a 真实像对直接运行输出（0/307,200 差异，CRC32 均 `7844cafb`）；另含标定 LUT 离线预览与 MATLAB D=64 Adirondack 存档参考。生成脚本 `hw/soc/tools/make_acceptance_artifacts.py`。
 - ⚠️ 待做：真实 DDR3 并发、pin 级 TMDS、真实相机 SCCB/电气、上板 QSPI/Flash 等仍需后续 P4 阶段；`unitreg` MCP 包装等自动化后续项。

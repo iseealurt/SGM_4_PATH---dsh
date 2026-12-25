@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SGM 全链路仿真验收报告 · v0.17-BURST</title>
+<style>
+  :root { --bg:#0b1220; --panel:#111c2e; --border:#263349; --text:#e6edf7; --muted:#94a3b8; --accent:#22d3ee; --green:#34d399; --amber:#fbbf24; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Microsoft YaHei","Segoe UI",Arial,sans-serif; line-height:1.65; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 24px 72px; }
+  header.hero { border-left: 8px solid var(--accent); padding: 8px 0 8px 24px; margin-bottom: 28px; }
+  h1 { margin:0 0 6px; font-size: 34px; letter-spacing:.3px; }
+  h2 { margin: 42px 0 14px; font-size: 24px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  h3 { margin: 26px 0 10px; font-size: 18px; }
+  .sub { color: var(--muted); font-size: 15px; }
+  .badges { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 4px; }
+  .badge { border:1px solid #1f6f5b; background:#0f2a25; color:var(--green); padding:6px 12px; border-radius:999px; font-weight:700; font-size:13px; }
+  .badge.blue { border-color:#155e75; background:#0d2633; color:var(--accent); }
+  .badge.amber { border-color:#78560f; background:#2a210f; color:var(--amber); }
+  figure { margin: 18px 0 24px; background: var(--panel); border:1px solid var(--border); border-radius: 12px; padding: 12px; }
+  figure img { width:100%; height:auto; display:block; border-radius:8px; }
+  figcaption { color:var(--muted); font-size:13px; padding:10px 4px 2px; }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:12px; margin:18px 0; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+  .card .k { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
+  .card .v { font-size:22px; font-weight:800; color:var(--green); margin-top:4px; }
+  .card .s { color:var(--muted); font-size:12px; margin-top:4px; }
+  table { width:100%; border-collapse: collapse; margin: 14px 0 22px; font-size:14px; background:var(--panel); border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  th, td { padding: 9px 12px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+  th { background:#162238; color:var(--muted); font-weight:700; }
+  tr:last-child td { border-bottom:none; }
+  .pass { color:var(--green); font-weight:700; }
+  code, pre { font-family: Consolas,"Cascadia Mono",monospace; font-size: 13px; }
+  code { background:#162238; padding:1px 5px; border-radius:4px; color:#a5f3fc; }
+  pre { background:#08101c; border:1px solid var(--border); border-radius:8px; padding:14px; overflow:auto; color:#cbd5e1; }
+  .note { border-left:4px solid var(--amber); background:#201b0f; padding:10px 14px; border-radius:6px; color:#fde68a; font-size:13px; margin:14px 0; }
+  .okbox { border-left:4px solid var(--green); background:#0e241f; padding:12px 16px; border-radius:6px; margin:16px 0; color:#d1fae5; }
+  ul { margin-top:6px; }
+  a { color: var(--accent); }
+  footer { margin-top:44px; color:var(--muted); font-size:12px; border-top:1px solid var(--border); padding-top:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <h1>SGM 全链路仿真验收报告 · v0.17-BURST</h1>
+  <div class="sub">640×480 real camera pair · full_rtl real D=64 SGM · job 20261226-021256-b427 · 2026-12-26</div>
+  <div class="badges">
+    <span class="badge">PASS · 11/11 checks</span>
+    <span class="badge">0 incomplete frames</span>
+    <span class="badge">PSEUDO 0 / 307,200 mismatch</span>
+    <span class="badge blue">CRC32 7844cafb == MATLAB</span>
+    <span class="badge blue">PDS PnR All Constraints Met</span>
+  </div>
+</header>
+
+<div class="okbox">
+  <b>结论：</b>真实双目像对经完整 <code>full_rtl</code> 链路（真实 D=64 SGM RTL + rect / pseudo writer / display / HDMI 采集）
+  通过全部 11 项检查；SGM 输出的 HDMI PSEUDO 采集与 <b>MATLAB R2023a 真实像对直接运行结果</b>按相同 JET32 语义逐像素比较：
+  <b>0 / 307,200 像素差异，RGB565 CRC32 均为 7844cafb</b>。
+</div>
+
+<figure>
+  <img src="figures/04_acceptance_board.png" alt="验收主图">
+  <figcaption>验收总览：① 原始图像输入 → ② RTL 极线/畸变校正阶段（identity LUT）→ ③ SGM RTL HDMI 采集 vs MATLAB/参考输出。</figcaption>
+</figure>
+
+<div class="cards">
+  <div class="card"><div class="k">full_rtl job</div><div class="v">PASS 11/11</div><div class="s">20261226-021256-b427 · 191.52 ms sim / 866.2 s wall</div></div>
+  <div class="card"><div class="k">PSEUDO RTL vs MATLAB</div><div class="v">0 mismatch</div><div class="s">307,200 px · max|diff| = 0 · CRC32 7844cafb</div></div>
+  <div class="card"><div class="k">MATLAB real-pair words</div><div class="v">SHA 64a8d17c…</div><div class="s">MATLAB R2023a ↔ Python golden：0 words diff</div></div>
+  <div class="card"><div class="k">位流</div><div class="v">v0.17-BURST</div><div class="s">SHA 49153686…1d0b · PnR 0 violated paths</div></div>
+</div>
+
+<h2>1. 验收对象与构建</h2>
+<table>
+  <tr><th>项目</th><th>值</th></tr>
+  <tr><td>设计版本</td><td><b>v0.17-BURST</b>（boot-auto-init 修复 + AXI 事务 burst 优化；未改 <code>axi_interconnect</code>）</td></tr>
+  <tr><td>位流</td><td><code>soc_top_v0p17_burst.sbit</code>，SHA-256 <code>49153686ae85883e58348dc0a96d6c295c6f07bb3035fdbc3493f5558aee1d0b</code></td></tr>
+  <tr><td>main 验收 job</td><td><b>20261226-021256-b427</b> · <code>e2e_full_rtl_1pair</code> · status=passed / verdict=PASS</td></tr>
+  <tr><td>仿真时间 / wall</td><td>191.519155 ms / 866.2 s（Verilator 5.020 / WSL Ubuntu，build <code>c2c8791d…</code>）</td></tr>
+  <tr><td>DUT 参数</td><td>640×480，D=64，P1=3，P2=24，INVALID=48，CONF_THRESH=8，BACKEND_CFG=3，FILL_MAX_DIST=0，SUB_FRAC_BITS=4</td></tr>
+  <tr><td>输入像对</td><td><code>real_left_640x480.png</code> / <code>real_right_640x480.png</code>（原型机 HDMI 拍摄照片裁剪，640×480 RGB）</td></tr>
+  <tr><td>存储模型</td><td>Gate E <code>axi_ram</code> + 真实 DDR3 采集的单 master 延迟 profile <code>lat_profile_v1</code>（不是实板 DDR3 并发/刷新模型）</td></tr>
+</table>
+
+<h3>通过项（11/11）</h3>
+<table>
+  <tr><th>检查 ID</th><th>结果</th></tr>
+  <tr><td><code>e2e_all_pairs_displayed</code></td><td class="pass">PASS</td></tr>
+  <tr><td><code>e2e_pseudo_all_pairs_displayed</code></td><td class="pass">PASS</td></tr>
+  <tr><td><code>hdmi_e2e_done</code></td><td class="pass">PASS</td></tr>
+  <tr><td><code>hdmi_frame_shape</code></td><td class="pass">PASS</td></tr>
+  <tr><td><code>hdmi_no_bad_frames</code></td><td class="pass">PASS</td></tr>
+  <tr><td><code>hdmi_sequence_strict</code></td><td class="pass">PASS</td></tr>
+  <tr><td><code>hdmi_regions_pixel_exact</code></td><td class="pass">PASS（2/2 region frames 与 RGB565 golden 逐像素一致）</td></tr>
+  <tr><td><code>full_rect_corr_ok</code></td><td class="pass">PASS（4 个 RECT CRC 全匹配）</td></tr>
+  <tr><td><code>full_pseudo_golden_ok</code></td><td class="pass">PASS（PSEUDO CRC 7844cafb）</td></tr>
+  <tr><td><code>full_pseudo_pair_rule_ok</code></td><td class="pass">PASS（converged=true，0 violations，末帧 complete disp=10 pair_l=0 pair_p=0）</td></tr>
+  <tr><td><code>full_sgm_stats_ok</code></td><td class="pass">PASS</td></tr>
+</table>
+<p>运行时状态：<code>sgm_ready=1</code>、<code>lut_valid=1</code>、<code>rect_done=1</code>、<code>sgm_started=1</code>、<code>sgm_done=1</code>、<code>paired=18</code>、<code>aborts=0</code>、<code>bus_err=0</code>、<code>br_err_flags=0</code>、<code>rect_err=0</code>、<code>sink_err=0</code>、<code>in_dma_err=0</code>、<code>disp_err=0</code>。
+<code>err_flags=0x0008</code> 仅为 <code>ERR_RAW_STARVE</code>（计算占用期间 RAW 帧槽竞争计数），不是 display fetch error；11 帧中 <b>incomplete_frame_count=0</b>。</p>
+
+<h2>2. 原始图像输入</h2>
+<figure>
+  <img src="figures/01_input_pair.png" alt="原始输入像对">
+  <figcaption>原始左/右相机输入（640×480 RGB）；经真实 DVP capture / cam DMA / RAW slot；HDMI RAW 区域采集与 golden 逐像素一致。</figcaption>
+</figure>
+<div class="note">输入来自原型机 HDMI 屏摄照片（2 px 内缩 + Lanczos 到 640×480），含摩尔纹/噪声，仅作为功能验收输入，不作为图像质量计量基准。</div>
+
+<h2>3. 极线 / 畸变校正阶段</h2>
+<h3>3.1 本次 full_rtl RTL 校正输出（identity LUT）</h3>
+<figure>
+  <img src="figures/02_rect_identity_pair.png" alt="RTL identity-LUT 校正输出">
+  <figcaption>RTL rect_engine 的 CORR_L / CORR_R 灰度输出（由 golden 渲染；RTL 实际写回 CRC 与 golden 匹配）。</figcaption>
+</figure>
+<ul>
+  <li>本次验收 run 使用 identity LUT（dx=dy=0）；有效区 639×479（306,081 / 307,200），最后一行/列置黑。</li>
+  <li>RECT CRC32：<code>gray_l=daa69f98</code>、<code>mask_l=210d6a19</code>、<code>gray_r=da9318ce</code>、<code>mask_r=210d6a19</code>，全部匹配 golden。</li>
+  <li>gray 均值：左 79.63，右 73.60（0..255）。</li>
+</ul>
+<div class="note">本阶段证明 rect 通路、LUT 读取、bilinear 双 tap 边界、CORR 写回/mask 生成被 RTL 正确执行；identity LUT 不实现实质几何形变。</div>
+
+<h3>3.2 使用项目标定 LUT 的离线预览（不是本次 RTL 仿真结果）</h3>
+<figure>
+  <img src="figures/02b_rect_calibrated_preview.png" alt="标定 LUT 离线预览">
+  <figcaption>使用 rectification_lut_left/right.raw（Q4.3 dx,dy；已与 rectification_lut.mat 逐字节核对 614,400/614,400）生成的离线预览。</figcaption>
+</figure>
+<p>左目有效 300,841 / 307,200；右目有效 303,535 / 307,200。本图仅展示项目复合畸变+极线校正 LUT 的效果，不替代 full_rtl 的 identity-LUT 验收结果。</p>
+
+<h2>4. SGM 输出与 MATLAB 输出对比</h2>
+<h3>4.1 MATLAB R2023a 真实像对直接运行（D=64）</h3>
+<p>本次在同一真实像对（identity-LUT 校正后的 real_pair_left/right_gray_rect）上直接执行 MATLAB R2023a：
+<code>sgm_img_flow(640,480,64,'real_pair')</code>（临时目录运行，不污染仓库）。</p>
+<table>
+  <tr><th>MATLAB 真实像对运行指标</th><th>值</th></tr>
+  <tr><td><code>disp_int</code> 均值 / 范围</td><td><b>32.0425 px</b> / 0..63</td></tr>
+  <tr><td><code>disp_final</code>（Q12.4）均值 / 范围</td><td><b>32.9344 px</b> / 0..1008（0..63 px）</td></tr>
+  <tr><td><code>valid_raw</code></td><td><b>93,869 / 307,200（30.5563%）</b></td></tr>
+  <tr><td><code>valid_filled</code></td><td><b>307,200 / 307,200（100%）</b></td></tr>
+  <tr><td><code>confidence</code> 均值 / 最大</td><td>6.4365 / 78</td></tr>
+  <tr><td>输出 result words</td><td><code>real_pair_exp_out.hex</code>，SHA-256 <code>64a8d17c6627d1e7331559e3a2512f08529566b289485c3ebcb06e34e613628f</code></td></tr>
+  <tr><td>与已提交 Python golden 比较</td><td><b>SHA-256 完全相同，307,200 words 0 差异</b></td></tr>
+</table>
+<figure>
+  <img src="figures/06_matlab_real_pair_disparity.png" alt="MATLAB 真实像对直接输出">
+  <figcaption>MATLAB R2023a 直接输出的 disp_int 0..63 jet 伪彩 / 灰度图；文件保存在 matlab_real_pair/。</figcaption>
+</figure>
+
+<h3>4.2 RTL HDMI 采集 PSEUDO vs MATLAB 参考 PSEUDO</h3>
+<figure>
+  <img src="figures/03_sgm_vs_matlab_pseudo.png" alt="SGM RTL vs MATLAB 参考 PSEUDO">
+  <figcaption>左：full_rtl job 20261226-021256-b427 的 cap_pseudo_0.hex（HDMI PSEUDO 区域实际采集 RGB565）；中：MATLAB R2023a 真实像对 64-bit words 经 soc_pseudo_writer JET32/mask/fill 语义映射；右：像素差全黑。</figcaption>
+</figure>
+<table>
+  <tr><th>指标</th><th>RTL 采集</th><th>MATLAB 参考（同 JET32 语义）</th></tr>
+  <tr><td>RGB565 像素 CRC32</td><td><b>7844cafb</b></td><td><b>7844cafb</b></td></tr>
+  <tr><td>valid（非黑）像素</td><td>301,626 / 307,200</td><td>301,626 / 307,200</td></tr>
+  <tr><td>黑像素</td><td>5,574</td><td>5,574</td></tr>
+  <tr><td>逐像素差异</td><td colspan="2"><b>0 / 307,200</b></td></tr>
+  <tr><td>最大绝对差（RGB565）</td><td colspan="2"><b>0</b></td></tr>
+</table>
+<p><code>result.json.full.pseudo_checks</code>：<code>capture_crc=7844cafb</code>、<code>expected_pseudo_crc=7844cafb</code>、<code>crc_golden_ok=true</code>。
+MATLAB 的 0..63 jet 彩图与 RTL JET32（0..31 饱和）外观不同；公平比较使用相同 JET32 语义映射。RTL 侧只采样到 HDMI PSEUDO 像素；原始 64-bit result words 一致性由 MATLAB ↔ Python golden 逐位一致保证。</p>
+
+<h3>4.3 已归档 MATLAB D=64 Adirondack 参考（独立第二参考）</h3>
+<figure>
+  <img src="figures/05_matlab_d64_reference.png" alt="MATLAB D=64 Adirondack 参考">
+  <figcaption>Verification_model 中已保存的 MATLAB R2023a D=64 Adirondack 参考：输入灰度像对 + MATLAB disparity 彩图。</figcaption>
+</figure>
+<p>统计：<code>disp_int</code> 均值 23.92 px、<code>disp_final</code> 均值 24.24 px、<code>valid_raw</code> 163,149 / 307,200（53.11%）、<code>valid_filled</code> 100%。
+该参考用于证明 Python 参考模型与 MATLAB 的 D=64 SGM+backend 逐位一致；真实像对以 4.1/4.2 的直接 MATLAB 运行结果为准。</p>
+
+<h2>5. 验收边界（如实说明）</h2>
+<ul>
+  <li>真实像对来自原型机 HDMI 屏摄照片，存在摩尔纹/噪声/未标定几何；full_rtl 使用 identity LUT，第 3.1 节证明 rect 通路/CRC，而非标定后极线误差指标。第 3.2 节标定 LUT 预览为离线展示，不是 RTL 仿真。</li>
+  <li>存储侧是 Gate E <code>axi_ram</code> + <code>lat_profile_v1</code> 延迟模型，不是真实 DDR3 并发/刷新/板级信号完整性；真实 DDR3 并发、pin 级 TMDS、真实相机 SCCB/电气、上板 QSPI/Flash 仍未在本报告验证。</li>
+  <li><code>soc_pseudo_writer</code> 的 JET32 只接收 32 级（d≥31 饱和），与 MATLAB 0..63 全彩 jet 图外观不同；比较采用相同 JET32 语义 + 逐像素结果。</li>
+  <li>完整签核见位流 <b>v0.17-BURST</b>：PDS PnR All Constraints Met，0 violated；Setup Slow worst +0.103 ns；CLMA 50%、FF 21%、LUT 38%。本报告的 MATLAB 真实像对运行不改变已签核 RTL/位流。</li>
+</ul>
+
+<h2>6. 证据文件与复现</h2>
+<ul>
+  <li><a href="metrics.json">metrics.json</a>：所有图片/CRC/统计的可机读版本。</li>
+  <li><a href="ACCEPTANCE_REPORT.md">ACCEPTANCE_REPORT.md</a>：Markdown 版验收报告。</li>
+  <li><code>figures/</code>：7 张合成证据图；<code>images/</code>：640×480 原始/分解 PNG；<code>matlab_real_pair/</code>：MATLAB R2023a 真实像对直接输出（color/vis/raw PNG + backend stats）。</li>
+  <li>生成脚本：<code>hw/soc/tools/make_acceptance_artifacts.py</code>（只读已有证据，不修改 RTL/仿真）。</li>
+</ul>
+<pre># full_rtl 验收
+link_run(scenario="e2e_full_rtl_1pair")
+
+# 重新生成验收图片/指标
+python hw/soc/tools/make_acceptance_artifacts.py \
+  --job-dir hw/soc/sim/link/artifacts/jobs/20261226-021256-b427 \
+  --out-dir hw/soc/sim/reports/acceptance_v0p17
+
+# MATLAB R2023a 真实像对直接运行（临时目录，输入 = identity-LUT 校正灰度 PNG）
+cd('.../Verification_model'); sgm_img_flow(640,480,64,'real_pair');</pre>
+
+<footer>
+SGM 全链路验收报告 · v0.17-BURST · job 20261226-021256-b427 · 生成于 2026-12-26 · 设计/报告以仓库当前文件为准。
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+dataset=real_pair
+size=640x480 pixels=307200 disparity_levels=64
+config=CONF_THRESH=8 BACKEND_CFG=4'b0011 (SUBPIX=1 HOLE_FILL=1 MEDIAN=0 FILL_MODE=0) FILL_MAX_DIST=0 SUB_FRAC_BITS=4 FILL_PASSES=2
+disp_int: min=0 max=63 mean=32.0425 nonzero=299140
+disp_int_hist: d0=8060 d1=4512 d2=4219 d3=4205 d4=4090 d5=3698 d6=3785 d7=3633 d8=3269 d9=3309 d10=3518 d11=3464 d12=3560 d13=3545 d14=3261 d15=3218 d16=3088 d17=2889 d18=3050 d19=3069 d20=2979 d21=2881 d22=3234 d23=3374 d24=3755 d25=3967 d26=4288 d27=5459 d28=6909 d29=9056 d30=14048 d31=12954 d32=9456 d33=7884 d34=8531 d35=7723 d36=6610 d37=5679 d38=4893 d39=5096 d40=5178 d41=5093 d42=5068 d43=5216 d44=4622 d45=4470 d46=4476 d47=4408 d48=4110 d49=4118 d50=3738 d51=3737 d52=3909 d53=3795 d54=3680 d55=3992 d56=3438 d57=3614 d58=4198 d59=4352 d60=4781 d61=5127 d62=4358 d63=3504
+confidence: min=0 max=78 mean=6.4365
+low_confidence (<8): count=209260 ratio=68.1185%
+valid_raw: count=93869 ratio=30.5563%
+valid_filled: count=307200 ratio=100.0000%
+filled_pixels (raw invalid -> filled valid): count=213331 ratio=69.4437%
+valid_after_3x3_passes: count=285512 ratio=92.9401%
+filled_by_3x3_passes: count=191643 ratio=62.3838%
+residual_invalid_after_3x3_passes: count=21688 ratio=7.0599%
+filled_by_row_fallback: count=21688 ratio=7.0599%
+unfilled_invalid (valid_filled=0): count=0 ratio=0.0000%
+disp_sub (Q12.4): min=0 max=1008 mean_int=513.0995 mean_px=32.0687
+disp_final (Q12.4): min=0 max=1008 mean_int=526.9504 mean_px=32.9344
+filled_pixels disp_final mean_px=32.3674
