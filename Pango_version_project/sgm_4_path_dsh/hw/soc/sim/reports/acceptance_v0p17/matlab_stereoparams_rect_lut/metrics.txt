@@ -1,0 +1,43 @@
+MATLAB R2023a stereoParams-derived LUT regeneration and verification (2026-12-26)
+================================================================================
+Calibration quality (stereo_calibration_results.mat / stereoParams):
+  Camera1 MeanReprojectionError = 0.1034 px; Camera2 = 0.1022 px (11 patterns)
+  Exact R1/R2 used by MATLAB rectifyStereoImages (OutputView='full'):
+    R1 = [0.99970235 0.00316474 -0.02419096; -0.00322008 0.99999229 -0.00224900; 0.02418366 0.00232623 0.99970483]
+    R2 = [0.99999160 -0.00123444 -0.00390920; 0.00124338 0.99999662 0.00228536; 0.00390636 -0.00229020 0.99998975]
+    Krect (full) = fx=fy=608.778526, cx=351.672806, cy=235.808982 (both eyes)
+  NOTE: calibration_params R1_rect/R2_rect were identical (not per-eye R1/R2 from stereoParams):
+    old R1_rect=R2_rect=[0.99990084 0.00097686 -0.01404831; -0.00100896 0.99999690 -0.00227829; 0.01404604 0.00229224 0.99989872]
+    That explains the old raw LUT residual vertical misalignment (~-2 px).
+
+New LUT: hw/soc/sim/link/assets/calib_lut/stereoParams_rectification_lut_{left,right}.raw
+  MATLAB script: hw/soc/tools/gen_stereoparams_rect_lut.m
+  Crop ox=28, oy=8 from MATLAB full rectified view (691x513) -> 640x480; Q4.3 int8 [dx,dy].
+  crop validity: left valid 301,868; right valid 301,614; common 297,980.
+  best global alignment of new rect pair: dx=15, dy=0, MAD=16.57 (old raw LUT: dy=-2).
+  Q4.3 saturation at borders: left dx=+127 count 222; right dx=-128 count 91 (edges only).
+
+MATLAB SGM reference on exact RTL-model rectified gray pair (D=64, P1=3, P2=24, INVALID=48, conf=8, backend_cfg=3):
+  variant (mask invalid cost=48)   valid_raw  lowconf   conf   disp mean/std   grad_x
+  old raw LUT (unmasked)           29.20%     69.54%    6.18   32.77 / 17.86   6.431
+  new stereoParams LUT base        31.20%     67.52%    6.49   27.67 / 17.41   5.017
+  new + cost48_both                30.97%     67.96%    6.41   27.78 / 17.30   5.007
+  new + cost48_left                30.97%     67.80%    6.45   27.75 / 17.35   4.995
+  new + cost48_right               31.19%     67.68%    6.45   27.71 / 17.35   5.030
+  MATLAB rectifyStereoImages(stereoParams,'valid') 620x469: valid_raw 32.1%, lowconf 66.5%, conf 6.63, disp mean 27.72, grad_x 4.88
+  clean Adirondack control: valid_raw 53.11%, lowconf 45.35%, conf 11.67, disp mean 23.92, grad_x 0.99
+
+Conclusions:
+  1. Calibration params are NOT bad (reprojection ~0.10 px; MATLAB stereoParams rectification gives dy=0).
+  2. The old precomputed raw LUT used wrong (identical) R1_rect/R2_rect instead of per-eye stereoParams R1/R2;
+     regenerating from stereoParams fixes vertical alignment (dy -2 -> 0) and improves every metric.
+  3. Invalid pure-black pixel masking (existing control logic) gives only a small further gain
+     (grad_x 5.017 -> 4.995; valid_raw 31.20% -> 30.97%), not the main cause.
+  4. Remaining noise (grad_x ~5 vs clean 0.99) is scene texture/occlusion + fixed D64/P1/P2/conf/backend
+     limitations, not calibration failure; the real_pair scene is much harder than Adirondack.
+
+Final MATLAB words for new LUT rect pair:
+  real_calib2_exp_out.hex SHA256 b146a373f9313f77b5eb0ad6e7ba0bd4af32b1608b67bf2b93420e3471fa18fc
+  disp_int mean 27.6716 px; valid_raw 95,848 (31.2005%); valid_filled 307,200 (100%)
+  PSEUDO expected CRC32 4274dcdd; valid 293,094
+RECT golden CRCs (new LUT): gray_l 4ce30663, mask_l 630e565d, gray_r b937d512, mask_r f5ded48a

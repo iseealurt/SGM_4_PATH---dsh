@@ -110,6 +110,43 @@
 
 按建议在 MATLAB 中对 calibrated-LUT 校正后的 gray 对做掩码实验（`matlab_mask_test/metrics.txt`）：把左/右 valid mask 之外的像素（或仅左/仅右）匹配代价设为 `INVALID=48` 或 `65535`，或把聚合代价覆盖为最大值，结果 `grad_x` 仍为 6.429–6.446（base 6.431），valid_raw 还从 29.20% 略降到 28.62–28.94%；把输入裁到 100% valid 的 580×440 区域仍 `grad_x=6.308`。**因此无效纯黑像素不是污染原因**；问题仍在 raw LUT 的约 -2 px 垂直残差（相对 `rectifyStereoImages(stereoParams)` 的 dy=0、grad_x=4.88），下一步应按 `stereoParams`/calibration params 重新生成 LUT。
 
+### A.4 按 MATLAB `stereoParams` 重新生成 LUT 并重跑（2026-12-26，最终版）
+
+**根因确认**：旧 `rectification_lut_left/right.raw` 使用的 `R1_rect = R2_rect` 是同一矩阵（来自 `calibration_params` 文本）；而 MATLAB `rectifyStereoImages(stereoParams)` 实际使用**逐目不同的 R1/R2**：
+
+- `R1 = [0.99970235 0.00316474 -0.02419096; -0.00322008 0.99999229 -0.00224900; 0.02418366 0.00232623 0.99970483]`
+- `R2 = [0.99999160 -0.00123444 -0.00390920; 0.00124338 0.99999662 0.00228536; 0.00390636 -0.00229020 0.99998975]`
+- `Krect (full) = fx=fy=608.778526, cx=351.672806, cy=235.808982`
+
+标定质量本身没问题：`stereoParams` 两目 `MeanReprojectionError = 0.1034 / 0.1022 px`（11 个图案）。
+
+**新 LUT**（`hw/soc/tools/gen_stereoparams_rect_lut.m` 用 MATLAB 生成）：
+
+- 取 MATLAB `rectifyStereoImages(stereoParams,'OutputView','full')` 的 691×513 full 视图，crop `ox=28, oy=8` 成 640×480；逐目用真实 `R1/R2`、`cam1/cam2`、畸变系数反算映射，量化为 Q4.3 int8 `[dx,dy]`；
+- 文件：`assets/calib_lut/stereoParams_rectification_lut_{left,right}.raw`；CRC32 `80f7343d / 389c9427`；约 222/91 个边缘像素在 ±16 px 范围饱和（只影响边界）；`preload` hex/SV 已同步更新；
+- 新 LUT 校正后左右图最佳全局对齐：**dy=0**（旧 LUT 为 -2）、dx=15、MAD 16.57；valid 左 301,868 / 右 301,614（common 297,980）。
+
+**MATLAB 掩码控制逻辑下确认**（D=64/P1=3/P2=24/INVALID=48/conf=8/backend_cfg=3；`matlab_stereoparams_rect_lut/metrics.txt`）：
+
+| 变体 | valid_raw | lowconf | conf | disp 均值/std | grad_x |
+|---|---:|---:|---:|---:|---:|
+| 旧 raw LUT（未掩码） | 29.20% | 69.54% | 6.18 | 32.77 / 17.86 | 6.431 |
+| 新 stereoParams LUT base | 31.20% | 67.52% | 6.49 | 27.67 / 17.41 | 5.017 |
+| 新 LUT + invalid mask cost48_both | 30.97% | 67.96% | 6.41 | 27.78 / 17.30 | 5.007 |
+| 新 LUT + invalid mask cost48_left | 30.97% | 67.80% | 6.45 | 27.75 / 17.35 | 4.995 |
+| 新 LUT + invalid mask cost48_right | 31.19% | 67.68% | 6.45 | 27.71 / 17.35 | 5.030 |
+| 对照 MATLAB `rectifyStereoImages(stereoParams,'valid')` 620×469 | 32.1% | 66.5% | 6.63 | 27.72 / — | 4.88 |
+
+结论：**标定参数没有问题；主因是旧 LUT 用了错误的（相同的）R1/R2**。新 LUT 使 dy=-2→0，valid_raw 29.20→31.20%、lowconf 69.54→67.52%、grad_x 6.431→5.017；在原掩码控制逻辑下 `cost48_left` 小幅改善到 4.995（掩码是次要项）。剩余 grad_x ~5（对照 Adirondack 0.99）来自真实场景纹理/遮挡 + 固定 D64/P1/P2/conf/backend 限制，不是标定失败。
+
+**新 LUT 接入 RTL 重跑（`full_rtl_calib` 更新版）**：
+
+- job **`20261226-182049-5d29`：PASS 11/11 checks，0 incomplete frames**，sim 191.519155 ms / wall 736.75 s；
+- RECT CRC32（RTL 实测，新 golden 完全匹配）：`gray_l=4ce30663`、`mask_l=630e565d`、`gray_r=b937d512`、`mask_r=f5ded48a`；
+- MATLAB R2023a 对新 LUT 校正 gray 对（`real_calib2`）：disp_int mean 27.67 px、valid_raw 95,848（31.20%）、valid_filled 307,200；words SHA-256 `b146a373…`；
+- RTL HDMI 采集 PSEUDO vs MATLAB 参考（同 JET32）：**CRC32 均 `4274dcdd`，valid 293,094，0 / 307,200 差异，max|diff|=0**；
+- 图：`figures/18_stereoparams_lut_validation.png`（旧 vs 新 vs 掩码 vs MATLAB 对照）、`figures/19_stereoparams_lut_rtl_board.png`（新 LUT RTL 验收板）；MATLAB 数据：`matlab_stereoparams_rect_lut/`。
+
 ### 3.1 真实像对的极线/畸变校正阶段
 
 - 本次 full_rtl run 使用 **identity LUT**（`dx=dy=0`）；RTL rect 输出 CRC 与 golden 匹配，有效区 639×479（306,081/307,200），最后一行/列按 dual-tap 规则置黑；**该配置不实现实质几何形变**。

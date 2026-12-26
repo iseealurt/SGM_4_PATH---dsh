@@ -159,6 +159,27 @@ job <code>20261226-154137-de56</code> <b>PASS 11/11，0 incomplete frames</b>，
 <div class="note">功能上 11/11 已通过；但 raw LUT 校正后仍有约 -2 px 垂直残差（grad_x 6.31；MATLAB 直接用 stereoParams 的 rectifyStereoImages 为 dy=0、grad_x 4.88），视觉上仍偏噪。若需干净视觉质量，应按 stereoParams/calibration params 重新生成一版与 rectifyStereoImages 一致的 LUT 后再接入。</div>
 <div class="note"><b>MATLAB 掩码实验（已试）：</b>把 valid mask 之外的无效像素（左右/仅左/仅右）匹配代价设为 INVALID=48 或 65535，或把聚合代价覆盖为最大值，grad_x 仍为 6.429–6.446（base 6.431），valid_raw 还从 29.20% 略降到 28.62–28.94%；裁到 100% valid 的 580×440 区域仍 grad_x=6.308。<b>因此无效纯黑像素不是污染原因</b>；问题仍在 raw LUT 的约 -2 px 垂直残差，需按 stereoParams/calibration params 重新生成 LUT。见 <code>matlab_mask_test/metrics.txt</code>。</div>
 
+<h3>按 MATLAB stereoParams 重新生成 LUT 并重跑（最终版，2026-12-26）</h3>
+<div class="okbox"><b>根因：</b>旧 raw LUT 使用的 <code>R1_rect = R2_rect</code> 是同一矩阵；MATLAB <code>rectifyStereoImages(stereoParams)</code> 实际使用<b>逐目不同的 R1/R2</b>（R1 含 0.0242 z 旋转，R2 约 0.0039 z 旋转）。<br>
+新 LUT 由 <code>hw/soc/tools/gen_stereoparams_rect_lut.m</code> 用真实 <code>R1/R2 + cam1/cam2 + 畸变系数</code> 对 full view 的 640×480 crop（ox=28,oy=8）生成：CRC <code>80f7343d / 389c9427</code>；新校正图全局 <b>dy=0</b>（旧 LUT 为 -2）。</div>
+<figure>
+  <img src="figures/18_stereoparams_lut_validation.png" alt="stereoParams 新旧 LUT 与掩码对照">
+  <figcaption>旧 raw LUT vs 新 stereoParams LUT vs 原无效像素掩码控制逻辑 vs MATLAB rectifyStereoImages(stereoParams)。标定重投影误差 0.103/0.102 px，参数正常；掩码仅小幅改善（5.017→4.995），主因是旧 LUT 的 R1/R2 错误。</figcaption>
+</figure>
+<table>
+  <tr><th>MATLAB 变体</th><th>valid_raw</th><th>lowconf</th><th>conf</th><th>disp mean/std</th><th>grad_x</th></tr>
+  <tr><td>旧 raw LUT（未掩码）</td><td>29.20%</td><td>69.54%</td><td>6.18</td><td>32.77 / 17.86</td><td>6.431</td></tr>
+  <tr><td><b>新 stereoParams LUT base</b></td><td><b>31.20%</b></td><td><b>67.52%</b></td><td><b>6.49</b></td><td>27.67 / 17.41</td><td><b>5.017</b></td></tr>
+  <tr><td>新 LUT + invalid mask cost48_left</td><td>30.97%</td><td>67.80%</td><td>6.45</td><td>27.75 / 17.35</td><td>4.995</td></tr>
+  <tr><td>MATLAB rectifyStereoImages(stereoParams,'valid') 620×469</td><td>32.1%</td><td>66.5%</td><td>6.63</td><td>27.72 / —</td><td>4.88</td></tr>
+</table>
+<div class="okbox"><b>新 LUT 接入 RTL 重跑：</b>job <code>20261226-182049-5d29</code> <b>PASS 11/11，0 incomplete frames</b>，sim 191.519 ms / wall 736.75 s；RECT CRC <code>4ce30663 / 630e565d / b937d512 / f5ded48a</code>；MATLAB <code>real_calib2</code> words SHA <code>b146a373…</code>，valid_raw 95,848（31.20%）；RTL HDMI PSEUDO vs MATLAB 参考 CRC 均 <b>4274dcdd</b>、valid 293,094、<b>0/307,200 差异</b>。</div>
+<figure>
+  <img src="figures/19_stereoparams_lut_rtl_board.png" alt="新 stereoParams LUT RTL 仿真验收板">
+  <figcaption>新 stereoParams LUT 接入 full_rtl_calib：原始 real_pair → 新 LUT 校正 CORR → SGM RTL HDMI PSEUDO vs MATLAB 参考 PSEUDO（0/307,200 差异）。</figcaption>
+</figure>
+<div class="note">新 LUT 验证数据见 <code>matlab_stereoparams_rect_lut/metrics.txt</code>；剩余 grad_x ~5（对照 Adirondack 0.99）来自真实场景纹理/遮挡与固定 D64/P1/P2/conf/backend 参数，不是标定失败。</div>
+
 <h2>3. 附录 B：MATLAB D=64 Adirondack 原始存档参考</h2>
 <figure>
   <img src="figures/05_matlab_d64_reference.png" alt="MATLAB D=64 Adirondack 存档参考">
