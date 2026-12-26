@@ -249,6 +249,90 @@
       "matlab_real_pair/real_pair_backend_stats.txt"
     ]
   },
+  "clean_d64_visual_acceptance": {
+    "full_rtl_job": "20261226-074319-a73b",
+    "verdict": "PASS",
+    "status": "passed",
+    "checks": [
+      {
+        "id": "e2e_all_pairs_displayed",
+        "ok": true
+      },
+      {
+        "id": "e2e_pseudo_all_pairs_displayed",
+        "ok": true
+      },
+      {
+        "id": "hdmi_e2e_done",
+        "ok": true
+      },
+      {
+        "id": "hdmi_frame_shape",
+        "ok": true
+      },
+      {
+        "id": "hdmi_no_bad_frames",
+        "ok": true
+      },
+      {
+        "id": "hdmi_sequence_strict",
+        "ok": true
+      },
+      {
+        "id": "hdmi_regions_pixel_exact",
+        "ok": true
+      },
+      {
+        "id": "full_rect_corr_ok",
+        "ok": true
+      },
+      {
+        "id": "full_pseudo_golden_ok",
+        "ok": true
+      },
+      {
+        "id": "full_pseudo_pair_rule_ok",
+        "ok": true
+      },
+      {
+        "id": "full_sgm_stats_ok",
+        "ok": true
+      }
+    ],
+    "incomplete_frame_count": 0,
+    "rect_gray_crc32": {
+      "left": "ee85b438",
+      "right": "deba3dc5"
+    },
+    "rect_mask_crc32": {
+      "left": "210d6a19",
+      "right": "210d6a19"
+    },
+    "pseudo": {
+      "rtl_crc32": "a0697762",
+      "reference_crc32": "a0697762",
+      "rtl_valid_pixels": 300160,
+      "reference_valid_pixels": 300160,
+      "mismatch_pixels": 0,
+      "max_abs_diff": 0
+    },
+    "matlab_clean": {
+      "run": "MATLAB R2023a sgm_img_flow(640,480,64,'clean_d64') on exact RGB565→gray8 rectified inputs",
+      "exp_out_sha256": "cfe28c12ea00c54c03f5cf577bce4f34a7f0a4b47fd1b9d2a6446415089cfa28",
+      "disp_int_mean_px": 24.3652,
+      "disp_final_mean_px": 24.7315,
+      "disp_final_q12_4_range": [
+        0,
+        1008
+      ],
+      "valid_raw_count": 123173,
+      "valid_raw_pct": 40.0954,
+      "valid_filled_count": 307200,
+      "valid_filled_pct": 100.0,
+      "confidence_mean": 9.2414,
+      "confidence_max": 99
+    }
+  },
   "source_files": {
     "raw_left": "hw/soc/sim/link/assets/real_left_640x480.png",
     "raw_right": "hw/soc/sim/link/assets/real_right_640x480.png",

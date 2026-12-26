@@ -1,0 +1,24 @@
+schema: soclink/scenario/1
+name: e2e_full_rtl_clean_d64_1pair
+description: >-
+  Visual acceptance run parallel to e2e_full_rtl_1pair: full_rtl real D64 SGM on a clean
+  rectified stereo pair derived from the Adirondack D64 gray reference (RGB565-compatible
+  R=G=B inputs; identity-LUT rect). Used to produce meaningful disparity/PSEUDO images for
+  visual acceptance (the real_pair_1pair run is a photo of an HDMI monitor with moire and
+  is intended for bit-exact functional equivalence only). PSEUDO reference CRC a0697762
+  comes from MATLAB R2023a sgm_img_flow(640,480,64,'clean_d64') on the exact rectified gray
+  pair (RGB565->gray8, identity LUT) + soc_pseudo_writer JET32 semantics.
+profile: full_rtl
+kind: e2e_full
+verify:
+  pseudo_golden: expected
+  pseudo_crc32: ["a0697762"]
+inputs:
+  left:  [assets/clean_d64_left_640x480.png]
+  right: [assets/clean_d64_right_640x480.png]
+cameras:
+  pclk_hz: 74250000
+  warmup_frames: 10
+limits:
+  max_wall_s: 2400
+  max_sim_time_ms: 450
