@@ -689,12 +689,27 @@ class JobManager:
         if full:
             from . import fullgolden
             golden = []
+            lut_left = lut_right = None
+            if profile == "full_rtl_calib":
+                rl_l = verify_cfg.get("rect_lut_left")
+                rl_r = verify_cfg.get("rect_lut_right")
+                if not rl_l or not rl_r:
+                    self._e2e_error(job, "SCENARIO_ERROR",
+                                    "profile full_rtl_calib requires verify.rect_lut_left/right")
+                    return
+                try:
+                    lut_left = (paths.link_root() / rl_l).read_bytes()
+                    lut_right = (paths.link_root() / rl_r).read_bytes()
+                except OSError as exc:
+                    self._e2e_error(job, "SCENARIO_ERROR", f"cannot read rect LUT: {exc}")
+                    return
             for k in range(npairs):
                 lp = (scen.get("inputs") or {}).get("left", [])[k]
                 rp = (scen.get("inputs") or {}).get("right", [])[k]
                 golden.append(fullgolden.full_pair_golden(
                     imageproc.load_rgb565(imageproc.resolve_input(lp)),
-                    imageproc.load_rgb565(imageproc.resolve_input(rp))))
+                    imageproc.load_rgb565(imageproc.resolve_input(rp)),
+                    lut_left=lut_left, lut_right=lut_right))
             rect_fields = ("gray_l_crc", "mask_l_crc", "gray_r_crc", "mask_r_crc")
             rect_checks = []
             for k in range(npairs):
@@ -863,10 +878,13 @@ class JobManager:
                 warnings.append("full_stub: SGM result words come from the deterministic AXI-Lite stub "
                                 "(hwsim/sgm_axil_top_full_stub.sv), not from the real SGM RTL")
             elif pseudo_mode == "expected":
-                warnings.append("full_rtl: SGM result words come from the real D64 sgm_axil_top RTL; the pseudo "
+                warnings.append(f"{profile}: SGM result words come from the real D64 sgm_axil_top RTL; the pseudo "
                                 "region is verified against the external D64 reference golden CRC (verify.pseudo_crc32)")
+                if profile == "full_rtl_calib":
+                    warnings.append("full_rtl_calib: rect golden uses the calibrated Q4.3 LUT from "
+                                    "verify.rect_lut_left/right; simulation preload is hwsim/soc_lut_preload_calib.sv")
             else:
-                warnings.append("full_rtl: SGM result words come from the real D64 sgm_axil_top RTL; the pseudo "
+                warnings.append(f"{profile}: SGM result words come from the real D64 sgm_axil_top RTL; the pseudo "
                                 "region is verified against the committed PSEUDO slot (no SGM algorithm golden)")
             if torn:
                 warnings.append(f"display_fetch_underrun: {len(torn)} incomplete display frame(s) during compute "

@@ -17,7 +17,8 @@ EXPECTED_W, EXPECTED_H = imageproc.IMG_W, imageproc.IMG_H
 KNOWN_KINDS = ("boot_check", "e2e_raw", "e2e_full")
 KNOWN_PROFILES = build.PROFILES
 # kind -> allowed profile(s) (None: any profile)
-KIND_PROFILE = {"boot_check": None, "e2e_raw": "raw_axiram", "e2e_full": ("full_stub", "full_rtl")}
+KIND_PROFILE = {"boot_check": None, "e2e_raw": "raw_axiram",
+                "e2e_full": ("full_stub", "full_rtl", "full_rtl_calib")}
 MAX_PAIRS = 4  # imageproc.prepare_e2e limit
 
 
@@ -146,7 +147,7 @@ def validate_scenario(name) -> dict:
                         or not all(isinstance(x, str) and len(x) == 8 for x in pc)
                         or not all(all(ch in "0123456789abcdefABCDEF" for ch in x) for x in pc)):
                     problems.append("verify.pseudo_crc32: expected a list of 8-hex-digit CRC32 strings, one per pair")
-            elif kind == "e2e_full" and pm is None and profile == "full_rtl":
+            elif kind == "e2e_full" and pm is None and profile in ("full_rtl", "full_rtl_calib"):
                 warnings.append("verify.pseudo_golden not set: full_rtl defaults to 'slot' (committed PSEUDO slot CRC, no SGM golden)")
 
     limits = scen.get("limits") or {}

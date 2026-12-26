@@ -136,6 +136,28 @@ MATLAB R2023a 直接运行 <code>clean_d64</code> 与 RTL HDMI 采集 PSEUDO 经
   <li>real_pair 当前只能作为 RTL↔MATLAB 同一身份输入逐位功能等价；视觉质量验收用 clean D=64 Adirondack 真实 full_rtl run。若用真实相机做视觉验收，RTL rect 需要加载对应标定极线校正 LUT。</li>
 </ul>
 
+<h3>用户标定 LUT 已接入 RTL 仿真（full_rtl_calib，2026-12-26）</h3>
+<div class="okbox">
+<b>已把 rectification_lut_left.raw / rectification_lut_right.raw 真正接入 u_lut_loader → DDR → soc_rect_engine：</b>
+新增 profile <code>full_rtl_calib</code>（preload <code>hwsim/soc_lut_preload_calib.sv</code>，header/LUT CRC <code>226491f5</code>/<code>430bef9d</code>）；
+job <code>20261226-154137-de56</code> <b>PASS 11/11，0 incomplete frames</b>，sim 191.519 ms / wall 732.94 s。
+</div>
+<figure>
+  <img src="figures/16_calibrated_real_pair_board.png" alt="标定 LUT 真实像对仿真验证">
+  <figcaption>full_rtl_calib：原始 real_pair → 标定 LUT 校正后的 RTL CORR → SGM RTL HDMI PSEUDO vs MATLAB 参考 PSEUDO（0/307,200 差异，CRC32 6151e728）。</figcaption>
+</figure>
+<table>
+  <tr><th>指标</th><th>结果</th></tr>
+  <tr><td>RECT CRC32（标定 LUT）</td><td><code>gray_l=044dab8c</code>、<code>mask_l=cc745c7c</code>、<code>gray_r=4aa61a97</code>、<code>mask_r=661d3e47</code>（与校准 golden 匹配）</td></tr>
+  <tr><td>MATLAB R2023a real_calib</td><td>disp_int mean 32.77 px；valid_raw 89,702（29.20%）；valid_filled 307,200（100%）；words SHA 56688cef…</td></tr>
+  <tr><td>RTL HDMI PSEUDO vs MATLAB 参考</td><td>CRC32 均 <b>6151e728</b>；valid 295,618；<b>0 / 307,200 差异，max|diff|=0</b></td></tr>
+</table>
+<figure>
+  <img src="figures/17_matlab_real_calib_disparity.png" alt="MATLAB 标定 LUT 校正后真实像对输出">
+  <figcaption>MATLAB R2023a 对标定 LUT 校正后的真实像对 640×480 gray 对直接输出（D=64）。</figcaption>
+</figure>
+<div class="note">功能上 11/11 已通过；但 raw LUT 校正后仍有约 -2 px 垂直残差（grad_x 6.31；MATLAB 直接用 stereoParams 的 rectifyStereoImages 为 dy=0、grad_x 4.88），视觉上仍偏噪。若需干净视觉质量，应按 stereoParams/calibration params 重新生成一版与 rectifyStereoImages 一致的 LUT 后再接入。</div>
+
 <h2>3. 附录 B：MATLAB D=64 Adirondack 原始存档参考</h2>
 <figure>
   <img src="figures/05_matlab_d64_reference.png" alt="MATLAB D=64 Adirondack 存档参考">

@@ -35,6 +35,7 @@ PROFILE_STUB = {
     "raw_axiram": "hwsim/sgm_axil_top_stub.sv",
     "full_stub": "hwsim/sgm_axil_top_full_stub.sv",
     "full_rtl": None,
+    "full_rtl_calib": None,
 }
 # Real frozen D64 SGM RTL (M3 full_rtl): 11 files from hw/sgm_d64/rtl.
 SGM_D64_FILES = [
@@ -64,13 +65,20 @@ def _source_paths(profile: str = DEFAULT_PROFILE):
     stub = PROFILE_STUB[profile]
     if stub:
         out.append(bench / stub)
-    if profile == "full_rtl":
+    if profile in ("full_rtl", "full_rtl_calib"):
         sgm = proj / "hw" / "sgm_d64" / "rtl"
         out += [sgm / f for f in SGM_D64_FILES]
         ws = proj.parents[1]
         out += [ws / "RTL" / f for f in SGM_RAM_WRAPPERS]
     rtl = proj / "hw" / "soc" / "rtl"
-    out += sorted(rtl.glob("*.sv"))
+    for f in sorted(rtl.glob("*.sv")):
+        if profile == "full_rtl_calib" and f.name == "soc_lut_preload_src.sv":
+            continue
+        out.append(f)
+    if profile == "full_rtl_calib":
+        out.append(bench / "hwsim" / "soc_lut_preload_calib.sv")
+        out.append(bench / "hwsim" / "lut_calib" / "lut_left.hex")
+        out.append(bench / "hwsim" / "lut_calib" / "lut_right.hex")
     out += [rtl / "rgb2tmds.v", rtl / "tmds_encoder.v"]
     vaxi = proj / "third_party" / "verilog-axi" / "rtl"
     for f in ["axi_interconnect.v", "axi_crossbar.v", "axi_crossbar_addr.v", "axi_crossbar_rd.v",

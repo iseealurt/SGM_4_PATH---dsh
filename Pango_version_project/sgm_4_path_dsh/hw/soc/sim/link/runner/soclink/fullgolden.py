@@ -79,10 +79,48 @@ def identity_rect_golden(pix565: np.ndarray):
     return gray, valid
 
 
-def corr_golden(pix565: np.ndarray) -> dict:
-    """CORR plane bytes + CRCs for one eye (identity LUT)."""
+def calibrated_rect_golden(pix565: np.ndarray, lut_raw: bytes):
+    """Exact soc_rect_engine arithmetic for a Q4.3 int8 [dx,dy] LUT (614400 B).
+
+    lut_raw is the same row-major byte stream loaded by soc_lut_loader:
+    byte 2*p = signed dx, byte 2*p+1 = signed dy for output pixel p.
+    """
+    lut = np.frombuffer(lut_raw, dtype=np.int8)
+    if lut.size != IMG_PIX * 2:
+        raise ValueError(f"LUT must be {IMG_PIX * 2} bytes, got {lut.size}")
+    dx8 = lut[0::2].astype(np.int64).reshape(IMG_H, IMG_W)
+    dy8 = lut[1::2].astype(np.int64).reshape(IMG_H, IMG_W)
+    gray_src = rgb565_to_gray8(pix565).reshape(IMG_H, IMG_W)
+    yy, xx = np.mgrid[0:IMG_H, 0:IMG_W].astype(np.int64)
+    sx8 = xx * 8 + dx8
+    sy8 = yy * 8 + dy8
+    ix = sx8 >> 3
+    iy = sy8 >> 3
+    fx = sx8 & 7
+    fy = sy8 & 7
+    valid = (ix >= 0) & (ix <= IMG_W - 2) & (iy >= 0) & (iy <= IMG_H - 2)
+    ixc = np.clip(ix, 0, IMG_W - 2).astype(np.int64)
+    iyc = np.clip(iy, 0, IMG_H - 2).astype(np.int64)
+    g00 = gray_src[iyc, ixc].astype(np.int64)
+    g10 = gray_src[iyc, ixc + 1].astype(np.int64)
+    g01 = gray_src[iyc + 1, ixc].astype(np.int64)
+    g11 = gray_src[iyc + 1, ixc + 1].astype(np.int64)
+    w00 = (8 - fx) * (8 - fy)
+    w10 = fx * (8 - fy)
+    w01 = (8 - fx) * fy
+    w11 = fx * fy
+    s = w00 * g00 + w10 * g10 + w01 * g01 + w11 * g11 + 32
+    gray = np.where(valid, (s >> 6) & 0xFF, 0).astype(np.uint8)
+    return gray, valid
+
+
+def corr_golden(pix565: np.ndarray, lut_raw: bytes | None = None) -> dict:
+    """CORR plane bytes + CRCs for one eye (identity or calibrated Q4.3 LUT)."""
     golden, _ = _lib()
-    gray, valid = identity_rect_golden(pix565)
+    if lut_raw is None:
+        gray, valid = identity_rect_golden(pix565)
+    else:
+        gray, valid = calibrated_rect_golden(pix565, lut_raw)
     gray_bytes = golden.corr_gray_bytes(gray.reshape(-1).tolist())
     mask_bytes = golden.corr_mask_bytes(valid.reshape(-1).tolist())
     return {
@@ -124,11 +162,16 @@ def pseudo_crc(pix565: np.ndarray) -> int:
     return zlib.crc32(a.tobytes()) & 0xFFFFFFFF
 
 
-def full_pair_golden(left565: np.ndarray, right565: np.ndarray) -> dict:
-    """All M2 goldens for one pair."""
-    lc = corr_golden(left565)
-    rc = corr_golden(right565)
-    pseudo, pcrc = pseudo_golden(left565, right565)
+def full_pair_golden(left565: np.ndarray, right565: np.ndarray,
+                     lut_left: bytes | None = None, lut_right: bytes | None = None) -> dict:
+    """All M2/M3 goldens for one pair (identity LUT if lut_* are None)."""
+    lc = corr_golden(left565, lut_left)
+    rc = corr_golden(right565, lut_right)
+    if lut_left is None and lut_right is None:
+        pseudo, pcrc = pseudo_golden(left565, right565)
+        pcrc_hex = f"{pcrc:08x}"
+    else:
+        pseudo, pcrc_hex = None, None
     return {
         "corr": {"left": lc, "right": rc},
         "rect_expect": {
@@ -136,6 +179,6 @@ def full_pair_golden(left565: np.ndarray, right565: np.ndarray) -> dict:
             "gray_r_crc": f"{rc['gray_crc']:08x}", "mask_r_crc": f"{rc['mask_crc']:08x}",
         },
         "pseudo": pseudo,
-        "pseudo_crc": f"{pcrc:08x}",
+        "pseudo_crc": pcrc_hex,
         "formula": STUB_FORMULA,
     }

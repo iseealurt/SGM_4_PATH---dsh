@@ -24,10 +24,11 @@ mkdir -p "$OUT_DIR"
 cd "$SCRIPT_DIR"
 
 SGM_CORE_FILES=()
+CALIB_LUT_SRC=()
 case "$PROFILE" in
   raw_axiram) SGM_CORE_FILES=("hwsim/sgm_axil_top_stub.sv") ;;
   full_stub)  SGM_CORE_FILES=("hwsim/sgm_axil_top_full_stub.sv") ;;
-  full_rtl)
+  full_rtl|full_rtl_calib)
     PROJ_ROOT="$(cd ../../../../.. && pwd)"
     WS_ROOT="$(cd ../../../../../../.. && pwd)"
     SGM_CORE_FILES=(
@@ -54,6 +55,12 @@ for f in ../../../rtl/*.sv; do
   b="$(basename "$f")"
   case "$b" in
     soc_ov5640_init.sv|soc_ov5640_table.sv) ;;
+    soc_lut_preload_src.sv)
+      if [ "$PROFILE" = "full_rtl_calib" ]; then
+        CALIB_LUT_SRC=("hwsim/soc_lut_preload_calib.sv")
+      else
+        SOC_SV+=("$f")
+      fi ;;
     *) SOC_SV+=("$f") ;;
   esac
 done
@@ -61,6 +68,7 @@ done
 verilator --binary --timing --top-module tb_soc_link -Wno-fatal -Wno-lint -Wno-style -j 4 \
   --Mdir "$OUT_DIR/obj" --timescale 1ns/1ps \
   "${SOC_SV[@]}" ../../../rtl/rgb2tmds.v ../../../rtl/tmds_encoder.v \
+  "${CALIB_LUT_SRC[@]}" \
   ../../../../../third_party/verilog-axi/rtl/axi_interconnect.v \
   ../../../../../third_party/verilog-axi/rtl/axi_crossbar.v \
   ../../../../../third_party/verilog-axi/rtl/axi_crossbar_addr.v \
@@ -74,3 +82,7 @@ verilator --binary --timing --top-module tb_soc_link -Wno-fatal -Wno-lint -Wno-s
   hwsim/ddr3_std_sim.sv hwsim/soc_ov5640_init_sim.sv \
   "${SGM_CORE_FILES[@]}" \
   tb_soc_link.sv
+
+if [ "$PROFILE" = "full_rtl_calib" ]; then
+  cp hwsim/lut_calib/lut_left.hex hwsim/lut_calib/lut_right.hex "$OUT_DIR/obj/"
+fi

@@ -93,6 +93,19 @@
 - 同一 MATLAB 算法在干净 Adirondack 像对上输出平滑合理（valid_raw 53.11%、conf 11.67、grad_x 0.99），说明 **MATLAB/RTL SGM 算法本身没有 bug**；问题是 **real_pair 的输入没有做极线校正**（之前“屏摄/摩尔纹”归因已更正）。校正后剩余的无纹理/遮挡区噪声属于固定 SGM/backend 参数与场景限制。
 - real_pair 当前只能用于 **RTL↔MATLAB 同一身份输入逐位功能等价**；视觉验收用第 1 节 clean D=64 Adirondack 真实 full_rtl run；若要用真实相机做视觉验收，RTL 的 rect 需要加载真实标定极线校正 LUT（当前 full_rtl real_pair 用的是 identity LUT，未做这一步）。
 
+### A.2 用户标定 LUT 已接入 RTL 仿真（full_rtl_calib，2026-12-26）
+
+已把用户提供的 `Reference_project/PGL50H/calibration/rectification_lut_left.raw` / `rectification_lut_right.raw`（Q4.3 dx,dy，每目 614400 B）真正接入 RTL 仿真：
+
+- 新增 profile **`full_rtl_calib`**（`hwsim/soc_lut_preload_calib.sv` + `hwsim/lut_calib/lut_*.hex`；通过既有 `u_lut_loader` 写 DDR，header/LUT CRC 校验：LUT CRC `226491f5` / `430bef9d` 均通过）；场景 `e2e_full_rtl_real_calib_1pair`；
+- **job `20261226-154137-de56`：PASS 11/11 checks，0 incomplete frames**，sim 191.519155 ms / wall 732.94 s；
+- RECT CRC32（RTL 实测，标定 LUT golden 完全匹配）：`gray_l=044dab8c`、`mask_l=cc745c7c`、`gray_r=4aa61a97`、`mask_r=661d3e47`；valid 300,841 / 303,535；
+- MATLAB R2023a 对标定校正后 gray 对直接运行 `sgm_img_flow(640,480,64,'real_calib')`：`disp_int` 均值 32.77 px、`valid_raw` 89,702（29.20%）、`valid_filled` 307,200（100%），words SHA-256 `56688cef…`；
+- RTL HDMI 采集 PSEUDO vs MATLAB 参考（同 JET32 语义）：**CRC32 均为 `6151e728`，valid 295,618，0 / 307,200 差异，max|diff|=0**；
+- 图：`figures/16_calibrated_real_pair_board.png`、`figures/17_matlab_real_calib_disparity.png`；MATLAB 输出/words：`matlab_real_calib_lut/`。
+
+注意：该 raw LUT 仿真在功能上已通过 11/11，但视觉上 real_pair 视差仍偏噪（该 raw LUT 的校正输出仍有约 -2 px 垂直残差，grad_x 6.31；MATLAB 直接用 `stereoParams` 的 `rectifyStereoImages` 为 dy=0、grad_x 4.88）。如要达到干净视觉质量，需要用 `stereoParams`/calibration params 重新生成一版与 `rectifyStereoImages` 一致的 LUT 后再接入；本次先验证了“用户标定 raw LUT 接入 RTL 的完整流程/CRC/golden 可跑通”。
+
 ### 3.1 真实像对的极线/畸变校正阶段
 
 - 本次 full_rtl run 使用 **identity LUT**（`dx=dy=0`）；RTL rect 输出 CRC 与 golden 匹配，有效区 639×479（306,081/307,200），最后一行/列按 dual-tap 规则置黑；**该配置不实现实质几何形变**。
