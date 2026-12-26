@@ -158,6 +158,15 @@
 - Gaussian σ=1.2 + Ternary t=2：filled MAE 5.43 px、filled≤1px 44.0%、ALLgrad 1.52，但 WT raw-valid 仅 6.8%/lowconf 93.2%，依赖 backend 填充且视觉过平滑/台阶，不推荐单独使用；
 - 聚合参数对照（不是检测头，未改 RTL）：P2=24→48/96 使 WT raw-valid 28.9%→32.5/33.4%、raw MAE 12.20→5.97/4.79 px、filled MAE 13.05→7.16/5.90 px，效果大于任一单独检测头；说明弱纹理问题同时包含匹配代价与 SGM 平滑正则不足；后续是否改 RTL 另行评审。
 
+### A.6 AD-Census 检测头 + MATLAB 自适应 P2 实验（不改 RTL）
+
+固定检测头为 AD-Census α=0.8（AD cap=24）；新增 `sgm_4path_ref_p2.m` 支持纹理/边缘自适应 P2；详细报告 `ADAPTIVE_P2_EXPERIMENTS.md`、完整 33 组 `matlab_adaptive_p2/metrics_adaptive_p2.csv`、图 `figures/21_adaptive_p2_experiments.png`。**未改任何 RTL。**
+
+- 固定 P2 对照（AD-Census）：P2=24→64 使 WT raw-valid 26.4%→28.9%、raw MAE 8.68→3.89 px、filled MAE 9.97→5.07 px、ALLgrad 3.47→1.87、强纹理 TT MAE 3.46→2.10 px；P2=96 平台（raw MAE 3.93、filled 5.11、TT 2.04、ALLgrad 1.84）。
+- 自适应 P2（低基值 24）：纹理 binary 24→96 raw MAE 7.19/filled 7.73；纹理 ramp 24→96 raw 5.71/filled 6.54；边缘自适应 hi96/thr12 raw 4.73/filled 5.76；均优于 P2=24，但仍不如固定 P2=64/96。
+- 自适应 P2（低基值 64）：纹理 binary low64→96 raw MAE 3.88/filled 5.01，与固定 P2=64（3.89/5.07）基本持平；纹理 ramp low64→96 raw 3.90/filled 5.03；没有实质额外收益。
+- 结论：本实测像对上，AD-Census 头下**固定 P2≈64–96 最简单且效果最好**；自适应 P2 不优于固定高 P2（强纹理区同样受益于高 P2，AD-Census 已保持边缘），低基值降到 24 反而更差。
+
 ### 3.1 真实像对的极线/畸变校正阶段
 
 - 本次 full_rtl run 使用 **identity LUT**（`dx=dy=0`）；RTL rect 输出 CRC 与 golden 匹配，有效区 639×479（306,081/307,200），最后一行/列按 dual-tap 规则置黑；**该配置不实现实质几何形变**。
