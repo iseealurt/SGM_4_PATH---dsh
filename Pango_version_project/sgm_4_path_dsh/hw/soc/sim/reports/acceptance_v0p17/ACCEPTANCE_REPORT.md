@@ -147,6 +147,17 @@
 - RTL HDMI 采集 PSEUDO vs MATLAB 参考（同 JET32）：**CRC32 均 `4274dcdd`，valid 293,094，0 / 307,200 差异，max|diff|=0**；
 - 图：`figures/18_stereoparams_lut_validation.png`（旧 vs 新 vs 掩码 vs MATLAB 对照）、`figures/19_stereoparams_lut_rtl_board.png`（新 LUT RTL 验收板）；MATLAB 数据：`matlab_stereoparams_rect_lut/`。
 
+### A.5 实测像对弱纹理区域的 MATLAB 检测头实验（不改 RTL）
+
+按用户要求在 MATLAB 中对新 LUT 校正后的 real_pair 弱纹理区域（WT = 9×9 local std<0.015，约占有效像素 27%）试验匹配检测头/预处理方法，**未修改任何 RTL 代码、未重跑 RTL 仿真**；详细报告见 `WEAK_TEXTURE_HEAD_EXPERIMENTS.md`，完整指标见 `matlab_head_exp/metrics.csv`，图见 `figures/20_weak_texture_head_experiments.png`。以 MATLAB 内置 `disparitySGM` 作独立参考（非 GT）：
+
+- baseline 5×5 Census（P1=3,P2=24）：WT raw-valid 28.9%、raw MAE 12.20 px、raw≤1px 25.9%、filled MAE 13.05 px、ALLgrad 5.02；
+- **AD-Census（Census 权重 α=0.8，AD cap=24）**：WT raw-valid 26.4%、raw MAE 8.68 px、raw≤1px 32.8%、filled MAE 9.97 px、filled≤1px 25.5%、ALLgrad 3.47 —— 最佳“覆盖-精度”折中；
+- **Ternary Census（deadband t=2，无预滤波）**：WT raw-valid 19.0%、raw MAE 7.72 px、raw≤1px 36.4%、filled MAE 7.92 px、filled≤1px 30.6%、ALLgrad 3.31；
+- **Gaussian σ=1.2 + AD-Census（α=0.7）**：WT raw-valid 18.5%、raw MAE 8.79 px、raw≤1px 38.5%、filled MAE 9.64 px、filled≤1px 29.6%、ALLgrad 2.38；
+- Gaussian σ=1.2 + Ternary t=2：filled MAE 5.43 px、filled≤1px 44.0%、ALLgrad 1.52，但 WT raw-valid 仅 6.8%/lowconf 93.2%，依赖 backend 填充且视觉过平滑/台阶，不推荐单独使用；
+- 聚合参数对照（不是检测头，未改 RTL）：P2=24→48/96 使 WT raw-valid 28.9%→32.5/33.4%、raw MAE 12.20→5.97/4.79 px、filled MAE 13.05→7.16/5.90 px，效果大于任一单独检测头；说明弱纹理问题同时包含匹配代价与 SGM 平滑正则不足；后续是否改 RTL 另行评审。
+
 ### 3.1 真实像对的极线/畸变校正阶段
 
 - 本次 full_rtl run 使用 **identity LUT**（`dx=dy=0`）；RTL rect 输出 CRC 与 golden 匹配，有效区 639×479（306,081/307,200），最后一行/列按 dual-tap 规则置黑；**该配置不实现实质几何形变**。

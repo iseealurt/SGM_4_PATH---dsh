@@ -180,6 +180,23 @@ job <code>20261226-154137-de56</code> <b>PASS 11/11，0 incomplete frames</b>，
 </figure>
 <div class="note">新 LUT 验证数据见 <code>matlab_stereoparams_rect_lut/metrics.txt</code>；剩余 grad_x ~5（对照 Adirondack 0.99）来自真实场景纹理/遮挡与固定 D64/P1/P2/conf/backend 参数，不是标定失败。</div>
 
+<h3>实测像对弱纹理区域的 MATLAB 检测头实验（不改 RTL）</h3>
+<div class="note">WT = 9×9 局部 std&lt;0.015（约占有效像素 27%）；参考为 MATLAB 内置 <code>disparitySGM</code>（非 GT）；本轮未修改 RTL。详见 <code>WEAK_TEXTURE_HEAD_EXPERIMENTS.md</code>、<code>matlab_head_exp/metrics.csv</code>、<code>figures/20_weak_texture_head_experiments.png</code>。</div>
+<table>
+  <tr><th>MATLAB 方法</th><th>WT raw-valid</th><th>raw MAE / ≤1px</th><th>filled MAE / ≤1px</th><th>ALLgrad</th></tr>
+  <tr><td>基线 5×5 Census（P2=24）</td><td>28.9%</td><td>12.20 px / 25.9%</td><td>13.05 px / 19.5%</td><td>5.02</td></tr>
+  <tr><td><b>AD-Census α=0.8</b>（最佳折中）</td><td><b>26.4%</b></td><td><b>8.68 px / 32.8%</b></td><td><b>9.97 px / 25.5%</b></td><td><b>3.47</b></td></tr>
+  <tr><td>Ternary Census t=2（无预滤波）</td><td>19.0%</td><td>7.72 px / 36.4%</td><td>7.92 px / 30.6%</td><td>3.31</td></tr>
+  <tr><td>Gaussian σ=1.2 + AD-Census α=0.7</td><td>18.5%</td><td>8.79 px / 38.5%</td><td>9.64 px / 29.6%</td><td>2.38</td></tr>
+  <tr><td>Gaussian σ=1.2 + Ternary t=2</td><td>6.8%</td><td>2.99 px / 65.1%</td><td>5.43 px / 44.0%</td><td>1.52</td></tr>
+  <tr><td>对照：P2=96（聚合参数，不是检测头）</td><td>33.4%</td><td>4.79 px / 32.9%</td><td>5.90 px / 27.5%</td><td>2.46</td></tr>
+</table>
+<figure>
+  <img src="figures/20_weak_texture_head_experiments.png" alt="弱纹理检测头实验">
+  <figcaption>弱纹理检测头/预处理实验：AD-Census 覆盖率几乎不变且误差明显下降；Ternary/Gaussian+Ternary 更平滑但 raw-valid 覆盖降低；P2 对照说明聚合正则影响更大。</figcaption>
+</figure>
+<div class="note">建议：若只改检测头，先用 <b>AD-Census α≈0.8</b>（覆盖-精度折中）或 <b>Ternary t=2（无预滤波）</b>；Gaussian+Ternary 虽 filled 精度最高，但 raw-valid 仅 6.8% 且过平滑/台阶，不推荐单独采用。P2 增大效果更大但属于聚合参数；本轮未改 RTL。</div>
+
 <h2>3. 附录 B：MATLAB D=64 Adirondack 原始存档参考</h2>
 <figure>
   <img src="figures/05_matlab_d64_reference.png" alt="MATLAB D=64 Adirondack 存档参考">
