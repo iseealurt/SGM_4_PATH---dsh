@@ -167,6 +167,14 @@
 - 自适应 P2（低基值 64）：纹理 binary low64→96 raw MAE 3.88/filled 5.01，与固定 P2=64（3.89/5.07）基本持平；纹理 ramp low64→96 raw 3.90/filled 5.03；没有实质额外收益。
 - 结论：本实测像对上，AD-Census 头下**固定 P2≈64–96 最简单且效果最好**；自适应 P2 不优于固定高 P2（强纹理区同样受益于高 P2，AD-Census 已保持边缘），低基值降到 24 反而更差。
 
+### A.7 Middlebury 2014 多场景 GT 验证 + GPU 加速（不改 RTL）
+
+使用 Middlebury 2014 perfect 4 场景（Adirondack、Motorcycle、Piano、Playroom）缩放 640×480、真值 `disp0.pfm`（scaled 640/W，non-occ mask）验证；报告 `MIDDLEBURY_GPU_VALIDATION.md`、指标 `matlab_middlebury_gpu/metrics_middlebury_gpu.csv`、图 `figures/22_middlebury_gpu_validation.png`；GPU 脚本 `hw/soc/tools/matlab_head_exp/{popcount24_gpu,ad_census_cost_gpu,hamming_cost_gpu,ternary_cost_gpu,sgm_4path_gpu,readPFM,run_middlebury_gpu,mb_builtin_check,test_gpu_validate}.m`。
+
+- GPU（RTX 3060 Laptop，gpuArray）与 CPU 位精确（real_pair：cost diff=0、SGM disp/Ssum diff=0、P2map diff=0）；real_pair 单变体：cost 2.49→0.95 s（2.6×）、SGM 4.7→2.8 s（1.7×）、总 ≈7.8→4.4 s（≈1.8×）；Middlebury 约 2.6–3.3 s/场景/方案。
+- **关键反转**：Middlebury GT 多场景没有复现 real_pair 伪参考（disparitySGM）下的排序；基线 5×5 Census P2=24 反而是 4 场景平均最稳：WTbad1 34.2%、ALLbad1 27.8%、ALL_MAE 2.85 px（WT raw-valid 44.5%）。AD-Census P2=24 平均 36.6%/28.9%/2.88；AD-Census P2=64 38.5%/30.3%/3.05；自适应 low64→high96 38.7%/30.3%/3.07；Ternary t2 P2=24 35.2%/27.3%/2.89（WT raw-valid 仅 21.3%）。
+- 因此此前基于 real_pair 伪参考的 AD-Census/P2=64/自适应 P2 推荐**不能直接推广到 RTL**；需在 Middlebury GT + real_pair 上联合重调参（bad1/bad2/MAE + raw-valid 覆盖率）；本轮未改 RTL、未改 full_rtl_calib 仿真配置。
+
 ### 3.1 真实像对的极线/畸变校正阶段
 
 - 本次 full_rtl run 使用 **identity LUT**（`dx=dy=0`）；RTL rect 输出 CRC 与 golden 匹配，有效区 639×479（306,081/307,200），最后一行/列按 dual-tap 规则置黑；**该配置不实现实质几何形变**。

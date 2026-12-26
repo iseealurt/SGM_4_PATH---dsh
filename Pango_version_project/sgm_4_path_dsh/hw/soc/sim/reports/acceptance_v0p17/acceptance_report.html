@@ -216,6 +216,22 @@ job <code>20261226-154137-de56</code> <b>PASS 11/11，0 incomplete frames</b>，
 </figure>
 <div class="note">结论：在 AD-Census 下，<b>固定提高 P2 到 ≈64–96 是本场景最简单有效方案</b>（raw MAE 8.68→3.89 px、filled MAE 9.97→5.07 px、强纹理 TT MAE 3.46→2.10 px，无边缘劣化）；自适应 P2 未显示额外收益，低基值 24 的自适应明显不如固定 64/96。是否改 RTL 另行评审。</div>
 
+<h3>Middlebury 2014 多场景 GT 验证 + GPU 加速（不改 RTL）</h3>
+<div class="note">4 个 Middlebury 2014 perfect 场景（Adirondack / Motorcycle / Piano / Playroom）→ 640×480，GT=disp0.pfm 缩放 + non-occ mask；GPU=RTX 3060 Laptop gpuArray。详见 <code>MIDDLEBURY_GPU_VALIDATION.md</code>、<code>matlab_middlebury_gpu/metrics_middlebury_gpu.csv</code>、<code>figures/22_middlebury_gpu_validation.png</code>；本轮未改 RTL。</div>
+<table>
+  <tr><th>4 场景平均（越低越好）</th><th>WT raw-valid</th><th>WT bad1</th><th>WT MAE</th><th>ALL bad1</th><th>ALL MAE</th></tr>
+  <tr><td><b>基线 5×5 Census P2=24</b></td><td><b>44.5%</b></td><td><b>34.2%</b></td><td><b>3.03 px</b></td><td><b>27.8%</b></td><td><b>2.85 px</b></td></tr>
+  <tr><td>AD-Census α=0.8 P2=24</td><td>40.8%</td><td>36.6%</td><td>3.18</td><td>28.9%</td><td>2.88</td></tr>
+  <tr><td>AD-Census α=0.8 P2=64</td><td>40.9%</td><td>38.5%</td><td>3.42</td><td>30.3%</td><td>3.05</td></tr>
+  <tr><td>AD-Census + 自适应 low64→high96</td><td>41.2%</td><td>38.7%</td><td>3.48</td><td>30.3%</td><td>3.07</td></tr>
+  <tr><td>Ternary t2 P2=24</td><td>21.3%</td><td>35.2%</td><td>3.14</td><td>27.3%</td><td>2.89</td></tr>
+</table>
+<figure>
+  <img src="figures/22_middlebury_gpu_validation.png" alt="Middlebury GPU 多场景验证">
+  <figcaption>Middlebury GT 验证：基线、AD-Census P2=24、AD-Census P2=64 与 GT 对比；真值下 P2=64/AD-Census α=0.8 并未全面优于基线。</figcaption>
+</figure>
+<div class="note"><b>关键：</b>GT 多场景没有复现 real_pair 伪参考（disparitySGM）下的“AD-Census/P2=64/自适应 P2 全面更好”，基线反而整体最稳；此前推荐不能直接推广到 RTL。GPU 位精确验证：real_pair cost 2.49→0.95 s（2.6×）、SGM 4.7→2.8 s（1.7×）、总约 7.8→4.4 s（约 1.8×）；Middlebury 约 2.6–3.3 s/场景/方案。</div>
+
 <h2>3. 附录 B：MATLAB D=64 Adirondack 原始存档参考</h2>
 <figure>
   <img src="figures/05_matlab_d64_reference.png" alt="MATLAB D=64 Adirondack 存档参考">
