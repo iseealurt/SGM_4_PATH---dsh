@@ -73,6 +73,26 @@
 - RTL HDMI 采集 PSEUDO（`cap_pseudo_0.hex`）CRC32 **`7844cafb`** == MATLAB 参考（同 JET32 语义）**`7844cafb`**；valid 301,626，black 5,574；**0 / 307,200 差异**，max|diff|=0。
 - 文件：`matlab_real_pair/`（MATLAB R2023a 直接输出 color/vis/raw PNG + backend stats）；`figures/03_sgm_vs_matlab_pseudo.png`（RTL vs MATLAB 同 JET32 语义 vs diff）；`figures/06_matlab_real_pair_disparity.png`（MATLAB 直接 jet 0..63 彩图/灰度图）。
 
+### A.1 用 MATLAB 直接诊断 real_pair 为什么严重污染（已实跑）
+
+![MATLAB 诊断汇总](figures/15_matlab_diagnosis_realpair.png)
+
+用 `Verification_model` 的同一套 MATLAB 函数（`census_5x5_ref` → `sgm_matching_cost_ref` → `sgm_4path_ref` → `sgm_backend_ref`，D=64/P1=3/P2=24/INVALID=48）对 real_pair 做诊断（完整原始数据见 `matlab_diag_real_pair/metrics.csv`）：
+
+| MATLAB 诊断变体（同款算法） | valid_raw | low-confidence (<8) | confidence mean | disp 均值 / std | 水平梯度 grad_x |
+|---|---:|---:|---:|---:|---:|
+| real_pair identity-LUT（原输入） | 30.56% | 68.12% | 6.44 | 32.04 / **17.17** | **6.98** |
+| real_pair blur σ=1.2 | 21.54% | 77.37% | 5.13 | 32.93 / 17.24 | 4.46 |
+| real_pair 右图垂直平移 dy=+2（全局最佳） | 31.83% | 66.84% | 6.66 | 33.84 / 15.99 | 5.67 |
+| **对照：干净 Adirondack 像对** | **53.11%** | **45.35%** | **11.67** | 23.92 / **12.20** | **0.99** |
+
+诊断结论：
+
+- 全局最佳整数平移为 `dx=33, dy=+2`（MAD 30.02 → 17.66，仍有 17.66 灰度误差）→ 左右图**存在约 2 px 全局垂直失配**，且未做真实标定极线校正；仅平移 dy=+2 后 grad_x 仍 5.67（对照 0.99 的 5.7 倍），不能恢复。
+- 对输入做 blur σ=1.2 后 grad_x 降到 4.46，但 valid_raw 反而从 30.6% 掉到 21.5%、low-confidence 升到 77.4%，说明**屏摄 LCD 网纹/摩尔纹 + 拍屏噪声**破坏了 5×5 Census 的像素级微纹理，简单滤波无法修复。
+- 同一 MATLAB 算法在干净 Adirondack 像对上输出平滑合理（valid_raw 53.11%、conf 11.67、grad_x 0.99），说明 **MATLAB SGM 算法本身没有 bug**；污染来自 real_pair 输入本身是“HDMI 屏幕的照片”（屏摄摩尔纹/噪声、未标定几何、垂直失配），不是 RTL/MATLAB 算法错误。
+- real_pair 只能用于 **RTL↔MATLAB 同一输入逐位功能等价**（MATLAB 与 RTL 两边同样污染、但逐位一致），不能作为视觉质量/精度验收；视觉验收用第 1 节 clean D=64 Adirondack 真实 full_rtl run。
+
 ### 3.1 真实像对的极线/畸变校正阶段
 
 - 本次 full_rtl run 使用 **identity LUT**（`dx=dy=0`）；RTL rect 输出 CRC 与 golden 匹配，有效区 639×479（306,081/307,200），最后一行/列按 dual-tap 规则置黑；**该配置不实现实质几何形变**。

@@ -118,6 +118,25 @@ MATLAB R2023a 直接运行 <code>clean_d64</code> 与 RTL HDMI 采集 PSEUDO 经
   <figcaption>真实像对 + 项目标定 LUT <code>rectification_lut_left/right.raw</code>（Q4.3 dx,dy，与 rectification_lut.mat 逐字节核对 614,400/614,400）的离线预览；<b>不是本次 full_rtl 仿真</b>，且无法修复屏摄摩尔纹导致的 Census 匹配失败。</figcaption>
 </figure>
 
+<h3>用 MATLAB 直接诊断 real_pair 为什么严重污染</h3>
+<figure>
+  <img src="figures/15_matlab_diagnosis_realpair.png" alt="MATLAB 诊断汇总">
+  <figcaption>MATLAB R2023a 同一套 census/SGM/backend 函数对 real_pair 的诊断：identity/blur/垂直对齐均无法得到干净结果；同算法在干净 Adirondack 上正常。</figcaption>
+</figure>
+<table>
+  <tr><th>MATLAB 诊断变体（同款算法）</th><th>valid_raw</th><th>low-confidence (&lt;8)</th><th>confidence mean</th><th>disp 均值 / std</th><th>grad_x</th></tr>
+  <tr><td>real_pair identity-LUT（原输入）</td><td>30.56%</td><td>68.12%</td><td>6.44</td><td>32.04 / 17.17</td><td><b>6.98</b></td></tr>
+  <tr><td>real_pair blur σ=1.2</td><td>21.54%</td><td>77.37%</td><td>5.13</td><td>32.93 / 17.24</td><td>4.46</td></tr>
+  <tr><td>real_pair 右图垂直平移 dy=+2（全局最佳）</td><td>31.83%</td><td>66.84%</td><td>6.66</td><td>33.84 / 15.99</td><td>5.67</td></tr>
+  <tr><td><b>对照：干净 Adirondack</b></td><td><b>53.11%</b></td><td><b>45.35%</b></td><td><b>11.67</b></td><td>23.92 / <b>12.20</b></td><td><b>0.99</b></td></tr>
+</table>
+<ul>
+  <li>全局最佳整数平移 dx=33, dy=+2（MAD 30.02 → 17.66，仍有 17.66 灰度误差）→ 左右存在约 2 px 全局垂直失配，且未做真实标定极线校正；仅 dy=+2 后 grad_x 仍 5.67（对照 0.99 的 5.7 倍）。</li>
+  <li>blur σ=1.2 后 grad_x 降到 4.46，但 valid_raw 反而从 30.6% 掉到 21.5%、low-confidence 升到 77.4% → 屏摄 LCD 网纹/摩尔纹 + 拍屏噪声破坏了 5×5 Census 的像素级微纹理，简单滤波无法修复。</li>
+  <li>同一 MATLAB 算法在干净 Adirondack 像对上输出平滑合理（valid_raw 53.11%、conf 11.67、grad_x 0.99）→ MATLAB SGM 算法本身没有 bug；污染来自实时屏摄像对（屏摄摩尔纹/噪声、未标定几何、垂直失配），不是 RTL/MATLAB 算法错误。</li>
+  <li>real_pair 只能作为 RTL↔MATLAB 同一输入逐位功能等价；视觉质量验收用 clean D=64 Adirondack 真实 full_rtl run。</li>
+</ul>
+
 <h2>3. 附录 B：MATLAB D=64 Adirondack 原始存档参考</h2>
 <figure>
   <img src="figures/05_matlab_d64_reference.png" alt="MATLAB D=64 Adirondack 存档参考">
