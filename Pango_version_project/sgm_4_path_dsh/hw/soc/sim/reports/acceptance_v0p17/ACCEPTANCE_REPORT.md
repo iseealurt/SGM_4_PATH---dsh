@@ -106,6 +106,10 @@
 
 注意：该 raw LUT 仿真在功能上已通过 11/11，但视觉上 real_pair 视差仍偏噪（该 raw LUT 的校正输出仍有约 -2 px 垂直残差，grad_x 6.31；MATLAB 直接用 `stereoParams` 的 `rectifyStereoImages` 为 dy=0、grad_x 4.88）。如要达到干净视觉质量，需要用 `stereoParams`/calibration params 重新生成一版与 `rectifyStereoImages` 一致的 LUT 后再接入；本次先验证了“用户标定 raw LUT 接入 RTL 的完整流程/CRC/golden 可跑通”。
 
+### A.3 MATLAB 掩码实验：排除无效纯黑像素不是解药
+
+按建议在 MATLAB 中对 calibrated-LUT 校正后的 gray 对做掩码实验（`matlab_mask_test/metrics.txt`）：把左/右 valid mask 之外的像素（或仅左/仅右）匹配代价设为 `INVALID=48` 或 `65535`，或把聚合代价覆盖为最大值，结果 `grad_x` 仍为 6.429–6.446（base 6.431），valid_raw 还从 29.20% 略降到 28.62–28.94%；把输入裁到 100% valid 的 580×440 区域仍 `grad_x=6.308`。**因此无效纯黑像素不是污染原因**；问题仍在 raw LUT 的约 -2 px 垂直残差（相对 `rectifyStereoImages(stereoParams)` 的 dy=0、grad_x=4.88），下一步应按 `stereoParams`/calibration params 重新生成 LUT。
+
 ### 3.1 真实像对的极线/畸变校正阶段
 
 - 本次 full_rtl run 使用 **identity LUT**（`dx=dy=0`）；RTL rect 输出 CRC 与 golden 匹配，有效区 639×479（306,081/307,200），最后一行/列按 dual-tap 规则置黑；**该配置不实现实质几何形变**。

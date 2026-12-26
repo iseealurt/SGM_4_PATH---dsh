@@ -157,6 +157,7 @@ job <code>20261226-154137-de56</code> <b>PASS 11/11，0 incomplete frames</b>，
   <figcaption>MATLAB R2023a 对标定 LUT 校正后的真实像对 640×480 gray 对直接输出（D=64）。</figcaption>
 </figure>
 <div class="note">功能上 11/11 已通过；但 raw LUT 校正后仍有约 -2 px 垂直残差（grad_x 6.31；MATLAB 直接用 stereoParams 的 rectifyStereoImages 为 dy=0、grad_x 4.88），视觉上仍偏噪。若需干净视觉质量，应按 stereoParams/calibration params 重新生成一版与 rectifyStereoImages 一致的 LUT 后再接入。</div>
+<div class="note"><b>MATLAB 掩码实验（已试）：</b>把 valid mask 之外的无效像素（左右/仅左/仅右）匹配代价设为 INVALID=48 或 65535，或把聚合代价覆盖为最大值，grad_x 仍为 6.429–6.446（base 6.431），valid_raw 还从 29.20% 略降到 28.62–28.94%；裁到 100% valid 的 580×440 区域仍 grad_x=6.308。<b>因此无效纯黑像素不是污染原因</b>；问题仍在 raw LUT 的约 -2 px 垂直残差，需按 stereoParams/calibration params 重新生成 LUT。见 <code>matlab_mask_test/metrics.txt</code>。</div>
 
 <h2>3. 附录 B：MATLAB D=64 Adirondack 原始存档参考</h2>
 <figure>

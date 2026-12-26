@@ -1,0 +1,17 @@
+MATLAB R2023a mask experiment on calibrated-LUT rectified real_pair (640x480, D=64, P1=3, P2=24, INVALID=48, conf=8, backend_cfg=3)
+Input gray pair: exact soc_rect_engine arithmetic with rectification_lut_left/right.raw
+Invalid masks: valid_left.npy / valid_right.npy -> mask_left.png / mask_right.png
+  left valid 300,841 / invalid 6,359; right valid 303,535 / invalid 3,665
+
+Results (same MATLAB SGM reference functions):
+variant          valid_raw  lowconf  conf  disp mean/std    grad_x
+base             29.20%     69.54%   6.18  32.77 / 17.86   6.431
+cost48_both      28.62%     70.19%   6.08  32.79 / 17.68   6.430
+cost65535_both   28.62%     70.19%   6.08  32.79 / 17.68   6.430
+cost48_left      28.62%     70.19%   6.08  32.79 / 17.68   6.429
+cost48_right     28.94%     69.86%   6.12  32.81 / 17.74   6.446
+aggmax_both      28.67%     70.15%   6.04  32.77 / 17.86   6.431
+
+Masking invalid (black) pixels and forcing their cost/aggregated cost to maximum (48 or 65535, left/right/both) changes grad_x by <0.02 and does NOT remove noise.
+Earlier crop to a 580x440 region with 100% valid pixels (no black invalid pixels) still had grad_x=6.308.
+Conclusion: invalid pure-black rectification pixels are NOT the cause of the pollution. The residual remains tied to the raw LUT's residual vertical misalignment (~-2 px) relative to MATLAB rectifyStereoImages(stereoParams) (dy=0, grad_x=4.88); regenerate the LUT from stereoParams/calibration_params to fix geometry before blaming masking.
