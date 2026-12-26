@@ -11,7 +11,7 @@
 - `hw/soc/sim/link/assets/real_left_640x480.png`（sha256 `09ab6f34…d2e5`）
 - `hw/soc/sim/link/assets/real_right_640x480.png`（sha256 `30b88aae…ffcb9`）
 
-说明：照片拍屏带摩尔纹/噪声/偏色，仅作**功能验证输入**，不是图像质量/定量基准；LUT 当前为 `soc_lut_preload_src` 的 identity LUT（未做畸变校正）。
+说明：用户确认该输入不是拍屏（此前“照片拍屏/摩尔纹”描述不准确，已更正）；本次使用 `soc_lut_preload_src` 的 identity LUT，**未做真实极线/畸变校正**（约 2 px 全局垂直失配），因此仅作**逐位功能验证输入**，视差图不是图像质量/定量基准。MATLAB `rectifyStereoImages(stereoParams)` 已验证正确极线校正可消除垂直失配并明显改善视差结构（见 `acceptance_v0p17/figures/15_matlab_diagnosis_realpair.png`）。
 
 离线 golden（`hw/soc/tools/real_pair_golden.py` → `assets/real_pair_golden.json`）：
 - identity-LUT rect：gray L/R CRC32 `daa69f98` / `da9318ce`，mask L/R `210d6a19`；有效 306081 / 无效 1119（x=639 与 y=479 整行/列无效），与 `tb_rect_engine.sv` 公式一致（实测 pass0/1/2 errors=0）。
@@ -119,5 +119,5 @@ M2/M3 都观察到：当 `rect`/`SGM` 计算活跃、总线有大量读写时，
 - ⚠️ 待修：计算期间 display fetch underrun（影响显示帧完整性/实时性；不影响当前完整帧上的数值验证结论）。
 - ✅ AXI 事务优化（2026-12-26，不改 `axi_interconnect`）：rect LUT/source row 5×8-beat burst、SGM input DMA 8-beat burst、pseudo mask 4KB-safe 3-beat burst；full_stub job `20261226-010651-d0c0` PASS（0 incomplete，432.58s/174.87ms），full_rtl job `20261226-021256-b427` PASS（0 incomplete，866.2s/191.52ms，PSEUDO CRC `7844cafb`）。细节见 `PERF_DDR_BANDWIDTH_DIAGNOSIS.md` §6。
 - ✅ PnR 签核已完成：**v0.17-BURST**（`report_timing_v0p17_burst.rtr` All Constraints Met，0 violated；sbit SHA `49153686…1d0b`；release `hw/soc/release/v0p17_burst/`）；v0.16-FULL/v0.15-CLK4 为历史版本，旧 v0.15 位流不含 auto-init 修复，不再作为当前交付基线。
-- 📷 验收图册/报告（修订版）：`hw/soc/sim/reports/acceptance_v0p17/ACCEPTANCE_REPORT.md`（及 `acceptance_report.html`、`figures/`、`metrics.json`）。**视觉验收主证据**为 clean D=64 Adirondack 像对 full_rtl job `20261226-074319-a73b`（PASS 11/11，0 incomplete；RTL HDMI 采集 PSEUDO vs MATLAB R2023a clean 直接运行同 JET32 映射：0/307,200 差异，CRC32 均 `a0697762`，valid 300,160；rect CRC `ee85b438/deba3dc5`）；原真实屏摄像对 job `20261226-021256-b427` 作为逐位功能等价附录（PSEUDO 0/307,200 差异，CRC32 `7844cafb`），其屏摄摩尔纹/未标定几何导致视差噪声大，**不作为视觉质量验收**；MATLAB 直接 0..63 jet 与硬件 JET32 0..31 色标不同，公平对比用同 JET32 语义。另含标定 LUT 离线预览（非 RTL 仿真）与 MATLAB D=64 Adirondack 原始存档参考。生成脚本 `hw/soc/tools/make_acceptance_artifacts.py`。
+- 📷 验收图册/报告（修订版 2）：`hw/soc/sim/reports/acceptance_v0p17/ACCEPTANCE_REPORT.md`（及 `acceptance_report.html`、`figures/`、`metrics.json`）。**视觉验收主证据**为 clean D=64 Adirondack 像对 full_rtl job `20261226-074319-a73b`（PASS 11/11，0 incomplete；RTL HDMI 采集 PSEUDO vs MATLAB R2023a clean 直接运行同 JET32 映射：0/307,200 差异，CRC32 均 `a0697762`，valid 300,160；rect CRC `ee85b438/deba3dc5`）；原 real_pair job `20261226-021256-b427` 作为逐位功能等价附录（PSEUDO 0/307,200 差异，CRC32 `7844cafb`），其 full_rtl/MATLAB 输入使用 identity LUT、**未做真实极线校正**（约 2 px 垂直失配），视差噪声大，**不作为视觉质量验收**；MATLAB `rectifyStereoImages(stereoParams)` 诊断确认正确极线校正后 dy=+2→0、grad_x 6.98→4.88、结构明显恢复（`figures/15_matlab_diagnosis_realpair.png`、`matlab_rectified_check/`）。MATLAB 直接 0..63 jet 与硬件 JET32 0..31 色标不同，公平对比用同 JET32 语义。另含标定 LUT 旧版离线预览（非 RTL 仿真、未与 rectifyStereoImages 等价验证）与 MATLAB D=64 Adirondack 原始存档参考。生成脚本 `hw/soc/tools/make_acceptance_artifacts.py`。
 - ⚠️ 待做：真实 DDR3 并发、pin 级 TMDS、真实相机 SCCB/电气、上板 QSPI/Flash 等仍需后续 P4 阶段；`unitreg` MCP 包装等自动化后续项。

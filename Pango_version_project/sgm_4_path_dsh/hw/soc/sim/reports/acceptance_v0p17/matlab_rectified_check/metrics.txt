@@ -1,0 +1,24 @@
+MATLAB R2023a epipolar-rectification diagnostic for real_pair (D=64, P1=3, P2=24, INVALID=48, conf=8, backend_cfg=3)
+Input raw pair: real_left_640x480.png / real_right_640x480.png (640x480 RGB)
+
+Variant A: identity-LUT (no epipolar rectification; current full_rtl input)
+  global best integer shift: dx=33, dy=+2, MAD=17.655 (zero-shift MAD=30.021)
+  valid_raw=30.5563%  low_confidence(<8)=68.1185%  confidence_mean=6.4365
+  disp_int mean=32.0425 std=17.1747  frac_d63=1.1406%  horizontal_gradient=6.9775
+
+Variant B: MATLAB rectifyStereoImages(stereoParams, OutputView='valid')
+  source calibration: Reference_project/PGL50H/calibration/stereo_calibration_results.mat
+  rectified RGB size: 620x469 (valid mask 100%)
+  global best integer shift: dx=16, dy=0, MAD=17.61   <-- vertical epipolar offset eliminated (dy +2 -> 0)
+  valid_raw=32.1%  low_confidence(<8)=66.5%  confidence_mean=6.63
+  disp_int mean=27.72 std=17.19  horizontal_gradient=4.88  (from 6.98)
+  SGM WTA/filled outputs: rect_wta_color.png / rect_filled_color.png (coherent pillows/bed/background)
+
+Control: clean Adirondack pair (same MATLAB functions)
+  valid_raw=53.1084%  low_confidence(<8)=45.3493%  confidence_mean=11.6719
+  disp_int mean=23.9184 std=12.2024  horizontal_gradient=0.9932
+
+Conclusion:
+- real_pair identity-LUT input was NOT epipolar-rectified: ~2 px vertical mismatch; MATLAB rectifyStereoImages removes it (dy=0), raises valid_raw 30.6%->32.1%, lowers low-confidence 68.1%->66.5%, lowers displacement gradient 6.98->4.88, and produces a coherent filled disparity map.
+- This confirms the main cause is missing epipolar/rectification preprocessing (not an RTL or MATLAB SGM algorithm bug). Remaining noise in textureless/occluded regions is expected from the fixed SGM/backend parameters.
+- For bit-exact RTL acceptance, see clean D=64 Adirondack full_rtl job 20261226-074319-a73b (MATLAB clean vs RTL HDMI PSEUDO: 0/307,200 mismatch, CRC32 a0697762). For a real-camera visual acceptance, RTL rect must load the calibrated rectification LUT (current full_rtl real_pair used identity LUT only).

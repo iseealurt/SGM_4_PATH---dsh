@@ -44,7 +44,7 @@
 <div class="wrap">
 <header class="hero">
   <h1>SGM 全链路仿真验收报告 · v0.17-BURST</h1>
-  <div class="sub">修订版：clean D=64 Adirondack 像对视觉验收 + 真实屏摄像对逐位功能等价 · 2026-12-26</div>
+  <div class="sub">修订版 2：clean D=64 Adirondack 视觉验收 + 原 real_pair（identity LUT 未校正）逐位功能等价 + MATLAB 极线校正诊断 · 2026-12-26</div>
   <div class="badges">
     <span class="badge">clean full_rtl PASS 11/11</span>
     <span class="badge">0 incomplete frames</span>
@@ -57,7 +57,7 @@
 <div class="note">
 <b>先解释之前两张图为什么看起来“完全不一样”：</b><br>
 ① 色标不同：`03_sgm_vs_matlab_pseudo.png` 的两张图都是硬件 <b>JET32（0..31，d≥31 饱和）</b> 映射，RTL 与 MATLAB 参考逐像素一致；`06_matlab_real_pair_disparity.png` 是 MATLAB 直接输出的 <b>jet(256)（0..63）</b> 彩图，外观必然不同。<br>
-② 更关键：原 <code>real_pair</code> 像对是<b>原型机 HDMI 屏幕的拍摄照片</b>（屏摄摩尔纹/噪声、几何未标定，identity LUT 未真正极线拉正），5×5 Census 匹配本身会输出大量噪声/饱和，<b>不能作为视觉质量验收</b>；它只能证明对同一输入 RTL 与 MATLAB 参考逐位一致。
+② 更关键（已更正）：原 <code>real_pair</code> 的 full_rtl / MATLAB 输入使用 <b>identity LUT，没有做真正的极线校正</b>（约 2 px 全局垂直失配）；未校正时 5×5 Census 按行匹配会大量出错，<b>不能作为视觉质量验收</b>；它只能证明对同一输入 RTL 与 MATLAB 参考逐位一致。之前“拍屏/摩尔纹”的归因不准确，已按用户确认更正。（MATLAB <code>rectifyStereoImages(stereoParams)</code> 校正后垂直失配消失、结构明显恢复，见附录 A.1。）
 </div>
 
 <div class="okbox">
@@ -101,8 +101,8 @@ MATLAB R2023a 直接运行 <code>clean_d64</code> 与 RTL HDMI 采集 PSEUDO 经
   <figcaption>左：clean full_rtl HDMI 采集 PSEUDO；中：MATLAB clean 结果经同 JET32 语义映射；右：像素差全黑（0/307,200，CRC32 a0697762）。</figcaption>
 </figure>
 
-<h2>2. 附录 A：真实屏摄像对的逐位功能等价（非视觉质量验收）</h2>
-<div class="note">原 real_pair 来自原型机 HDMI 屏摄照片，存在摩尔纹/噪声/几何未标定；full_rtl 使用 identity LUT。该像对的 SGM 视差必然噪声大，仅用于证明 RTL 与 MATLAB 参考在同一输入上逐位一致，不能用于图像质量验收。</div>
+<h2>2. 附录 A：真实相机像对（identity LUT、未做极线校正）的逐位功能等价（非视觉质量验收）</h2>
+<div class="note">原 real_pair 的 full_rtl/MATLAB 输入使用 identity LUT，未做真实极线校正（约 2 px 全局垂直失配）；该输入的 SGM 视差噪声大，仅用于证明 RTL 与 MATLAB 参考在同一输入上逐位一致，不能用于图像质量验收。之前“屏摄/摩尔纹”归因已更正。</div>
 <figure>
   <img src="figures/04_acceptance_board.png" alt="真实像对逐位功能等价">
   <figcaption>原 real_pair full_rtl job 20261226-021256-b427：PASS 11/11，0 incomplete；RECT CRC 匹配；RTL 采集 PSEUDO vs MATLAB 参考（同 JET32）0/307,200 差异，CRC32 7844cafb，valid 301,626。</figcaption>
@@ -115,26 +115,25 @@ MATLAB R2023a 直接运行 <code>clean_d64</code> 与 RTL HDMI 采集 PSEUDO 经
 </ul>
 <figure>
   <img src="figures/02b_rect_calibrated_preview.png" alt="标定 LUT 离线预览">
-  <figcaption>真实像对 + 项目标定 LUT <code>rectification_lut_left/right.raw</code>（Q4.3 dx,dy，与 rectification_lut.mat 逐字节核对 614,400/614,400）的离线预览；<b>不是本次 full_rtl 仿真</b>，且无法修复屏摄摩尔纹导致的 Census 匹配失败。</figcaption>
+  <figcaption>真实像对 + 项目标定 LUT <code>rectification_lut_left/right.raw</code>（Q4.3 dx,dy，与 rectification_lut.mat 逐字节核对 614,400/614,400）的旧版离线预览；<b>不是本次 full_rtl 仿真</b>，也未与 MATLAB <code>rectifyStereoImages(stereoParams)</code> 输出做等价验证；真实极线校正诊断见 <code>figures/15_matlab_diagnosis_realpair.png</code> 与 <code>matlab_rectified_check/</code>。</figcaption>
 </figure>
 
-<h3>用 MATLAB 直接诊断 real_pair 为什么严重污染</h3>
+<h3>用 MATLAB 直接诊断：极线未校正的影响</h3>
 <figure>
   <img src="figures/15_matlab_diagnosis_realpair.png" alt="MATLAB 诊断汇总">
-  <figcaption>MATLAB R2023a 同一套 census/SGM/backend 函数对 real_pair 的诊断：identity/blur/垂直对齐均无法得到干净结果；同算法在干净 Adirondack 上正常。</figcaption>
+  <figcaption>MATLAB R2023a 诊断：identity-LUT（未极线校正）输出噪声大；用 stereoParams 做 rectifyStereoImages 后垂直失配 dy=+2→0、结构明显恢复；同算法在干净 Adirondack 上正常。</figcaption>
 </figure>
 <table>
   <tr><th>MATLAB 诊断变体（同款算法）</th><th>valid_raw</th><th>low-confidence (&lt;8)</th><th>confidence mean</th><th>disp 均值 / std</th><th>grad_x</th></tr>
   <tr><td>real_pair identity-LUT（原输入）</td><td>30.56%</td><td>68.12%</td><td>6.44</td><td>32.04 / 17.17</td><td><b>6.98</b></td></tr>
-  <tr><td>real_pair blur σ=1.2</td><td>21.54%</td><td>77.37%</td><td>5.13</td><td>32.93 / 17.24</td><td>4.46</td></tr>
-  <tr><td>real_pair 右图垂直平移 dy=+2（全局最佳）</td><td>31.83%</td><td>66.84%</td><td>6.66</td><td>33.84 / 15.99</td><td>5.67</td></tr>
+  <tr><td><b>real_pair + MATLAB rectifyStereoImages（620×469）</b></td><td><b>32.1%</b></td><td><b>66.5%</b></td><td><b>6.63</b></td><td>27.72 / 17.19</td><td><b>4.88</b></td></tr>
   <tr><td><b>对照：干净 Adirondack</b></td><td><b>53.11%</b></td><td><b>45.35%</b></td><td><b>11.67</b></td><td>23.92 / <b>12.20</b></td><td><b>0.99</b></td></tr>
 </table>
 <ul>
-  <li>全局最佳整数平移 dx=33, dy=+2（MAD 30.02 → 17.66，仍有 17.66 灰度误差）→ 左右存在约 2 px 全局垂直失配，且未做真实标定极线校正；仅 dy=+2 后 grad_x 仍 5.67（对照 0.99 的 5.7 倍）。</li>
-  <li>blur σ=1.2 后 grad_x 降到 4.46，但 valid_raw 反而从 30.6% 掉到 21.5%、low-confidence 升到 77.4% → 屏摄 LCD 网纹/摩尔纹 + 拍屏噪声破坏了 5×5 Census 的像素级微纹理，简单滤波无法修复。</li>
-  <li>同一 MATLAB 算法在干净 Adirondack 像对上输出平滑合理（valid_raw 53.11%、conf 11.67、grad_x 0.99）→ MATLAB SGM 算法本身没有 bug；污染来自实时屏摄像对（屏摄摩尔纹/噪声、未标定几何、垂直失配），不是 RTL/MATLAB 算法错误。</li>
-  <li>real_pair 只能作为 RTL↔MATLAB 同一输入逐位功能等价；视觉质量验收用 clean D=64 Adirondack 真实 full_rtl run。</li>
+  <li>identity-LUT 全局最佳整数平移 dx=33, dy=+2（零平移 MAD 30.02 → 17.66）→ 约 2 px 全局垂直失配，且没有做真实标定极线校正。</li>
+  <li>MATLAB <code>rectifyStereoImages(stereoParams, 'OutputView','valid')</code>：校正图 620×469、valid mask 100%，垂直偏移 dy +2→0、MAD 17.61；SGM valid_raw 30.6→32.1%、low-confidence 68.1→66.5%、conf 6.44→6.63、grad_x 6.98→4.88，filled disparity 结构明显恢复。</li>
+  <li>同一 MATLAB 算法在干净 Adirondack 像对上输出平滑合理（valid_raw 53.11%、conf 11.67、grad_x 0.99）→ MATLAB/RTL SGM 算法本身没有 bug；问题是 real_pair 输入没有做极线校正（之前“拍屏/摩尔纹”归因已更正）。校后剩余无纹理/遮挡区噪声属固定 SGM/backend 参数与场景限制。</li>
+  <li>real_pair 当前只能作为 RTL↔MATLAB 同一身份输入逐位功能等价；视觉质量验收用 clean D=64 Adirondack 真实 full_rtl run。若用真实相机做视觉验收，RTL rect 需要加载对应标定极线校正 LUT。</li>
 </ul>
 
 <h2>3. 附录 B：MATLAB D=64 Adirondack 原始存档参考</h2>
@@ -149,13 +148,13 @@ MATLAB R2023a 直接运行 <code>clean_d64</code> 与 RTL HDMI 采集 PSEUDO 经
   <tr><td>设计版本</td><td><b>v0.17-BURST</b>（boot-auto-init 修复 + AXI burst 优化；未改 <code>axi_interconnect</code>）</td></tr>
   <tr><td>位流</td><td><code>soc_top_v0p17_burst.sbit</code>，SHA-256 <code>49153686ae85883e58348dc0a96d6c295c6f07bb3035fdbc3493f5558aee1d0b</code>；release <code>hw/soc/release/v0p17_burst/</code></td></tr>
   <tr><td>视觉验收 job</td><td><b>20261226-074319-a73b</b>（clean D=64 Adirondack）</td></tr>
-  <tr><td>真实屏摄像对 job</td><td><b>20261226-021256-b427</b>（逐位功能等价，非视觉质量）</td></tr>
+  <tr><td>原 real_pair（identity LUT、未校正）job</td><td><b>20261226-021256-b427</b>（逐位功能等价，非视觉质量）</td></tr>
   <tr><td>仿真器/存储模型</td><td>Verilator 5.020 / WSL Ubuntu；Gate E <code>axi_ram</code> + <code>lat_profile_v1</code> 延迟模型（非实板 DDR3 并发/刷新/信号完整性）</td></tr>
   <tr><td>通过回归</td><td>clean full_rtl PASS；原 real_pair full_rtl PASS；full_stub PASS；raw_axiram PASS；v0.17 PDS PnR All Constraints Met（0 violated，Setup Slow worst +0.103 ns，CLMA 50%、FF 21%、LUT 38%）</td></tr>
 </table>
 <ul>
   <li><code>soc_pseudo_writer</code> 的 JET32 仅 32 色（d≥31 饱和），MATLAB 直接图使用 jet(256) 0..63；公平比较采用同 JET32 语义。RTL 侧只采样 HDMI PSEUDO 像素；原始 64-bit words 一致性由 MATLAB 直接运行 ↔ Python golden 逐位一致保证。</li>
-  <li>真实屏摄像对噪声大、未做真实标定极线校正；其视差图不作为质量验收；视觉验收以 clean D=64 Adirondack 主证据为准。</li>
+  <li>真实相机像对在 real_pair full_rtl/MATLAB 中使用 identity LUT，未做真实极线校正；其视差图不作为质量验收；MATLAB <code>rectifyStereoImages(stereoParams)</code> 已验证正确极线校正可消除垂直失配并明显改善；正式 RTL 真实相机视觉验收需加载对应标定 LUT。视觉验收以 clean D=64 Adirondack 主证据为准。</li>
   <li>pin 级 TMDS、真实相机 SCCB/电气、上板 QSPI/Flash 未在本报告验证；MATLAB 复跑不改变已签核 RTL/位流。</li>
 </ul>
 
@@ -164,12 +163,12 @@ MATLAB R2023a 直接运行 <code>clean_d64</code> 与 RTL HDMI 采集 PSEUDO 经
   <li><a href="metrics.json">metrics.json</a>：全部可机读指标/CRC/SHA/check 列表（含 clean real-pair 与附录数据）。</li>
   <li><a href="ACCEPTANCE_REPORT.md">ACCEPTANCE_REPORT.md</a>：Markdown 版验收报告。</li>
   <li><code>figures/14_clean_acceptance_board.png</code>（视觉验收主图）、<code>13_clean_matlab_disparity.png</code>、<code>12_clean_sgm_rtl_vs_matlab_pseudo.png</code>、<code>04_acceptance_board.png</code>（真实像对附录）、<code>06_matlab_real_pair_disparity.png</code>、<code>02b_rect_calibrated_preview.png</code>、<code>05_matlab_d64_reference.png</code>；<code>images/</code> 640×480 原始/分解 PNG。</li>
-  <li><code>matlab_clean_d64/</code>：MATLAB R2023a clean 像对直接输出（color/vis/raw PNG、backend stats、exp_out.hex）；<code>matlab_real_pair/</code>：真实屏摄像对直接输出（color/vis/raw PNG、backend stats）。</li>
+  <li><code>matlab_clean_d64/</code>：MATLAB R2023a clean 像对直接输出（color/vis/raw PNG、backend stats、exp_out.hex）；<code>matlab_real_pair/</code>：原 real_pair（identity LUT，未校正）MATLAB 直接输出（color/vis/raw PNG、backend stats）；<code>matlab_rectified_check/</code>：MATLAB <code>rectifyStereoImages(stereoParams)</code> 校正输入/结果/指标。</li>
   <li>生成脚本：<code>hw/soc/tools/make_acceptance_artifacts.py</code>（只读已有证据，不修改 RTL/仿真）。</li>
 </ul>
 <pre># 视觉验收 full_rtl（clean D=64 Adirondack）
 link_run(scenario="e2e_full_rtl_clean_d64_1pair")
-# 原真实屏摄像对逐位功能等价
+# 原 real_pair（identity LUT、未校正）逐位功能等价
 link_run(scenario="e2e_full_rtl_1pair")
 # 重新生成验收图片/指标
 python hw/soc/tools/make_acceptance_artifacts.py \

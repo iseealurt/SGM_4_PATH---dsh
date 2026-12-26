@@ -21,7 +21,10 @@ Caveats:
   the archived `Verification_model/img_d64_exp_out.hex` for the Adirondack pair (SHA-256 identical,
   0 diffs). It has **not yet been numerically verified against the frozen RTL SGM core** on this
   real pair; that is the purpose of the M3 `full_rtl` check.
-- The real pair is unrectified (rect step used identity LUT) and derived from a photo of the HDMI
-  monitor (moire/noise); functional validation only.
+- The real pair is unrectified in this baseline (rect step used identity LUT; about 2 px global
+  vertical mismatch). It is a direct camera pair input (not a screen photo); its noisy SGM output
+  is only used for RTL vs MATLAB bit-exact functional equivalence, not visual quality. MATLAB
+  `rectifyStereoImages(stereoParams)` confirms that proper epipolar rectification removes the
+  vertical mismatch and improves the disparity structure (see acceptance report figure 15).
 - Regenerate: `python hw/soc/tools/real_pair_golden.py --emit-sgm-inputs <dir>` then run
   `Bench/datapath/ref_model.py --pix <dir>/real_pair_pix.hex --w 640 --h 480 --d 64 --conf 8 --cfg 3 --fmd 0 --out <dir>`.
